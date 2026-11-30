@@ -79,3 +79,40 @@ static Stil.Blazor.StilFileResult.Fail(Stil.Blazor.StilFileProblem problem, stri
 static Stil.Blazor.StilFileResult.Fail<T>(Stil.Blazor.StilFileProblem problem, string? message = null) -> Stil.Blazor.StilFileResult<T>!
 static Stil.Blazor.StilFileResult.Ok() -> Stil.Blazor.StilFileResult!
 static Stil.Blazor.StilFileResult.Ok<T>(T value) -> Stil.Blazor.StilFileResult<T>!
+Stil.Blazor.Components.StilFileManager
+Stil.Blazor.Components.StilFileManager.Dispose() -> void
+Stil.Blazor.Components.StilFileManager.EmptyText.get -> string?
+Stil.Blazor.Components.StilFileManager.EmptyText.set -> void
+Stil.Blazor.Components.StilFileManager.Folder.get -> string?
+Stil.Blazor.Components.StilFileManager.Folder.set -> void
+Stil.Blazor.Components.StilFileManager.FolderChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
+Stil.Blazor.Components.StilFileManager.FolderChanged.set -> void
+Stil.Blazor.Components.StilFileManager.Height.get -> string?
+Stil.Blazor.Components.StilFileManager.Height.set -> void
+Stil.Blazor.Components.StilFileManager.Label.get -> string?
+Stil.Blazor.Components.StilFileManager.Label.set -> void
+Stil.Blazor.Components.StilFileManager.MaxPreviewSize.get -> long
+Stil.Blazor.Components.StilFileManager.MaxPreviewSize.set -> void
+Stil.Blazor.Components.StilFileManager.NoMatchesText.get -> string?
+Stil.Blazor.Components.StilFileManager.NoMatchesText.set -> void
+Stil.Blazor.Components.StilFileManager.OnOpen.get -> Microsoft.AspNetCore.Components.EventCallback<Stil.Blazor.StilFileEntry!>
+Stil.Blazor.Components.StilFileManager.OnOpen.set -> void
+Stil.Blazor.Components.StilFileManager.Preview.get -> bool
+Stil.Blazor.Components.StilFileManager.Preview.set -> void
+Stil.Blazor.Components.StilFileManager.RootText.get -> string?
+Stil.Blazor.Components.StilFileManager.RootText.set -> void
+Stil.Blazor.Components.StilFileManager.SearchText.get -> string?
+Stil.Blazor.Components.StilFileManager.SearchText.set -> void
+Stil.Blazor.Components.StilFileManager.Source.get -> Stil.Blazor.IStilFileSource!
+Stil.Blazor.Components.StilFileManager.Source.set -> void
+Stil.Blazor.Components.StilFileManager.StilFileManager() -> void
+Stil.Blazor.Components.StilFileManager.View.get -> Stil.Blazor.Components.StilFileView
+Stil.Blazor.Components.StilFileManager.View.set -> void
+Stil.Blazor.Components.StilFileManager.ViewChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Stil.Blazor.Components.StilFileView>
+Stil.Blazor.Components.StilFileManager.ViewChanged.set -> void
+Stil.Blazor.Components.StilFileView
+Stil.Blazor.Components.StilFileView.List = 0 -> Stil.Blazor.Components.StilFileView
+Stil.Blazor.Components.StilFileView.Tiles = 1 -> Stil.Blazor.Components.StilFileView
+override Stil.Blazor.Components.StilFileManager.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override Stil.Blazor.Components.StilFileManager.OnParametersSetAsync() -> System.Threading.Tasks.Task!
+~override Stil.Blazor.Components.StilFileManager.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

@@ -1,0 +1,676 @@
+@inherits StilComponentBase
+@implements IDisposable
+@using System.Globalization
+@using System.Text
+
+@* A file manager: the folders as a tree, the files of the current folder as a list or as tiles,
+   breadcrumbs, a search, and a preview. The files come from an IStilFileSource. On a phone the
+   tree is in a drawer. Backspace or Alt+ArrowUp in the files goes to the parent folder. *@
+<section style="@HeightStyle" @attributes="AdditionalAttributes" class="@Classes("stil-file-manager")"
+         aria-label="@Localize(Label, "FileManager.Label")">
+    <div class="stil-file-manager-toolbar">
+        <StilButton class="stil-file-manager-folders-button" Size="StilSize.Small" Appearance="StilButtonAppearance.Outline"
+                    Variant="StilVariant.Secondary" OnClick="() => _foldersOpen = true">
+            <StilIcon Name="@StilIcons.Folder" /> @Localize(null, "FileManager.Folders")
+        </StilButton>
+        <nav class="stil-file-manager-path" aria-label="@Localize(null, "Breadcrumbs.Label")">
+            <ol class="stil-breadcrumb">
+                @foreach (var (path, name) in Crumbs())
+                {
+                    <li>
+                        @if (path == _folder)
+                        {
+                            <span aria-current="page">@name</span>
+                        }
+                        else
+                        {
+                            <button type="button" class="stil-file-manager-crumb" @onclick="() => NavigateAsync(path, focusFiles: true)">@name</button>
+                        }
+                    </li>
+                }
+            </ol>
+        </nav>
+        <input type="search" class="stil-input stil-input-sm stil-file-manager-search" value="@_search"
+               placeholder="@Localize(SearchText, "FileManager.Search")" aria-label="@Localize(SearchText, "FileManager.Search")"
+               @oninput="OnSearch" />
+        <StilButtonGroup Label="@Localize(null, "FileManager.View")">
+            <StilButton Size="StilSize.Small" Appearance="StilButtonAppearance.Outline" Variant="StilVariant.Secondary"
+                        Pressed="_view == StilFileView.List" OnClick="() => SetViewAsync(StilFileView.List)">@Localize(null, "FileManager.List")</StilButton>
+            <StilButton Size="StilSize.Small" Appearance="StilButtonAppearance.Outline" Variant="StilVariant.Secondary"
+                        Pressed="_view == StilFileView.Tiles" OnClick="() => SetViewAsync(StilFileView.Tiles)">@Localize(null, "FileManager.Tiles")</StilButton>
+        </StilButtonGroup>
+    </div>
+
+    <StilSplitter class="stil-file-manager-body" Size="28" Min="15" Max="60">
+        <First>
+            <div class="stil-file-manager-tree">@Tree(closeDrawer: false)</div>
+        </First>
+        <Second>
+            <div class="stil-file-manager-files" tabindex="-1" @ref="_filesElement" @onkeydown="OnFilesKeyDownAsync"
+                 aria-busy="@(_loading ? "true" : null)">
+                @Files()
+            </div>
+        </Second>
+    </StilSplitter>
+
+    <StilDrawer @bind-Open="_foldersOpen" Title="@Localize(null, "FileManager.Folders")" Position="StilDrawerPosition.Start" Width="20rem">
+        @Tree(closeDrawer: true)
+    </StilDrawer>
+
+    <StilDrawer class="stil-file-preview" @bind-Open="_previewOpen" Title="@_preview?.Name" Position="StilDrawerPosition.End" Width="40rem" OnClose="ClosePreview">
+        <ChildContent>@PreviewContent()</ChildContent>
+        <Footer>
+            @if (_previewUrl is not null && _preview is not null)
+            {
+                <a class="stil-btn stil-btn-secondary stil-btn-outline" href="@_previewUrl" download="@_preview.Name">
+                    <StilIcon Name="@StilIcons.Download" /> @Localize(null, "FileManager.Download")
+                </a>
+            }
+        </Footer>
+    </StilDrawer>
+</section>
+
+@code {
+    private static readonly StilFileEntry[] Roots = [new(StilFilePath.Root, IsFolder: true)];
+
+    private readonly Dictionary<string, string> _thumbnails = [];
+    private CancellationTokenSource? _loadCancel;
+    private CancellationTokenSource? _previewCancel;
+    private IStilFileSource? _loadedSource;
+    private bool _initialized;
+    private string? _folderParameter;
+    private StilFileView _viewParameter;
+    private string _folder = StilFilePath.Root;
+    private IReadOnlyList<StilFileEntry> _entries = [];
+    private IReadOnlyCollection<StilFileEntry> _selected = [];
+    private IReadOnlyCollection<StilFileEntry> _expanded = [];
+    private StilFileView _view;
+    private string _search = "";
+    private bool _loading;
+    private string? _error;
+    private bool _foldersOpen;
+    private bool _focusFiles;
+    private ElementReference _filesElement;
+    // By path: a tile keeps its element when the list is rendered again, so its reference stays valid.
+    private readonly Dictionary<string, ElementReference> _tiles = [];
+    private int _tileFocus;
+    private int _pendingTileFocus = -1;
+    private StilFileEntry? _preview;
+    private bool _previewOpen;
+    private bool _previewLoading;
+    private string? _previewUrl;
+    private string? _previewText;
+    private string? _previewMessage;
+
+    /// <summary>Where the files come from.</summary>
+    [Parameter, EditorRequired]
+    public IStilFileSource Source { get; set; } = default!;
+
+    /// <summary>The folder that is shown, such as <c>/Invoices</c>. Supports two-way binding (@bind-Folder).</summary>
+    [Parameter]
+    public string? Folder { get; set; }
+
+    /// <summary>Raised when the user opens another folder.</summary>
+    [Parameter]
+    public EventCallback<string> FolderChanged { get; set; }
+
+    /// <summary>Whether the files are a list or tiles. Supports two-way binding (@bind-View).</summary>
+    [Parameter]
+    public StilFileView View { get; set; }
+
+    /// <summary>Raised when the user switches between the list and the tiles.</summary>
+    [Parameter]
+    public EventCallback<StilFileView> ViewChanged { get; set; }
+
+    /// <summary>Raised when the user opens a file (a click, or Enter). The preview opens too, unless Preview is false.</summary>
+    [Parameter]
+    public EventCallback<StilFileEntry> OnOpen { get; set; }
+
+    /// <summary>Shows an opened file in a drawer: an image, a PDF or text, with a download link. The default is true.</summary>
+    [Parameter]
+    public bool Preview { get; set; } = true;
+
+    /// <summary>The largest file the preview and the thumbnails read, in bytes. The default is 10 MB.</summary>
+    [Parameter]
+    public long MaxPreviewSize { get; set; } = 10 * 1024 * 1024;
+
+    /// <summary>The height of the file manager, such as <c>40rem</c>. The default is 32rem.</summary>
+    [Parameter]
+    public string? Height { get; set; }
+
+    /// <summary>The accessible name of the file manager. The default is "Files".</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    /// <summary>The name of the top folder in the tree and the breadcrumbs. The default is "Files".</summary>
+    [Parameter]
+    public string? RootText { get; set; }
+
+    /// <summary>The search box's placeholder and name. The default is "Search this folder".</summary>
+    [Parameter]
+    public string? SearchText { get; set; }
+
+    /// <summary>What an empty folder says. The default is "This folder is empty.".</summary>
+    [Parameter]
+    public string? EmptyText { get; set; }
+
+    /// <summary>What a search without matches says, with {0} for the search. The default is "Nothing in this folder matches “{0}”.".</summary>
+    [Parameter]
+    public string? NoMatchesText { get; set; }
+
+    private string? HeightStyle => Height is null ? null : $"--stil-file-manager-height: {Height}";
+
+    private string RootName => Localize(RootText, "FileManager.Root");
+
+    private IReadOnlyList<StilFileEntry> Visible =>
+        string.IsNullOrWhiteSpace(_search)
+            ? _entries
+            : [.. _entries.Where(entry => entry.Name.Contains(_search.Trim(), StringComparison.CurrentCultureIgnoreCase))];
+
+    // Folder and View are followed when the app changes them, so without @bind the user's own
+    // navigation and view are kept when the app renders again.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!_initialized || View != _viewParameter)
+        {
+            _view = _viewParameter = View;
+        }
+
+        var sourceChanged = !ReferenceEquals(Source, _loadedSource);
+        var folderChanged = !_initialized || Folder != _folderParameter;
+        _initialized = true;
+        _folderParameter = Folder;
+        var requested = StilFilePath.Normalize(Folder) ?? StilFilePath.Root;
+        if (sourceChanged)
+        {
+            _thumbnails.Clear();
+            _loadedSource = Source;
+            await LoadAsync(requested);
+        }
+        else if (folderChanged && requested != _folder)
+        {
+            await LoadAsync(requested);
+        }
+    }
+
+    // ----- Loading -------------------------------------------------------------------------------
+
+    private async Task LoadAsync(string folder)
+    {
+        _loadCancel?.Cancel();
+        _loadCancel = new CancellationTokenSource();
+        var token = _loadCancel.Token;
+
+        _folder = folder;
+        _loading = true;
+        _error = null;
+        _entries = [];
+        _selected = [];
+        _search = "";
+        ExpandTo(folder);
+        StateHasChanged();
+
+        try
+        {
+            var result = await Source.ListAsync(folder, token);
+            if (token.IsCancellationRequested)
+            {
+                return;
+            }
+
+            if (result.Succeeded)
+            {
+                _entries = result.Value ?? [];
+            }
+            else
+            {
+                _error = ProblemText(result.Problem);
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception)
+        {
+            // The source should report a problem as a result; show anything else as a failure too.
+            _error = ProblemText(StilFileProblem.Failed);
+        }
+
+        _loading = false;
+        _tileFocus = 0;
+        StateHasChanged();
+        if (_view == StilFileView.Tiles)
+        {
+            await LoadThumbnailsAsync(token);
+        }
+    }
+
+    private async Task NavigateAsync(string folder, bool focusFiles)
+    {
+        _focusFiles = focusFiles;
+        if (folder == _folder && _error is null)
+        {
+            return;
+        }
+
+        var load = LoadAsync(folder);
+        await FolderChanged.InvokeAsync(folder);
+        await load;
+    }
+
+    // The folders above the current one are expanded in the tree, which loads them.
+    private void ExpandTo(string folder)
+    {
+        var paths = new List<string> { StilFilePath.Root };
+        for (var path = folder; path != StilFilePath.Root; path = StilFilePath.FolderOf(path))
+        {
+            paths.Add(StilFilePath.FolderOf(path));
+        }
+
+        var missing = paths.Distinct().Where(path => _expanded.All(entry => entry.Path != path)).ToList();
+        if (missing.Count > 0)
+        {
+            _expanded = [.. _expanded, .. missing.Select(path => new StilFileEntry(path, IsFolder: true))];
+        }
+    }
+
+    private async Task<IEnumerable<StilFileEntry>?> LoadFoldersAsync(StilFileEntry folder)
+    {
+        try
+        {
+            var result = await Source.ListAsync(folder.Path);
+            if (result.Succeeded)
+            {
+                return result.Value!.Where(entry => entry.IsFolder);
+            }
+        }
+        catch (Exception)
+        {
+            // As a refused list: the folder stays collapsed, and expanding it again tries again.
+        }
+
+        return null;
+    }
+
+    private async Task LoadThumbnailsAsync(CancellationToken token)
+    {
+        foreach (var entry in _entries.Where(IsImage).Where(entry => !_thumbnails.ContainsKey(entry.Path)).Take(60).ToList())
+        {
+            if (token.IsCancellationRequested)
+            {
+                return;
+            }
+
+            if ((await ReadAsync(entry, token)).Bytes is { } bytes)
+            {
+                _thumbnails[entry.Path] = DataUrl(entry, bytes);
+                StateHasChanged();
+            }
+        }
+    }
+
+    // A file's bytes; null when it is larger than MaxPreviewSize (TooLarge), or cannot be read.
+    private async Task<(byte[]? Bytes, bool TooLarge)> ReadAsync(StilFileEntry entry, CancellationToken token)
+    {
+        if (entry.Size > MaxPreviewSize)
+        {
+            return (null, true);
+        }
+
+        try
+        {
+            var result = await Source.OpenReadAsync(entry.Path, token);
+            if (!result.Succeeded)
+            {
+                return (null, false);
+            }
+
+            await using var stream = result.Value!;
+            using var buffer = new MemoryStream();
+            var chunk = new byte[81920];
+            int read;
+            while ((read = await stream.ReadAsync(chunk, token)) > 0)
+            {
+                if (buffer.Length + read > MaxPreviewSize)
+                {
+                    return (null, true);
+                }
+
+                buffer.Write(chunk, 0, read);
+            }
+
+            return (buffer.ToArray(), false);
+        }
+        catch (Exception)
+        {
+            return (null, false);
+        }
+    }
+
+    // ----- Opening -------------------------------------------------------------------------------
+
+    private async Task OpenAsync(StilFileEntry entry)
+    {
+        if (entry.IsFolder)
+        {
+            await NavigateAsync(entry.Path, focusFiles: true);
+            return;
+        }
+
+        await OnOpen.InvokeAsync(entry);
+        if (Preview)
+        {
+            await ShowPreviewAsync(entry);
+        }
+    }
+
+    private async Task ShowPreviewAsync(StilFileEntry entry)
+    {
+        _previewCancel?.Cancel();
+        _previewCancel = new CancellationTokenSource();
+        var token = _previewCancel.Token;
+
+        _preview = entry;
+        _previewOpen = true;
+        _previewUrl = null;
+        _previewText = null;
+        _previewMessage = null;
+        if (entry.Size > MaxPreviewSize)
+        {
+            _previewMessage = Localize(null, "FileManager.TooLargeToPreview");
+            return;
+        }
+
+        _previewLoading = true;
+        StateHasChanged();
+        var (bytes, tooLarge) = await ReadAsync(entry, token);
+        if (token.IsCancellationRequested)
+        {
+            return;
+        }
+
+        _previewLoading = false;
+        if (bytes is null)
+        {
+            _previewMessage = Localize(null, tooLarge ? "FileManager.TooLargeToPreview" : "FileManager.Failed");
+            return;
+        }
+
+        _previewUrl = DataUrl(entry, bytes);
+        if (IsText(entry))
+        {
+            _previewText = Encoding.UTF8.GetString(bytes);
+        }
+        else if (!IsImage(entry) && !IsPdf(entry))
+        {
+            _previewMessage = Localize(null, "FileManager.NoPreview");
+        }
+    }
+
+    private void ClosePreview()
+    {
+        _previewCancel?.Cancel();
+        _preview = null;
+        _previewUrl = null;
+        _previewText = null;
+    }
+
+    // ----- Keyboard and view -----------------------------------------------------------------------
+
+    private async Task OnFilesKeyDownAsync(KeyboardEventArgs e)
+    {
+        if ((e.Key == "Backspace" || (e.AltKey && e.Key == "ArrowUp")) && _folder != StilFilePath.Root)
+        {
+            await NavigateAsync(StilFilePath.FolderOf(_folder), focusFiles: true);
+        }
+    }
+
+    private void OnSearch(ChangeEventArgs e) => _search = e.Value?.ToString() ?? "";
+
+    private void OnTileKeyDown(KeyboardEventArgs e, int index)
+    {
+        var count = Visible.Count;
+        var target = StilCulture.LogicalArrow(e.Key, TextCulture) switch
+        {
+            "ArrowRight" or "ArrowDown" => Math.Min(index + 1, count - 1),
+            "ArrowLeft" or "ArrowUp" when !e.AltKey => Math.Max(index - 1, 0),
+            "Home" => 0,
+            "End" => count - 1,
+            _ => -1,
+        };
+
+        if (target >= 0)
+        {
+            _tileFocus = target;
+            _pendingTileFocus = target;
+        }
+    }
+
+    private async Task SetViewAsync(StilFileView view)
+    {
+        if (_view == view)
+        {
+            return;
+        }
+
+        _view = view;
+        await ViewChanged.InvokeAsync(view);
+        if (view == StilFileView.Tiles && _loadCancel is { } cancel)
+        {
+            await LoadThumbnailsAsync(cancel.Token);
+        }
+    }
+
+    private async Task OnTreeSelectedAsync(StilFileEntry? folder, bool closeDrawer)
+    {
+        if (closeDrawer)
+        {
+            _foldersOpen = false;
+        }
+
+        if (folder is not null)
+        {
+            await NavigateAsync(folder.Path, focusFiles: closeDrawer);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusFiles && !_loading)
+        {
+            _focusFiles = false;
+            await _filesElement.FocusAsync();
+        }
+
+        if (_pendingTileFocus >= 0)
+        {
+            var visible = Visible;
+            var index = _pendingTileFocus;
+            _pendingTileFocus = -1;
+            if (index < visible.Count && _tiles.TryGetValue(visible[index].Path, out var tile))
+            {
+                await tile.FocusAsync();
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        _loadCancel?.Cancel();
+        _loadCancel?.Dispose();
+        _previewCancel?.Cancel();
+        _previewCancel?.Dispose();
+    }
+
+    // ----- Rendering helpers -----------------------------------------------------------------------
+
+    private RenderFragment Tree(bool closeDrawer) =>
+        @<StilTreeView TItem="StilFileEntry" Items="Roots" LoadChildren="LoadFoldersAsync" HasChildren="_ => true"
+                       ItemText="FolderName" ItemIcon="_ => StilIcons.Folder" ItemKey="entry => entry.Path"
+                       SelectedItem="new StilFileEntry(_folder, IsFolder: true)"
+                       SelectedItemChanged="folder => OnTreeSelectedAsync(folder, closeDrawer)"
+                       ExpandedItems="_expanded" ExpandedItemsChanged="expanded => _expanded = expanded"
+                       Label="@Localize(null, "FileManager.Folders")" />;
+
+    private RenderFragment Files() => __builder =>
+    {
+        var visible = Visible;
+        if (_loading)
+        {
+            <div class="stil-file-manager-state"><StilSpinner /></div>
+        }
+        else if (_error is not null)
+        {
+            <div class="stil-file-manager-state">
+                <StilAlert Variant="StilVariant.Danger" Subtle Title="@Localize(null, "FileManager.LoadFailed")">
+                    <p>@_error</p>
+                    <StilButton Size="StilSize.Small" Variant="StilVariant.Danger" Appearance="StilButtonAppearance.Outline"
+                                OnClick="() => LoadAsync(_folder)">@Localize(null, "FileManager.TryAgain")</StilButton>
+                </StilAlert>
+            </div>
+        }
+        else if (_entries.Count == 0)
+        {
+            <p class="stil-file-manager-state stil-text-muted">@Localize(EmptyText, "FileManager.Empty")</p>
+        }
+        else if (visible.Count == 0)
+        {
+            <p class="stil-file-manager-state stil-text-muted">@string.Format(TextCulture, Localize(NoMatchesText, "FileManager.NoMatchesFormat"), _search.Trim())</p>
+        }
+        else if (_view == StilFileView.List)
+        {
+            <StilDataGrid TItem="StilFileEntry" Items="visible" ItemKey="entry => entry.Path" OnRowClick="OpenAsync"
+                          SelectionMode="StilSelectionMode.Multiple" @bind-SelectedItems="_selected" Compact PageSize="0">
+                <Columns>
+                    <StilDataGridColumn TItem="StilFileEntry" TValue="string" Property="entry => entry.Name" Title="@Localize(null, "FileManager.Name")" Sortable>
+                        <Template Context="entry">
+                            <span class="stil-file-manager-name">
+                                <StilIcon Name="@(entry.IsFolder ? StilIcons.Folder : StilIcons.File)" /> @entry.Name
+                            </span>
+                        </Template>
+                    </StilDataGridColumn>
+                    <StilDataGridColumn TItem="StilFileEntry" TValue="long?" Property="entry => entry.Size" Title="@Localize(null, "FileManager.Size")"
+                                        Sortable Align="StilTextAlign.End" Width="7rem">
+                        <Template Context="entry">@SizeText(entry.Size)</Template>
+                    </StilDataGridColumn>
+                    <StilDataGridColumn TItem="StilFileEntry" TValue="DateTimeOffset?" Property="entry => entry.Modified" Title="@Localize(null, "FileManager.Modified")"
+                                        Sortable Width="11rem">
+                        <Template Context="entry">@DateText(entry.Modified)</Template>
+                    </StilDataGridColumn>
+                </Columns>
+            </StilDataGrid>
+        }
+        else
+        {
+            var focus = Math.Min(_tileFocus, visible.Count - 1);
+            <ul class="stil-file-tiles">
+                @for (var index = 0; index < visible.Count; index++)
+                {
+                    var i = index;
+                    var entry = visible[i];
+                    <li @key="entry.Path">
+                        <button type="button" class="stil-file-tile" tabindex="@(i == focus ? 0 : -1)" @ref="_tiles[entry.Path]"
+                                @onclick="() => OpenAsync(entry)" @onkeydown="e => OnTileKeyDown(e, i)" @onfocus="() => _tileFocus = i">
+                            <span class="stil-file-tile-preview">
+                                @if (_thumbnails.TryGetValue(entry.Path, out var thumbnail))
+                                {
+                                    <img src="@thumbnail" alt="" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <StilIcon Name="@(entry.IsFolder ? StilIcons.Folder : StilIcons.File)" />
+                                }
+                            </span>
+                            <span class="stil-file-tile-name">@entry.Name</span>
+                            <span class="stil-file-tile-meta">@SizeText(entry.Size)</span>
+                        </button>
+                    </li>
+                }
+            </ul>
+        }
+    };
+
+    private RenderFragment PreviewContent() => __builder =>
+    {
+        if (_preview is null)
+        {
+            return;
+        }
+
+        if (_previewLoading)
+        {
+            <StilSpinner />
+        }
+        else if (_previewMessage is not null)
+        {
+            <p class="stil-text-muted">@_previewMessage</p>
+        }
+        else if (_previewText is not null)
+        {
+            <pre class="stil-file-preview-text" tabindex="0">@_previewText</pre>
+        }
+        else if (_previewUrl is not null && IsImage(_preview))
+        {
+            <img class="stil-file-preview-image" src="@_previewUrl" alt="@_preview.Name" />
+        }
+        else if (_previewUrl is not null && IsPdf(_preview))
+        {
+            <StilPdfViewer Source="@_previewUrl" Title="@_preview.Name" FileName="@_preview.Name" Height="70vh" />
+        }
+
+        <p class="stil-text-muted stil-fs-sm stil-mt-3 stil-mb-0">@SizeText(_preview.Size) @(_preview.Modified is null ? null : $" · {DateText(_preview.Modified)}")</p>
+    };
+
+    private IEnumerable<(string Path, string Name)> Crumbs()
+    {
+        var parts = new List<(string, string)>();
+        for (var path = _folder; path != StilFilePath.Root; path = StilFilePath.FolderOf(path))
+        {
+            parts.Add((path, StilFilePath.NameOf(path)));
+        }
+
+        parts.Add((StilFilePath.Root, RootName));
+        parts.Reverse();
+        return parts;
+    }
+
+    private string FolderName(StilFileEntry entry) => entry.Path == StilFilePath.Root ? RootName : entry.Name;
+
+    private string ProblemText(StilFileProblem? problem) => Localize(null, $"FileManager.{problem ?? StilFileProblem.Failed}");
+
+    private string SizeText(long? size)
+    {
+        if (size is not { } bytes)
+        {
+            return "";
+        }
+
+        var culture = CultureInfo.CurrentCulture;
+        return bytes switch
+        {
+            < 1024 => string.Format(culture, Localize(null, "FileManager.BytesFormat"), bytes),
+            < 1024 * 1024 => string.Format(culture, Localize(null, "FileManager.KilobytesFormat"), Round(bytes / 1024d)),
+            < 1024L * 1024 * 1024 => string.Format(culture, Localize(null, "FileManager.MegabytesFormat"), Round(bytes / (1024d * 1024))),
+            _ => string.Format(culture, Localize(null, "FileManager.GigabytesFormat"), Round(bytes / (1024d * 1024 * 1024))),
+        };
+
+        // One decimal below 10 (2.4 MB), none above (24 MB).
+        static double Round(double value) => value < 10 ? Math.Round(value, 1) : Math.Round(value);
+    }
+
+    private static string DateText(DateTimeOffset? modified) =>
+        modified?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? "";
+
+    private static string? TypeOf(StilFileEntry entry) => entry.ContentType ?? StilFilePath.ContentTypeOf(entry.Name);
+
+    private static bool IsImage(StilFileEntry entry) => !entry.IsFolder && TypeOf(entry)?.StartsWith("image/", StringComparison.Ordinal) == true;
+
+    private static bool IsPdf(StilFileEntry entry) => TypeOf(entry) == "application/pdf";
+
+    private static bool IsText(StilFileEntry entry) =>
+        TypeOf(entry) is { } type && (type.StartsWith("text/", StringComparison.Ordinal) || type is "application/json" or "application/xml");
+
+    private static string DataUrl(StilFileEntry entry, byte[] bytes) =>
+        $"data:{TypeOf(entry) ?? "application/octet-stream"};base64,{Convert.ToBase64String(bytes)}";
+}

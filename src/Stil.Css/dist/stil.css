@@ -4640,6 +4640,170 @@
     display: flex;
   }
 
+  .stil-file-manager {
+    height: var(--stil-file-manager-height, 32rem);
+    border: 1px solid var(--stil-color-border);
+    border-radius: var(--stil-radius-lg);
+    background-color: var(--stil-color-surface);
+    flex-direction: column;
+    display: flex;
+    overflow: hidden;
+  }
+
+  .stil-file-manager-toolbar {
+    align-items: center;
+    gap: var(--stil-space-2);
+    padding: var(--stil-space-2) var(--stil-space-3);
+    border-bottom: 1px solid var(--stil-color-border);
+    flex-wrap: wrap;
+    display: flex;
+  }
+
+  .stil-file-manager-path {
+    flex: 12rem;
+    min-width: 0;
+  }
+
+  .stil-file-manager-path .stil-breadcrumb {
+    margin: 0;
+  }
+
+  .stil-file-manager-crumb {
+    color: var(--_accent);
+    font: inherit;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+
+  .stil-file-manager-crumb:hover {
+    text-decoration: underline;
+  }
+
+  .stil-file-manager-search {
+    flex: 0 14rem;
+    width: auto;
+  }
+
+  .stil-file-manager-body {
+    flex: 1;
+  }
+
+  .stil-file-manager-tree, .stil-file-manager-files {
+    min-height: 100%;
+    padding: var(--stil-space-2);
+  }
+
+  .stil-file-manager-files:focus-visible {
+    outline: none;
+  }
+
+  .stil-file-manager-state {
+    padding: var(--stil-space-5) var(--stil-space-3);
+    text-align: center;
+    margin: 0;
+  }
+
+  .stil-file-manager-name {
+    align-items: center;
+    gap: var(--stil-space-2);
+    display: inline-flex;
+  }
+
+  .stil-file-tiles {
+    gap: var(--stil-space-2);
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+  }
+
+  .stil-file-tile {
+    align-items: center;
+    gap: var(--stil-space-1);
+    width: 100%;
+    padding: var(--stil-space-2);
+    border-radius: var(--stil-radius-md);
+    color: inherit;
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    background: none;
+    border: 1px solid #0000;
+    flex-direction: column;
+    display: flex;
+  }
+
+  .stil-file-tile:hover {
+    background-color: color-mix(in srgb, currentColor 8%, transparent);
+  }
+
+  .stil-file-tile:focus-visible {
+    border-color: var(--_accent);
+    outline: var(--stil-focus-ring-width) solid var(--_accent);
+    outline-offset: 1px;
+  }
+
+  .stil-file-tile-preview {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--stil-radius-sm);
+    background-color: var(--stil-color-surface-muted);
+    place-items: center;
+    width: 100%;
+    display: grid;
+    overflow: hidden;
+  }
+
+  .stil-file-tile-preview > .stil-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--stil-color-text-muted);
+  }
+
+  .stil-file-tile-preview > img {
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+  }
+
+  .stil-file-tile-name {
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    font-size: var(--stil-font-size-sm);
+  }
+
+  .stil-file-tile-meta {
+    color: var(--stil-color-text-muted);
+    font-size: var(--stil-font-size-xs);
+  }
+
+  .stil-file-preview-image {
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+    display: block;
+  }
+
+  .stil-file-preview-text {
+    white-space: pre-wrap;
+    max-height: 70vh;
+    overflow: auto;
+  }
+
+  @media (width >= 768px) {
+    .stil-file-manager-folders-button {
+      display: none;
+    }
+  }
+
+  @media (width <= 767.98px) {
+    .stil-file-manager-body > .stil-splitter-pane:first-child, .stil-file-manager-body > .stil-splitter-handle {
+      display: none;
+    }
+  }
+
   .stil-event, .stil-calendar-dot {
     --_bg: var(--stil-event-color, var(--stil-color-primary));
   }

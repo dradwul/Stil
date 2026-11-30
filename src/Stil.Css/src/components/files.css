@@ -1,0 +1,119 @@
+/* File manager (layer stil.components), as StilFileManager renders it: a toolbar with breadcrumbs,
+   a search and the view switch, then a stil-splitter with the folder tree and the files (a data
+   grid, or stil-file-tiles). Below md the tree pane is hidden, and a "Folders" button opens it in
+   a drawer. --stil-file-manager-height sets the height (32rem). */
+.stil-file-manager {
+    display: flex;
+    flex-direction: column;
+    height: var(--stil-file-manager-height, 32rem);
+    border: 1px solid var(--stil-color-border);
+    border-radius: var(--stil-radius-lg);
+    background-color: var(--stil-color-surface);
+    overflow: hidden;
+}
+
+.stil-file-manager-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--stil-space-2);
+    padding: var(--stil-space-2) var(--stil-space-3);
+    border-bottom: 1px solid var(--stil-color-border);
+}
+
+.stil-file-manager-path { flex: 1 1 12rem; min-width: 0; }
+
+.stil-file-manager-path .stil-breadcrumb { margin: 0; }
+
+.stil-file-manager-crumb {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--_accent);
+    font: inherit;
+    cursor: pointer;
+}
+
+.stil-file-manager-crumb:hover { text-decoration: underline; }
+
+.stil-file-manager-search { flex: 0 1 14rem; width: auto; }
+
+.stil-file-manager-body { flex: 1; }
+
+.stil-file-manager-tree,
+.stil-file-manager-files { min-height: 100%; padding: var(--stil-space-2); }
+
+.stil-file-manager-files:focus-visible { outline: none; }
+
+.stil-file-manager-state { margin: 0; padding: var(--stil-space-5) var(--stil-space-3); text-align: center; }
+
+.stil-file-manager-name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--stil-space-2);
+}
+
+/* Tiles: a button per file, with an icon or a thumbnail. */
+.stil-file-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: var(--stil-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.stil-file-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--stil-space-1);
+    width: 100%;
+    padding: var(--stil-space-2);
+    border: 1px solid transparent;
+    border-radius: var(--stil-radius-md);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+}
+
+.stil-file-tile:hover { background-color: color-mix(in srgb, currentColor 8%, transparent); }
+
+.stil-file-tile:focus-visible {
+    border-color: var(--_accent);
+    outline: var(--stil-focus-ring-width) solid var(--_accent);
+    outline-offset: 1px;
+}
+
+.stil-file-tile-preview {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--stil-radius-sm);
+    background-color: var(--stil-color-surface-muted);
+    overflow: hidden;
+}
+
+.stil-file-tile-preview > .stil-icon { width: 2.5rem; height: 2.5rem; color: var(--stil-color-text-muted); }
+
+.stil-file-tile-preview > img { width: 100%; height: 100%; object-fit: cover; }
+
+.stil-file-tile-name { max-width: 100%; overflow-wrap: anywhere; font-size: var(--stil-font-size-sm); }
+
+.stil-file-tile-meta { color: var(--stil-color-text-muted); font-size: var(--stil-font-size-xs); }
+
+.stil-file-preview-image { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+
+.stil-file-preview-text { max-height: 70vh; overflow: auto; white-space: pre-wrap; }
+
+@media (min-width: 768px) {
+    .stil-file-manager-folders-button { display: none; }
+}
+
+@media (max-width: 767.98px) {
+    .stil-file-manager-body > .stil-splitter-pane:first-child,
+    .stil-file-manager-body > .stil-splitter-handle { display: none; }
+}
