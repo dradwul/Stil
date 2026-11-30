@@ -29,6 +29,7 @@ something usable.
 | 17 | Reach and polish: a docs site that search engines can read, and the CSS backlog | ✅ Done (released in `1.2.0`) |
 | 18 | AI assistants: `llms.txt` on the docs site and `Stil.Mcp`, an MCP server that knows Stil's components, classes and tokens | In progress (18.1, 18.2 and the docs of 18.3 done, released in `1.3.0`; the templates and the trial are on hold) |
 | 19 | Two ways in: a home page and docs that separate Stil CSS from Stil for Blazor, with every example as Razor or HTML | ✅ Done (on the docs site from `main`; the READMEs reach npm and nuget.org with the next release) |
+| 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | Planned |
 
 A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
@@ -1989,9 +1990,121 @@ alone; and the CSS reference is on the site.
 
 ---
 
+## Phase 20: A file manager
+
+Goal: an app shows, uploads and organizes files with one component, the way
+people know from their computer: folders on the side, files in a list or as
+tiles, breadcrumbs, and the usual actions. `StilFileManager` is built from
+what Stil already has (the tree view, the data grid, the splitter,
+breadcrumbs, the file upload, dialogs and toasts), and the files come from a
+source the app chooses, so it works the same for files in a database, on
+disk or anywhere else. Nothing to pay for: no cloud service and no new
+package.
+
+What is missing today: the tree view takes its children all at once, so a
+big folder tree has to be read up front, and nothing ties the parts together
+into a file manager with its keyboard, phone layout and errors.
+
+The rules for the phase:
+
+- **Blazor only.** The file manager keeps state and talks to a source, so its
+  docs page is "Blazor only". Its CSS composes the existing classes; what is
+  new stays small and fits the size budget of `stil.min.css` (25 KiB, 23.6
+  used today), or goes in a file of its own as `stil-charts.css` does.
+- **Every action works without a mouse:** dragging a file onto a folder has a
+  "Move to" dialog beside it, and right-click is never the only way in.
+- **The app decides what a user may do.** The file manager shows only the
+  actions it allows, and the source has the last word, so a forbidden action
+  fails safely even if the button was shown.
+- **Not on this computer:** the template tests build apps in the Temp folder,
+  so the phase adds no template feature. bUnit, the dev server and the docs
+  are enough; the Playwright check of the docs page runs in CI.
+
+**Done when (all parts):** an app can browse, open, preview, upload, create,
+rename, move, delete and download files with the keyboard and with the mouse,
+on a desktop and on a phone, from the source in memory and from a folder on
+disk; bUnit covers each action and the errors; the docs page shows it with
+the source in memory; and axe passes on it. Released as `1.4.0` (a new
+component and new parameters, nothing renamed).
+
+### Phase 20.1: The file source, and folders on demand
+
+- [ ] `IStilFileSource`, the one thing an app implements: list a folder,
+  read a file, and create, rename, move, delete and upload. Every method is
+  async, takes a `CancellationToken`, and reports a refusal or a missing
+  file as a result the file manager can show, not as a crash.
+  `StilFileEntry` describes a file or folder: path, name, folder or not,
+  size, modified time and content type. Paths use `/`, and a name with `/`,
+  `\`, `..` or a control character is refused.
+- [ ] `StilMemoryFileSource`, files kept in memory, for demos, the docs and
+  tests. It is the reference for how a source behaves.
+- [ ] `StilTreeView` can load a folder's children when it is first expanded
+  (a new parameter beside `Children`, such as `LoadChildren`), shows that it
+  is loading, and keeps what it has loaded. The existing `Children` keeps
+  working as before.
+- [ ] bUnit tests for the source rules (names, paths, refusals) and for the
+  tree view's loading, including a load that fails.
+
+### Phase 20.2: Browsing
+
+- [ ] `StilFileManager` with a folder tree and the files of the current
+  folder side by side (a splitter), breadcrumbs, and a toolbar. On a phone
+  the tree is in a drawer and the list fills the screen.
+- [ ] The files as a list (the data grid: name with an icon, size, modified,
+  sortable, with selection) or as tiles, with a thumbnail for images. The
+  choice is a parameter and a switch in the toolbar.
+- [ ] Opening a folder goes into it; opening a file raises `OnOpen`, and by
+  default shows a preview in a drawer: images, PDF (`StilPdfViewer`) and
+  text, with a download link for the rest.
+- [ ] A search box filters the current folder; an empty folder and an empty
+  search say so, and a folder that fails to load shows the error and a way to
+  try again.
+- [ ] The keyboard: the arrow keys move in the tree and the list, Enter
+  opens, Backspace (or Alt+Up) goes to the parent folder, and focus is never
+  lost after an action.
+
+### Phase 20.3: Changing files
+
+- [ ] New folder and rename, with the name checked as the source checks it;
+  delete with a confirmation (`IStilDialogService`) that names what goes.
+- [ ] Upload with `StilFileUpload`, or by dropping files on the list, with
+  progress and the limits the app sets (size, type, count).
+- [ ] Move by dragging files onto a folder in the tree, or with "Move to",
+  a dialog with the folder tree. Download of a file.
+- [ ] What a user may do is one parameter (such as `Actions`, with flags for
+  upload, create, rename, move and delete); `ReadOnly` turns them all off.
+- [ ] A failed action (refused, missing, a name that is taken) shows a toast
+  that says what happened, and leaves the list as the source has it.
+- [ ] bUnit tests for each action, its keyboard path and its errors.
+
+### Phase 20.4: A folder on disk
+
+- [ ] `StilFolderFileSource`, for apps that run on a server: the files of
+  one folder and below. No path can leave that folder: not with `..`, an
+  absolute path, a link that points outside, or a name the OS treats
+  specially. It takes size and type limits for uploads and never overwrites
+  without being asked.
+- [ ] Tests for each way out of the folder, in a test folder the test makes
+  in the repository's build output and removes afterwards (not in Temp).
+- [ ] The docs say plainly that a web app should not show a server's own
+  folders to its users without its own sign-in and rules.
+
+### Phase 20.5: Docs and release
+
+- [ ] A docs page "File manager" in the Data section, "Blazor only", with
+  examples on the source in memory: browsing, the actions, a read-only view
+  and a custom source in a few lines. API tables for the component, the
+  source and the entry.
+- [ ] The Playwright docs test covers the page (axe, light and dark mode; it
+  runs in CI).
+- [ ] README, the `Stil` README, CHANGELOG and "Where we are". `Stil.Mcp`
+  reads the docs pages, so it knows the file manager after the release.
+- [ ] Released as `1.4.0`; the owner pushes the tag.
+
+---
+
 ## Ideas for later (no phase yet)
 
-- A file manager on top of the tree view and the data grid.
 - A map component (it would need an external map service, so it is not
   planned yet).
 
@@ -2038,11 +2151,12 @@ These need the repository or package owner.
   NuGet packages and `npm.yml` published `stil-css` `1.1.0`.
 - [x] Push the `v1.2.0` tag (2026-11-20): `release.yml` published the five
   NuGet packages and `npm.yml` published `stil-css` `1.2.0`.
-- [ ] Before the `v1.3.0` tag: check on nuget.org that the trusted publishing
+- [x] Before the `v1.3.0` tag: check on nuget.org that the trusted publishing
   policy covers the new package ID `Stil.Mcp`, as it did for `Stil.Markdown`
-  and `Stil.RichText`.
-- [ ] Push the `v1.3.0` tag: `release.yml` publishes the six NuGet packages,
-  `Stil.Mcp` among them, and `npm.yml` publishes `stil-css` `1.3.0`.
+  and `Stil.RichText`. The policy's pattern `Stil*` covers it.
+- [x] Push the `v1.3.0` tag (2026-11-27): `release.yml` published the six
+  NuGet packages, `Stil.Mcp` among them, and `npm.yml` published `stil-css`
+  `1.3.0`.
 
 ## CSS backlog (no phase yet)
 
