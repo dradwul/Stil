@@ -5,4 +5,77 @@ Stil.Blazor.Components.StilTreeView<TItem>.LoadChildren.get -> System.Func<TItem
 Stil.Blazor.Components.StilTreeView<TItem>.LoadChildren.set -> void
 Stil.Blazor.Components.StilTreeView<TItem>.LoadingText.get -> string?
 Stil.Blazor.Components.StilTreeView<TItem>.LoadingText.set -> void
+Stil.Blazor.IStilFileSource
+Stil.Blazor.IStilFileSource.CreateFolderAsync(string! folder, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+Stil.Blazor.IStilFileSource.DeleteAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult!>!
+Stil.Blazor.IStilFileSource.ListAsync(string! folder, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<System.Collections.Generic.IReadOnlyList<Stil.Blazor.StilFileEntry!>!>!>!
+Stil.Blazor.IStilFileSource.MoveAsync(string! path, string! folder, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+Stil.Blazor.IStilFileSource.OpenReadAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<System.IO.Stream!>!>!
+Stil.Blazor.IStilFileSource.RenameAsync(string! path, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+Stil.Blazor.IStilFileSource.UploadAsync(string! folder, string! name, System.IO.Stream! content, string? contentType = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+Stil.Blazor.StilFileEntry
+Stil.Blazor.StilFileEntry.<Clone>$() -> Stil.Blazor.StilFileEntry!
+Stil.Blazor.StilFileEntry.ContentType.get -> string?
+Stil.Blazor.StilFileEntry.ContentType.init -> void
+Stil.Blazor.StilFileEntry.Deconstruct(out string! Path, out bool IsFolder, out long? Size, out System.DateTimeOffset? Modified, out string? ContentType) -> void
+Stil.Blazor.StilFileEntry.Equals(Stil.Blazor.StilFileEntry? other) -> bool
+Stil.Blazor.StilFileEntry.Folder.get -> string!
+Stil.Blazor.StilFileEntry.IsFolder.get -> bool
+Stil.Blazor.StilFileEntry.IsFolder.init -> void
+Stil.Blazor.StilFileEntry.Modified.get -> System.DateTimeOffset?
+Stil.Blazor.StilFileEntry.Modified.init -> void
+Stil.Blazor.StilFileEntry.Name.get -> string!
+Stil.Blazor.StilFileEntry.Path.get -> string!
+Stil.Blazor.StilFileEntry.Path.init -> void
+Stil.Blazor.StilFileEntry.Size.get -> long?
+Stil.Blazor.StilFileEntry.Size.init -> void
+Stil.Blazor.StilFileEntry.StilFileEntry(string! Path, bool IsFolder, long? Size = null, System.DateTimeOffset? Modified = null, string? ContentType = null) -> void
+Stil.Blazor.StilFilePath
+Stil.Blazor.StilFileProblem
+Stil.Blazor.StilFileProblem.AlreadyExists = 1 -> Stil.Blazor.StilFileProblem
+Stil.Blazor.StilFileProblem.Failed = 5 -> Stil.Blazor.StilFileProblem
+Stil.Blazor.StilFileProblem.InvalidName = 3 -> Stil.Blazor.StilFileProblem
+Stil.Blazor.StilFileProblem.NotAllowed = 2 -> Stil.Blazor.StilFileProblem
+Stil.Blazor.StilFileProblem.NotFound = 0 -> Stil.Blazor.StilFileProblem
+Stil.Blazor.StilFileProblem.TooLarge = 4 -> Stil.Blazor.StilFileProblem
+Stil.Blazor.StilFileResult
+Stil.Blazor.StilFileResult.Message.get -> string?
+Stil.Blazor.StilFileResult.Problem.get -> Stil.Blazor.StilFileProblem?
+Stil.Blazor.StilFileResult.Succeeded.get -> bool
+Stil.Blazor.StilFileResult<T>
+Stil.Blazor.StilFileResult<T>.Value.get -> T?
+Stil.Blazor.StilMemoryFileSource
+Stil.Blazor.StilMemoryFileSource.AddFile(string! path, byte[]! content, string? contentType = null, System.DateTimeOffset? modified = null) -> Stil.Blazor.StilMemoryFileSource!
+Stil.Blazor.StilMemoryFileSource.AddFolder(string! path) -> Stil.Blazor.StilMemoryFileSource!
+Stil.Blazor.StilMemoryFileSource.AddTextFile(string! path, string! text, string? contentType = null, System.DateTimeOffset? modified = null) -> Stil.Blazor.StilMemoryFileSource!
+Stil.Blazor.StilMemoryFileSource.CreateFolderAsync(string! folder, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+Stil.Blazor.StilMemoryFileSource.DeleteAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult!>!
+Stil.Blazor.StilMemoryFileSource.ListAsync(string! folder, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<System.Collections.Generic.IReadOnlyList<Stil.Blazor.StilFileEntry!>!>!>!
+Stil.Blazor.StilMemoryFileSource.MaxFileSize.get -> long?
+Stil.Blazor.StilMemoryFileSource.MaxFileSize.set -> void
+Stil.Blazor.StilMemoryFileSource.MoveAsync(string! path, string! folder, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+Stil.Blazor.StilMemoryFileSource.OpenReadAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<System.IO.Stream!>!>!
+Stil.Blazor.StilMemoryFileSource.ReadOnly.get -> bool
+Stil.Blazor.StilMemoryFileSource.ReadOnly.set -> void
+Stil.Blazor.StilMemoryFileSource.RenameAsync(string! path, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+Stil.Blazor.StilMemoryFileSource.StilMemoryFileSource(System.TimeProvider? time = null) -> void
+Stil.Blazor.StilMemoryFileSource.UploadAsync(string! folder, string! name, System.IO.Stream! content, string? contentType = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+const Stil.Blazor.StilFilePath.MaxNameLength = 255 -> int
+const Stil.Blazor.StilFilePath.Root = "/" -> string!
 override Stil.Blazor.Components.StilTreeView<TItem>.OnParametersSetAsync() -> System.Threading.Tasks.Task!
+override Stil.Blazor.StilFileEntry.Equals(object? obj) -> bool
+override Stil.Blazor.StilFileEntry.GetHashCode() -> int
+override Stil.Blazor.StilFileEntry.ToString() -> string!
+static Stil.Blazor.StilFileEntry.operator !=(Stil.Blazor.StilFileEntry? left, Stil.Blazor.StilFileEntry? right) -> bool
+static Stil.Blazor.StilFileEntry.operator ==(Stil.Blazor.StilFileEntry? left, Stil.Blazor.StilFileEntry? right) -> bool
+static Stil.Blazor.StilFilePath.Combine(string! folder, string! name) -> string!
+static Stil.Blazor.StilFilePath.ContentTypeOf(string! name) -> string?
+static Stil.Blazor.StilFilePath.FolderOf(string! path) -> string!
+static Stil.Blazor.StilFilePath.IsInside(string! path, string! folder, System.StringComparison comparison = System.StringComparison.OrdinalIgnoreCase) -> bool
+static Stil.Blazor.StilFilePath.IsValidName(string? name) -> bool
+static Stil.Blazor.StilFilePath.NameOf(string! path) -> string!
+static Stil.Blazor.StilFilePath.Normalize(string? path) -> string?
+static Stil.Blazor.StilFileResult.Fail(Stil.Blazor.StilFileProblem problem, string? message = null) -> Stil.Blazor.StilFileResult!
+static Stil.Blazor.StilFileResult.Fail<T>(Stil.Blazor.StilFileProblem problem, string? message = null) -> Stil.Blazor.StilFileResult<T>!
+static Stil.Blazor.StilFileResult.Ok() -> Stil.Blazor.StilFileResult!
+static Stil.Blazor.StilFileResult.Ok<T>(T value) -> Stil.Blazor.StilFileResult<T>!
