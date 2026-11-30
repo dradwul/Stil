@@ -13,6 +13,17 @@ version could contain breaking changes; they are marked **Breaking**.
 
 ### Added
 
+- **Stil for Blazor**: `IStilFileSource`, where a file manager's files come
+  from: list, read, create, rename, move, delete and upload, with refusals
+  reported as a `StilFileResult` (`StilFileProblem`) rather than an
+  exception. `StilFileEntry` describes a file or folder, `StilFilePath` holds
+  the rules for paths and names that every source shares, and
+  `StilMemoryFileSource` keeps files in memory for demos and tests.
+- **Stil for Blazor**: `StilTreeView` can load an item's children the first
+  time it is expanded (`LoadChildren`, `HasChildren`, `LoadingText`), with a
+  spinner meanwhile, as `StilTreeGrid` does. A load that returns null leaves
+  the item collapsed, so expanding it again tries again.
+
 - **Docs**: every example's code can be shown as Razor or as HTML, for Stil
   CSS without Blazor. The choice applies to every example and is remembered.
   The HTML is rendered from the example itself, indented and with short ids,

@@ -29,7 +29,7 @@ something usable.
 | 17 | Reach and polish: a docs site that search engines can read, and the CSS backlog | ✅ Done (released in `1.2.0`) |
 | 18 | AI assistants: `llms.txt` on the docs site and `Stil.Mcp`, an MCP server that knows Stil's components, classes and tokens | In progress (18.1, 18.2 and the docs of 18.3 done, released in `1.3.0`; the templates and the trial are on hold) |
 | 19 | Two ways in: a home page and docs that separate Stil CSS from Stil for Blazor, with every example as Razor or HTML | ✅ Done (on the docs site from `main`; the READMEs reach npm and nuget.org with the next release) |
-| 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | Planned |
+| 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | In progress (20.1 done) |
 
 A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
@@ -2027,23 +2027,41 @@ disk; bUnit covers each action and the errors; the docs page shows it with
 the source in memory; and axe passes on it. Released as `1.4.0` (a new
 component and new parameters, nothing renamed).
 
-### Phase 20.1: The file source, and folders on demand
+### Phase 20.1: The file source, and folders on demand ✅ Done
 
-- [ ] `IStilFileSource`, the one thing an app implements: list a folder,
+- [x] `IStilFileSource`, the one thing an app implements: list a folder,
   read a file, and create, rename, move, delete and upload. Every method is
   async, takes a `CancellationToken`, and reports a refusal or a missing
   file as a result the file manager can show, not as a crash.
   `StilFileEntry` describes a file or folder: path, name, folder or not,
   size, modified time and content type. Paths use `/`, and a name with `/`,
-  `\`, `..` or a control character is refused.
-- [ ] `StilMemoryFileSource`, files kept in memory, for demos, the docs and
-  tests. It is the reference for how a source behaves.
-- [ ] `StilTreeView` can load a folder's children when it is first expanded
+  `\`, `..` or a control character is refused. The result is
+  `StilFileResult` (or `StilFileResult<T>` with a value): done, or a
+  `StilFileProblem` (`NotFound`, `AlreadyExists`, `NotAllowed`,
+  `InvalidName`, `TooLarge`, `Failed`) and a message. `StilFilePath` holds
+  the rules every source shares: valid names (also not `.`, only spaces or
+  longer than 255 characters), one form for a path (`/a/b`, or null for one
+  with `..`, `//` or a trailing `/`), and `Combine`, `NameOf`, `FolderOf`,
+  `IsInside` and `ContentTypeOf`. An upload never replaces a file.
+- [x] `StilMemoryFileSource`, files kept in memory, for demos, the docs and
+  tests. It is the reference for how a source behaves. Names are compared
+  without regard to case, as on Windows and macOS. A list has the folders
+  first, then the files, by name. It is set up with `AddFolder`, `AddFile`
+  and `AddTextFile`, and has `ReadOnly` and `MaxFileSize` for trying out
+  refusals. A rename or move keeps when a file was modified.
+- [x] `StilTreeView` can load a folder's children when it is first expanded
   (a new parameter beside `Children`, such as `LoadChildren`), shows that it
   is loading, and keeps what it has loaded. The existing `Children` keeps
-  working as before.
-- [ ] bUnit tests for the source rules (names, paths, refusals) and for the
-  tree view's loading, including a load that fails.
+  working as before. The names and behaviour are the tree grid's:
+  `LoadChildren`, `HasChildren` (whether an unloaded item gets a toggle) and
+  `LoadingText`, with a spinner and `aria-busy` while it loads. Unlike the
+  tree grid, `LoadChildren` may return null for "could not be loaded": the
+  item stays collapsed and the next expand tries again, so a file manager
+  can show its own message. Items in `ExpandedItems` are loaded too, so an
+  app can open the tree down to a folder.
+- [x] bUnit tests for the source rules (names, paths, refusals) and for the
+  tree view's loading, including a load that fails. 50 new tests: 976 in
+  `Stil.Blazor.Tests`.
 
 ### Phase 20.2: Browsing
 
