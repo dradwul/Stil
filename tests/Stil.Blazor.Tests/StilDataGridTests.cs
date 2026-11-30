@@ -283,6 +283,25 @@ public class StilDataGridTests
     }
 
     [Fact]
+    public void ARowOrCellHasNoFocusOrClickHandlerItDoesNotUse()
+    {
+        // A handler with a null delegate still gets an id, and Blazor throws when the browser fires it,
+        // such as the focus a row gets from a click.
+        using var context = new BunitContext();
+        GridOrder? clicked = null;
+        var cut = RenderGrid(context, parameters => parameters
+            .Add(host => host.OnRowClick, (GridOrder order) => clicked = order));
+
+        var row = cut.FindAll("tbody tr")[0];
+        Assert.False(row.HasAttribute("blazor:onfocus"));
+        Assert.False(row.HasAttribute("blazor:ondblclick"));
+        Assert.All(row.QuerySelectorAll("td"), cell => Assert.False(cell.HasAttribute("blazor:onclick")));
+
+        row.QuerySelector("td")!.Click();
+        Assert.Equal(1001, clicked?.Id);
+    }
+
+    [Fact]
     public void RowsAreNotFocusableWithoutSelectionOrRowClick()
     {
         using var context = new BunitContext();

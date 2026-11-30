@@ -1016,6 +1016,29 @@
         await OnRowClick.InvokeAsync(item);
     }
 
+    // The handlers a row has only sometimes: focus in a tree grid, double-click to edit a row. They
+    // are left out otherwise; an event attribute with a null delegate still gets a handler id, and
+    // Blazor throws when the browser fires it (a focused row after a click, for example).
+    private Dictionary<string, object>? RowEvents(TItem item, TreeRow? node)
+    {
+        Dictionary<string, object>? events = null;
+        if (node is not null)
+        {
+            (events ??= [])["onfocus"] = EventCallback.Factory.Create<FocusEventArgs>(this, () => OnTreeRowFocus(node));
+        }
+
+        if (EditMode == StilDataGridEditMode.Row)
+        {
+            (events ??= [])["ondblclick"] = EventCallback.Factory.Create<MouseEventArgs>(this, () => BeginEditAsync(item));
+        }
+
+        return events;
+    }
+
+    // A click edits a cell only in a grid that edits cells (see RowEvents).
+    private Dictionary<string, object> CellEvents(TItem item, StilDataGridColumnBase<TItem> column) =>
+        new() { ["onclick"] = EventCallback.Factory.Create<MouseEventArgs>(this, () => BeginCellEditAsync(item, column)) };
+
     private async Task OnRowClickedAsync(TItem item)
     {
         if (Interactive)
@@ -1085,9 +1108,8 @@
                                                     aria-busy="@(node is not null && _loadingRows.Contains(node.Key) ? "true" : null)"
                                                     aria-selected="@(SelectionMode == StilSelectionMode.None ? null : (IsSelected(item) ? "true" : "false"))"
                                                     tabindex="@(node is not null ? TreeTabIndex(node) : Interactive || EditMode == StilDataGridEditMode.Row ? 0 : (int?)null)"
-                                                    @onfocus="@((node is null ? null : () => OnTreeRowFocus(node))!)"
+                                                    @attributes="RowEvents(item, node)"
                                                     @onclick="() => OnRowClickedAsync(item)"
-                                                    @ondblclick="@((EditMode == StilDataGridEditMode.Row ? () => BeginEditAsync(item) : null)!)"
                                                     @onkeydown="e => OnRowKeyDownAsync(e, item, node)">
         @if (SelectionMode == StilSelectionMode.Multiple)
         {
@@ -1100,7 +1122,7 @@
         {
             var editable = EditMode == StilDataGridEditMode.Cell && column.CanEdit && !column.IsCommand;
             <td @key="column.ColumnKey" class="@column.CellClass" data-stil-frozen="@column.FrozenValue" data-stil-editable="@(editable ? "" : null)"
-                @onclick="@((editable ? () => BeginCellEditAsync(item, column) : null)!)"
+                @attributes="editable ? CellEvents(item, column) : null"
                 @onclick:stopPropagation="column.IsCommand" @onkeydown:stopPropagation="column.IsCommand">@Cell(column, CellContent(item, column, node), node)</td>
         }
     </tr>;
