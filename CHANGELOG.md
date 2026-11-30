@@ -23,7 +23,15 @@ version could contain breaking changes; they are marked **Breaking**.
   time it is expanded (`LoadChildren`, `HasChildren`, `LoadingText`), with a
   spinner meanwhile, as `StilTreeGrid` does. A load that returns null leaves
   the item collapsed, so expanding it again tries again.
-
+- **Stil for Blazor and Stil CSS**: `StilFileManager`, folders and files from
+  an `IStilFileSource`: a folder tree beside the files as a sortable list with
+  selection or as tiles with thumbnails, breadcrumbs, a search, and a preview
+  of images, PDFs and text with a download link. `@bind-Folder`,
+  `@bind-View`, `OnOpen`; Backspace or Alt+ArrowUp goes up a folder. On a
+  phone the tree is in a drawer. A folder that cannot be opened says why and
+  can be tried again. Its texts are in the five built-in languages, and its
+  CSS (`stil-file-manager`, `stil-file-tiles`) is in `stil.css`. The demo app
+  has a "Files" page.
 - **Docs**: every example's code can be shown as Razor or as HTML, for Stil
   CSS without Blazor. The choice applies to every example and is remembered.
   The HTML is rendered from the example itself, indented and with short ids,
@@ -49,6 +57,10 @@ version could contain breaking changes; they are marked **Breaking**.
 
 ### Fixed
 
+- **Stil for Blazor**: clicking a row of a `StilDataGrid` with `OnRowClick`
+  (or with single selection) logged an error in the browser, because rows and
+  cells got focus, double-click and click handlers without a delegate when
+  they did not need them. They are now added only when they are used.
 - **Stil CSS**: the Bootstrap migration guide said `stil.js` is 3 kB (it is
   22 kB gzipped) and that Stil has no carousel or popovers (it has both).
 

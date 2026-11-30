@@ -125,7 +125,7 @@ templates/           dotnet new stil-app (Stil.Templates) and its test script
 docs/Stil.Docs/      Documentation site: its pages, examples and theme builder (WebAssembly)
 docs/Stil.Docs.Host/ The docs site's server: renders each page first, exported to GitHub Pages
 samples/Stil.Html/   Plain-HTML showcase of every CSS class, an admin page and a product site built with Stil
-samples/Stil.Demo/   Blazor web app: gallery, orders with a dashboard, budget, check-in, task board, rooms and a project plan
+samples/Stil.Demo/   Blazor web app: gallery, orders with a dashboard, budget, check-in, task board, rooms, a project plan and files
 tests/               bUnit tests (Stil.Blazor.Tests, Stil.Charts.Tests, Stil.Markdown.Tests, Stil.RichText.Tests), MCP tests (Stil.Mcp.Tests) and Playwright tests (Stil.Visual)
 tools/               CI checks (WCAG contrast, size budget) and update-public-api.mjs
 CHANGELOG.md         Changes in every package

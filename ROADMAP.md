@@ -29,7 +29,7 @@ something usable.
 | 17 | Reach and polish: a docs site that search engines can read, and the CSS backlog | ✅ Done (released in `1.2.0`) |
 | 18 | AI assistants: `llms.txt` on the docs site and `Stil.Mcp`, an MCP server that knows Stil's components, classes and tokens | In progress (18.1, 18.2 and the docs of 18.3 done, released in `1.3.0`; the templates and the trial are on hold) |
 | 19 | Two ways in: a home page and docs that separate Stil CSS from Stil for Blazor, with every example as Razor or HTML | ✅ Done (on the docs site from `main`; the READMEs reach npm and nuget.org with the next release) |
-| 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | In progress (20.1 done) |
+| 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | In progress (20.1 and 20.2 done) |
 
 A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
@@ -2063,23 +2063,49 @@ component and new parameters, nothing renamed).
   tree view's loading, including a load that fails. 50 new tests: 976 in
   `Stil.Blazor.Tests`.
 
-### Phase 20.2: Browsing
+### Phase 20.2: Browsing ✅ Done
 
-- [ ] `StilFileManager` with a folder tree and the files of the current
+- [x] `StilFileManager` with a folder tree and the files of the current
   folder side by side (a splitter), breadcrumbs, and a toolbar. On a phone
-  the tree is in a drawer and the list fills the screen.
-- [ ] The files as a list (the data grid: name with an icon, size, modified,
+  the tree is in a drawer and the list fills the screen. The tree loads a
+  folder's subfolders when it is opened (20.1) and opens itself down to the
+  current folder; `@bind-Folder` follows and sets the folder. Without
+  `@bind`, a new render of the app keeps the folder and view the user chose.
+  Below `md` a "Folders" button opens the tree in a drawer, which closes when
+  a folder is chosen.
+- [x] The files as a list (the data grid: name with an icon, size, modified,
   sortable, with selection) or as tiles, with a thumbnail for images. The
-  choice is a parameter and a switch in the toolbar.
-- [ ] Opening a folder goes into it; opening a file raises `OnOpen`, and by
+  choice is a parameter and a switch in the toolbar. `View` with
+  `@bind-View` (`StilFileView.List`, `Tiles`). Thumbnails are read from the
+  source for up to 60 images in a folder, no larger than `MaxPreviewSize`.
+  Sizes are B, KB, MB or GB in the culture's number format.
+- [x] Opening a folder goes into it; opening a file raises `OnOpen`, and by
   default shows a preview in a drawer: images, PDF (`StilPdfViewer`) and
-  text, with a download link for the rest.
-- [ ] A search box filters the current folder; an empty folder and an empty
+  text, with a download link for the rest. A row or tile opens with a click
+  or Enter. `Preview="false"` leaves only `OnOpen`. A file over
+  `MaxPreviewSize` (10 MB) is not read; the preview says so.
+- [x] A search box filters the current folder; an empty folder and an empty
   search say so, and a folder that fails to load shows the error and a way to
-  try again.
-- [ ] The keyboard: the arrow keys move in the tree and the list, Enter
+  try again. The error is the problem in the user's language
+  (`StilFileProblem` has a built-in text each). The file manager's 27 texts
+  are in the five languages; `Label`, `RootText`, `SearchText`, `EmptyText`
+  and `NoMatchesText` can be set.
+- [x] The keyboard: the arrow keys move in the tree and the list, Enter
   opens, Backspace (or Alt+Up) goes to the parent folder, and focus is never
-  lost after an action.
+  lost after an action. The arrow keys move in the tree and between the
+  tiles (one tab stop); in the list every row is a tab stop, as in any data
+  grid with `OnRowClick`, so Tab moves between rows. After a folder opens,
+  focus is on the files, and closing the preview returns it to the file.
+- [x] Found on the way: a data grid row or cell got a focus, double-click or
+  click handler with a null delegate when it did not need one (a row that is
+  not in a tree grid, a cell that is not edited). Blazor gives such a handler
+  an id anyway and throws when the browser fires it, so every click on a row
+  of a grid with `OnRowClick` logged an error. The handlers are now added only
+  when they are used.
+- [x] A "Files" page in the demo app shows it with a source in memory. 15
+  bUnit tests for the file manager and one for the grid fix: 992 in
+  `Stil.Blazor.Tests`. The file manager's CSS is `files.css`, 0.4 KiB
+  gzipped; `stil.min.css` is 24.0 of its 25 KiB.
 
 ### Phase 20.3: Changing files
 
