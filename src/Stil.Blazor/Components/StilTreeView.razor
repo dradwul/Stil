@@ -3,7 +3,8 @@
 
 @* A tree view following the WAI-ARIA tree pattern. Only the focused item is in the tab order
    (roving tabindex); the arrow keys, Home and End move between visible items. Without
-   interactivity it renders the initial state (ExpandAll, ExpandedItems, SelectedItem). *@
+   interactivity it renders the initial state (ExpandAll, ExpandedItems, SelectedItem).
+   With LoadChildren, an item's children are loaded the first time it is expanded. *@
 @{
     _visible = BuildVisible();
     _tabStop = TabStop();
@@ -15,6 +16,8 @@
 @code {
     private readonly Dictionary<object, TItem> _expanded = [];
     private readonly Dictionary<object, ElementReference> _elements = [];
+    private readonly Dictionary<object, IReadOnlyList<TItem>> _loaded = [];
+    private readonly HashSet<object> _loading = [];
     private List<Node> _visible = [];
     private object? _tabStop;
     private object? _focusedKey;
@@ -26,9 +29,33 @@
     [Parameter, EditorRequired]
     public IEnumerable<TItem>? Items { get; set; }
 
-    /// <summary>Returns an item's children, or null or an empty sequence for a leaf.</summary>
+    /// <summary>
+    /// Returns an item's children, or null or an empty sequence for a leaf. With LoadChildren, null means
+    /// that the children are not known yet and are loaded when the item is expanded.
+    /// </summary>
     [Parameter]
     public Func<TItem, IEnumerable<TItem>?>? Children { get; set; }
+
+    /// <summary>
+    /// Loads an item's children the first time it is expanded (when Children returns null for it, or
+    /// there is no Children), and keeps them. The item shows a spinner meanwhile. Items in
+    /// ExpandedItems are loaded too; ExpandAll expands only what is already loaded. Return null when
+    /// the children could not be loaded (after telling the user why): the item stays collapsed, and
+    /// expanding it again tries again. An exception leaves it collapsed too, and is not caught.
+    /// </summary>
+    [Parameter]
+    public Func<TItem, Task<IEnumerable<TItem>?>>? LoadChildren { get; set; }
+
+    /// <summary>
+    /// Whether an item whose children are not loaded yet has any, so it can be expanded. The default is
+    /// true; an item whose loaded children are none then shows as a leaf.
+    /// </summary>
+    [Parameter]
+    public Func<TItem, bool>? HasChildren { get; set; }
+
+    /// <summary>The text that screen readers hear while an item's children load. The default is "Loading…".</summary>
+    [Parameter]
+    public string? LoadingText { get; set; }
 
     /// <summary>The text of an item. Without it (and without ItemTemplate) the item's ToString() is shown.</summary>
     [Parameter]
@@ -100,12 +127,29 @@
         }
     }
 
+    // Expanded items whose children are not known yet (set through ExpandedItems) are loaded now.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (LoadChildren is null)
+        {
+            return;
+        }
+
+        foreach (var (key, item) in _expanded.ToList())
+        {
+            if (KnownChildren(item, key) is null)
+            {
+                await LoadAsync(item, key);
+            }
+        }
+    }
+
     private void ExpandEverything(IEnumerable<TItem>? items, HashSet<object> seen)
     {
         foreach (var item in items ?? [])
         {
             var key = KeyOf(item);
-            var children = ChildrenOf(item);
+            var children = KnownChildren(item, key) ?? [];
             if (children.Count > 0 && seen.Add(key))
             {
                 _expanded[key] = item;
@@ -119,8 +163,59 @@
     private bool IsSelected(object key) =>
         SelectedItem is { } selected && Equals(KeyOf(selected), key);
 
-    private IReadOnlyList<TItem> ChildrenOf(TItem item) =>
-        Children?.Invoke(item)?.ToList() ?? (IReadOnlyList<TItem>)[];
+    // An item's children from Children or from an earlier load, or null when they still have to be loaded.
+    private IReadOnlyList<TItem>? KnownChildren(TItem item, object key)
+    {
+        if (Children?.Invoke(item) is { } children)
+        {
+            return children.ToList();
+        }
+
+        if (LoadChildren is null)
+        {
+            return [];
+        }
+
+        return _loaded.TryGetValue(key, out var loaded) ? loaded : null;
+    }
+
+    // Whether an item gets an expand toggle: it has children, or they are not loaded and may be there.
+    private bool CanExpand(TItem item, IReadOnlyList<TItem>? children) =>
+        children is null ? HasChildren?.Invoke(item) ?? true : children.Count > 0;
+
+    // Loads an item's children; false when they could not be loaded or a load is already running.
+    private async Task<bool> LoadAsync(TItem item, object key)
+    {
+        if (LoadChildren is null || !_loading.Add(key))
+        {
+            return false;
+        }
+
+        StateHasChanged();
+        try
+        {
+            if (await LoadChildren(item) is not { } children)
+            {
+                // Not loaded: collapse it, so expanding it again tries again.
+                _expanded.Remove(key);
+                return false;
+            }
+
+            _loaded[key] = children.ToList();
+            return true;
+        }
+        catch
+        {
+            // Not loaded: collapse it, so expanding it again tries again.
+            _expanded.Remove(key);
+            throw;
+        }
+        finally
+        {
+            _loading.Remove(key);
+            StateHasChanged();
+        }
+    }
 
     private List<Node> BuildVisible()
     {
@@ -133,9 +228,9 @@
             foreach (var item in items ?? [])
             {
                 var key = KeyOf(item);
-                var children = ChildrenOf(item);
-                var expanded = children.Count > 0 && _expanded.ContainsKey(key);
-                var node = new Node(item, key, level, parent, children.Count > 0, expanded);
+                var children = KnownChildren(item, key);
+                var expanded = children is { Count: > 0 } && _expanded.ContainsKey(key);
+                var node = new Node(item, key, level, parent, CanExpand(item, children), expanded);
                 nodes.Add(node);
 
                 // The level check stops a cycle in the data from recursing forever.
@@ -163,12 +258,15 @@
         foreach (var item in items ?? [])
         {
             var key = KeyOf(item);
-            var children = ChildrenOf(item);
-            var hasChildren = children.Count > 0;
-            var expanded = hasChildren && _expanded.ContainsKey(key);
+            var known = KnownChildren(item, key);
+            var children = known ?? [];
+            var hasChildren = CanExpand(item, known);
+            var expanded = children.Count > 0 && _expanded.ContainsKey(key);
+            var loading = _loading.Contains(key);
             var icon = ItemIcon?.Invoke(item);
             <li @key="key" role="treeitem" class="stil-tree-item"
                 aria-expanded="@(hasChildren ? (expanded ? "true" : "false") : null)"
+                aria-busy="@(loading ? "true" : null)"
                 aria-selected="@(IsSelected(key) ? "true" : "false")"
                 aria-level="@level"
                 tabindex="@(Equals(key, _tabStop) ? 0 : -1)"
@@ -176,7 +274,13 @@
                 @onkeydown="e => OnKeyDownAsync(e, key)" @onkeydown:stopPropagation="true"
                 @onfocus="() => _focusedKey = key">
                 <div class="stil-tree-row" @onclick="() => OnRowClickAsync(key)">
-                    @if (hasChildren)
+                    @if (loading)
+                    {
+                        <span class="stil-tree-toggle">
+                            <span class="stil-spinner stil-spinner-sm" role="status"><span class="stil-visually-hidden">@Localize(LoadingText, "Common.Loading")</span></span>
+                        </span>
+                    }
+                    else if (hasChildren)
                     {
                         <span class="stil-tree-toggle" aria-hidden="true"
                               @onclick="() => ToggleAsync(key)" @onclick:stopPropagation="true">
@@ -239,6 +343,15 @@
 
     private async Task SetExpandedAsync(Node node, bool expanded)
     {
+        if (expanded && KnownChildren(node.Item, node.Key) is null)
+        {
+            // Load first; an item without children after all is left as a leaf.
+            if (!await LoadAsync(node.Item, node.Key) || _loaded[node.Key].Count == 0)
+            {
+                return;
+            }
+        }
+
         if (expanded)
         {
             _expanded[node.Key] = node.Item;

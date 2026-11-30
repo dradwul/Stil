@@ -417,4 +417,148 @@ public class StilTreeViewTests
 
         Assert.Equal("Readme", TabStop(cut));
     }
+
+    // ----- Children loaded on demand ----------------------------------------------------------
+
+    private static IRenderedComponent<StilTreeView<TreeNode>> RenderLazyTree(
+        BunitContext context,
+        Func<TreeNode, Task<IEnumerable<TreeNode>?>> load,
+        Action<ComponentParameterCollectionBuilder<StilTreeView<TreeNode>>>? configure = null) =>
+        context.Render<StilTreeView<TreeNode>>(parameters =>
+        {
+            parameters
+                .Add(component => component.Items, TreeNode.Sample())
+                .Add(component => component.LoadChildren, load)
+                .Add(component => component.ItemText, node => node.Name);
+            configure?.Invoke(parameters);
+        });
+
+    [Fact]
+    public async Task ChildrenLoadTheFirstTimeAnItemIsExpanded()
+    {
+        using var context = new BunitContext();
+        var docs = new TaskCompletionSource<IEnumerable<TreeNode>?>();
+        var calls = new List<string>();
+        var cut = RenderLazyTree(context, node =>
+        {
+            calls.Add(node.Name);
+            return node.Name == "Docs" ? docs.Task : Task.FromResult<IEnumerable<TreeNode>?>(node.Children);
+        });
+
+        // Not loaded yet, so every item may have children.
+        Assert.Equal(["Docs", "Src", "Readme"], VisibleNames(cut));
+        Assert.All(Items(cut), item => Assert.Equal("false", item.GetAttribute("aria-expanded")));
+
+        Item(cut, "Docs").QuerySelector(".stil-tree-toggle")!.Click();
+
+        Assert.Equal("true", Item(cut, "Docs").GetAttribute("aria-busy"));
+        Assert.Equal("Loading…", Item(cut, "Docs").QuerySelector(".stil-spinner[role=status]")!.TextContent);
+
+        await cut.InvokeAsync(() => docs.SetResult(TreeNode.Sample()[0].Children));
+
+        cut.WaitForAssertion(() => Assert.Equal(["Docs", "Guide", "Api", "Src", "Readme"], VisibleNames(cut)));
+        Assert.Null(Item(cut, "Docs").GetAttribute("aria-busy"));
+        Assert.Equal("true", Item(cut, "Docs").GetAttribute("aria-expanded"));
+
+        // Kept: collapsing and expanding again does not load again.
+        Item(cut, "Docs").QuerySelector(".stil-tree-toggle")!.Click();
+        Item(cut, "Docs").QuerySelector(".stil-tree-toggle")!.Click();
+        Assert.Equal(["Docs"], calls);
+        Assert.Equal("true", Item(cut, "Docs").GetAttribute("aria-expanded"));
+
+        // An item whose loaded children are none becomes a leaf.
+        Item(cut, "Readme").KeyDown(new KeyboardEventArgs { Key = "ArrowRight" });
+        cut.WaitForAssertion(() => Assert.Null(Item(cut, "Readme").GetAttribute("aria-expanded")));
+        Assert.Empty(Item(cut, "Readme").QuerySelector(".stil-tree-toggle")!.Children);
+        Assert.Equal(["Docs", "Readme"], calls);
+    }
+
+    [Fact]
+    public void HasChildrenDecidesWhichUnloadedItemsCanExpand()
+    {
+        using var context = new BunitContext();
+        var cut = RenderLazyTree(
+            context,
+            node => Task.FromResult<IEnumerable<TreeNode>?>(node.Children),
+            parameters => parameters.Add(component => component.HasChildren, node => node.Children.Count > 0));
+
+        Assert.Equal("false", Item(cut, "Docs").GetAttribute("aria-expanded"));
+        Assert.Null(Item(cut, "Readme").GetAttribute("aria-expanded"));
+    }
+
+    [Fact]
+    public void ChildrenThatAreKnownAreNotLoaded()
+    {
+        using var context = new BunitContext();
+        var calls = new List<string>();
+        var cut = RenderLazyTree(
+            context,
+            node =>
+            {
+                calls.Add(node.Name);
+                return Task.FromResult<IEnumerable<TreeNode>?>(node.Children);
+            },
+            parameters => parameters.Add(component => component.Children, node => node.Name == "Src" ? node.Children : null));
+
+        Item(cut, "Src").QuerySelector(".stil-tree-toggle")!.Click();
+        Item(cut, "Docs").QuerySelector(".stil-tree-toggle")!.Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(["Docs", "Guide", "Api", "Src", "App", "Readme"], VisibleNames(cut)));
+        Assert.Equal(["Docs"], calls);
+    }
+
+    [Fact]
+    public void ALoadThatReturnsNullLeavesTheItemCollapsedToTryAgain()
+    {
+        using var context = new BunitContext();
+        var calls = 0;
+        var cut = RenderLazyTree(context, node =>
+            Task.FromResult<IEnumerable<TreeNode>?>(++calls == 1 ? null : node.Children));
+
+        Item(cut, "Src").KeyDown(new KeyboardEventArgs { Key = "ArrowRight" });
+
+        cut.WaitForAssertion(() => Assert.Null(Item(cut, "Src").GetAttribute("aria-busy")));
+        Assert.Equal("false", Item(cut, "Src").GetAttribute("aria-expanded"));
+        Assert.Equal(["Docs", "Src", "Readme"], VisibleNames(cut));
+
+        Item(cut, "Src").KeyDown(new KeyboardEventArgs { Key = "ArrowRight" });
+
+        cut.WaitForAssertion(() => Assert.Equal(["Docs", "Src", "App", "Readme"], VisibleNames(cut)));
+        Assert.Equal(2, calls);
+    }
+
+    [Fact]
+    public async Task ALoadThatThrowsLeavesTheItemCollapsedAndIsNotCaught()
+    {
+        using var context = new BunitContext();
+        var fail = true;
+        var cut = RenderLazyTree(context, node => fail
+            ? Task.FromException<IEnumerable<TreeNode>?>(new InvalidOperationException("The server is down."))
+            : Task.FromResult<IEnumerable<TreeNode>?>(node.Children));
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            Item(cut, "Src").QuerySelector(".stil-tree-toggle")!.ClickAsync(new MouseEventArgs()));
+
+        Assert.Equal("The server is down.", error.Message);
+        Assert.Null(Item(cut, "Src").GetAttribute("aria-busy"));
+        Assert.Equal("false", Item(cut, "Src").GetAttribute("aria-expanded"));
+
+        fail = false;
+        Item(cut, "Src").QuerySelector(".stil-tree-toggle")!.Click();
+        cut.WaitForAssertion(() => Assert.Equal(["Docs", "Src", "App", "Readme"], VisibleNames(cut)));
+    }
+
+    [Fact]
+    public void ExpandedItemsAreLoaded()
+    {
+        using var context = new BunitContext();
+        var sample = TreeNode.Sample();
+        var cut = context.Render<StilTreeView<TreeNode>>(parameters => parameters
+            .Add(component => component.Items, sample)
+            .Add(component => component.LoadChildren, node => Task.FromResult<IEnumerable<TreeNode>?>(node.Children))
+            .Add(component => component.ItemText, node => node.Name)
+            .Add(component => component.ExpandedItems, [sample[0], sample[0].Children[0]]));
+
+        cut.WaitForAssertion(() => Assert.Equal(["Docs", "Guide", "Intro", "Setup", "Api", "Src", "Readme"], VisibleNames(cut)));
+    }
 }

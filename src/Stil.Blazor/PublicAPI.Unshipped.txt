@@ -1,1 +1,8 @@
 #nullable enable
+Stil.Blazor.Components.StilTreeView<TItem>.HasChildren.get -> System.Func<TItem, bool>?
+Stil.Blazor.Components.StilTreeView<TItem>.HasChildren.set -> void
+Stil.Blazor.Components.StilTreeView<TItem>.LoadChildren.get -> System.Func<TItem, System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<TItem>?>!>?
+Stil.Blazor.Components.StilTreeView<TItem>.LoadChildren.set -> void
+Stil.Blazor.Components.StilTreeView<TItem>.LoadingText.get -> string?
+Stil.Blazor.Components.StilTreeView<TItem>.LoadingText.set -> void
+override Stil.Blazor.Components.StilTreeView<TItem>.OnParametersSetAsync() -> System.Threading.Tasks.Task!
