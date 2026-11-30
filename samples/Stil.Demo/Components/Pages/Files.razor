@@ -1,0 +1,34 @@
+@page "/files"
+
+<PageTitle>Files · Stil for Blazor</PageTitle>
+
+<div class="stil-mb-4">
+    <h1 class="stil-mb-1">Files</h1>
+    <p class="stil-text-muted stil-mb-0">Browse the folders, switch between the list and tiles, search, and open a file to preview it.</p>
+</div>
+
+<StilFileManager Source="_source" @bind-Folder="_folder" Height="36rem" />
+
+@code {
+    private string _folder = "/";
+
+    private readonly StilMemoryFileSource _source = new StilMemoryFileSource()
+        .AddTextFile("/Invoices/2026/1043 Berglund Outdoor.txt", "Invoice 1043\nBerglund Outdoor, Umeå\n\n2 × Trail tent    1,890.00 €\nShipping            188.90 €\nTotal             2,078.90 €", modified: new(2026, 3, 14, 9, 30, 0, TimeSpan.Zero))
+        .AddTextFile("/Invoices/2026/1044 Kallio Design.txt", "Invoice 1044\nKallio Design Oy, Helsinki\n\nTotal  412.00 €", modified: new(2026, 3, 18, 14, 5, 0, TimeSpan.Zero))
+        .AddFolder("/Invoices/2025")
+        .AddTextFile("/Contracts/Visby Keramik.md", "# Agreement\n\nDelivery every second week, from April to September.")
+        .AddTextFile("/Photos/Fjällbacka.svg", Picture("#a5d8ff", "#1c7ed6"), "image/svg+xml")
+        .AddTextFile("/Photos/Tampere.svg", Picture("#ffd8a8", "#e8590c"), "image/svg+xml")
+        .AddTextFile("/Photos/Gotland.svg", Picture("#b2f2bb", "#2f9e44"), "image/svg+xml")
+        .AddFolder("/Archive")
+        .AddTextFile("/readme.txt", "Files shared by the sales team.");
+
+    // A picture for the tiles: a gradient with a hill.
+    private static string Picture(string from, string to) => $"""
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+          <defs><linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="{from}"/><stop offset="1" stop-color="{to}"/></linearGradient></defs>
+          <rect width="320" height="240" fill="url(#g)"/>
+          <path d="M0 190 Q90 120 170 170 T320 150 V240 H0Z" fill="#fff" opacity=".5"/>
+        </svg>
+        """;
+}
