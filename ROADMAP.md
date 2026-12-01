@@ -30,6 +30,7 @@ something usable.
 | 18 | AI assistants: `llms.txt` on the docs site and `Stil.Mcp`, an MCP server that knows Stil's components, classes and tokens | In progress (18.1, 18.2 and the docs of 18.3 done, released in `1.3.0`; the templates and the trial are on hold) |
 | 19 | Two ways in: a home page and docs that separate Stil CSS from Stil for Blazor, with every example as Razor or HTML | ✅ Done (on the docs site from `main`; the READMEs reach npm and nuget.org with the next release) |
 | 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | ✅ Done (released in `1.4.0`) |
+| 21 | Keyboard and load polish: arrow keys between data grid rows, and docs code panels that stay open when WebAssembly starts | Planned |
 
 A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
@@ -2204,6 +2205,63 @@ component and new parameters, nothing renamed).
 
 ---
 
+## Phase 21: Keyboard and load polish
+
+Goal: two rough edges that phases 19 and 20 showed are smooth.
+
+- **The data grid's rows.** A grid whose rows can be clicked (`OnRowClick`,
+  single selection or row editing) puts every row in the tab order, so
+  getting past a long list takes many presses of Tab, and the arrow keys do
+  nothing. The tree grid already does it right: one row is a tab stop, and
+  the arrow keys move between rows. The file manager's list is such a grid.
+- **The docs' code panels.** The docs pages are rendered on the server, and
+  WebAssembly starts on the first pointer move, scroll or key. When it starts
+  it renders the examples again, so a code panel that a visitor opened
+  before then closes again, and the page jumps. On a slow connection that is
+  easy to run into.
+
+The rules: no new package and nothing new on the owner's work computer;
+bUnit, the dev servers and the docs build check it here, and the Playwright
+docs test runs in CI.
+
+**Done when (all parts):** Tab moves past the rows of a clickable data grid
+in one step and the arrow keys move between them, in every mode that has
+clickable rows, including the file manager's list; a code panel opened
+before WebAssembly starts is still open after it; and bUnit and the docs
+test cover both. Released as `1.4.1` (a change in behaviour, no new API).
+
+### Phase 21.1: Arrow keys between data grid rows
+
+- [ ] In a data grid with clickable rows that is not a tree grid, one row is
+  in the tab order: the focused row, else the selected one, else the first.
+  ArrowUp and ArrowDown move to the row above and below, Home and End to the
+  first and last row on the page, as the tree grid does. Enter still
+  activates a row, and row editing's Enter and F2 still edit it.
+- [ ] In a grid with several selected rows (`StilSelectionMode.Multiple`),
+  Space on a focused row selects or deselects it, as its checkbox does.
+- [ ] The keys work with paging, sorting, filtering and grouping (the rows
+  shown), and with `Virtualize`. A cell being edited keeps its own keys.
+- [ ] The data grid docs say how the keyboard works; the file manager's
+  keyboard text drops "every row is a tab stop".
+- [ ] bUnit tests for the tab stop, each key, Space and paging.
+
+### Phase 21.2: Code panels that stay open
+
+- [ ] A visitor's open code panels are remembered from the first render, and
+  `DocExample` opens them again after WebAssembly renders the page. A panel
+  that `ShowCode` opens stays open as before. Nothing the visitor sees closes
+  by itself.
+- [ ] The Playwright docs test opens a code panel before WebAssembly starts
+  and checks that it is still open after (one test; it runs in CI). The
+  Razor or HTML test from 19.4 no longer needs to open the panels again.
+
+### Phase 21.3: Docs and release
+
+- [ ] CHANGELOG (the grid's keyboard under Changed) and "Where we are".
+- [ ] Released as `1.4.1`; the owner pushes the tag.
+
+---
+
 ## Ideas for later (no phase yet)
 
 - A map component (it would need an external map service, so it is not
@@ -2258,10 +2316,10 @@ These need the repository or package owner.
 - [x] Push the `v1.3.0` tag (2026-11-27): `release.yml` published the six
   NuGet packages, `Stil.Mcp` among them, and `npm.yml` published `stil-css`
   `1.3.0`.
-- [ ] Push the `v1.4.0` tag: `release.yml` publishes the six NuGet packages
-  and `npm.yml` publishes `stil-css` `1.4.0`. First check on GitHub that CI
-  passed on `main`, with the link test of `StilFolderFileSource`, which runs
-  only there.
+- [x] Push the `v1.4.0` tag (2026-12-01): `release.yml` published the six
+  NuGet packages and `npm.yml` published `stil-css` `1.4.0`, after CI passed
+  on `main` with the link test of `StilFolderFileSource`, which runs only
+  there.
 
 ## CSS backlog (no phase yet)
 
