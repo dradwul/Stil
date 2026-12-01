@@ -29,7 +29,7 @@ something usable.
 | 17 | Reach and polish: a docs site that search engines can read, and the CSS backlog | ✅ Done (released in `1.2.0`) |
 | 18 | AI assistants: `llms.txt` on the docs site and `Stil.Mcp`, an MCP server that knows Stil's components, classes and tokens | In progress (18.1, 18.2 and the docs of 18.3 done, released in `1.3.0`; the templates and the trial are on hold) |
 | 19 | Two ways in: a home page and docs that separate Stil CSS from Stil for Blazor, with every example as Razor or HTML | ✅ Done (on the docs site from `main`; the READMEs reach npm and nuget.org with the next release) |
-| 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | In progress (20.1–20.3 done) |
+| 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | In progress (20.1–20.4 done) |
 
 A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
@@ -2150,17 +2150,34 @@ component and new parameters, nothing renamed).
   move (with the dialog and by dragging), delete and both kinds of upload
   were tried in the browser.
 
-### Phase 20.4: A folder on disk
+### Phase 20.4: A folder on disk ✅ Done
 
-- [ ] `StilFolderFileSource`, for apps that run on a server: the files of
+- [x] `StilFolderFileSource`, for apps that run on a server: the files of
   one folder and below. No path can leave that folder: not with `..`, an
   absolute path, a link that points outside, or a name the OS treats
   specially. It takes size and type limits for uploads and never overwrites
-  without being asked.
-- [ ] Tests for each way out of the folder, in a test folder the test makes
+  without being asked. Every part of a path must pass
+  `StilFolderFileSource.IsSafeName` (the `StilFilePath` rules, and no device
+  name such as `CON` or `nul.txt`, none of `<>:"|?*`, no trailing dot or
+  space), the full path must be inside the folder, and no part may be a link
+  (symbolic link or junction): links are not listed, and a path through one
+  is `NotAllowed`. A delete removes links inside a folder without following
+  them. Uploads have `MaxFileSize` and `AllowedExtensions`; an upload is
+  written with `FileMode.CreateNew`, so a file that appears meanwhile is not
+  replaced, and a refused or broken upload leaves nothing behind. Names
+  compare as the OS does (without case on Windows and macOS, with case on
+  Linux). Disk errors become problems: no access is `NotAllowed`, a missing
+  part `NotFound`.
+- [x] Tests for each way out of the folder, in a test folder the test makes
   in the repository's build output and removes afterwards (not in Temp).
-- [ ] The docs say plainly that a web app should not show a server's own
-  folders to its users without its own sign-in and rules.
+  43 tests: 14 paths that try to leave the folder, 15 names the disk would
+  treat specially, and the changes, limits and refusals. The test with links
+  makes symbolic links, so it runs only on GitHub Actions (`[CiFact]`), like
+  the MCP tests; the 42 others run here too. 1048 in `Stil.Blazor.Tests`.
+- [x] The docs say plainly that a web app should not show a server's own
+  folders to its users without its own sign-in and rules. The class's own
+  documentation says it now, so it shows in an editor and in the API table;
+  the docs page (20.5) says it too.
 
 ### Phase 20.5: Docs and release
 

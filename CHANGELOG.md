@@ -39,6 +39,11 @@ version could contain breaking changes; they are marked **Breaking**.
   user may do is `Actions` (`StilFileActions`), and `ReadOnly` turns off every
   change. A refused change is listed in the files with the reason. It uses
   its own dialog, so it needs no dialog or toast host.
+- **Stil for Blazor**: `StilFolderFileSource`, the files of one folder on the
+  server's disk for the file manager. No path leaves the folder: `..`,
+  absolute paths, device names such as `CON`, and links are refused, and links
+  are not listed. Uploads have `MaxFileSize` and `AllowedExtensions` and never
+  replace a file; `ReadOnly` refuses every change.
 - **Stil CSS**: `data-stil-drag` in `stil.js` gives a draggable element's drag
   data, so it also starts in Firefox. `downloadFile` takes bytes as well as
   text.
