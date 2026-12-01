@@ -29,7 +29,7 @@ something usable.
 | 17 | Reach and polish: a docs site that search engines can read, and the CSS backlog | ✅ Done (released in `1.2.0`) |
 | 18 | AI assistants: `llms.txt` on the docs site and `Stil.Mcp`, an MCP server that knows Stil's components, classes and tokens | In progress (18.1, 18.2 and the docs of 18.3 done, released in `1.3.0`; the templates and the trial are on hold) |
 | 19 | Two ways in: a home page and docs that separate Stil CSS from Stil for Blazor, with every example as Razor or HTML | ✅ Done (on the docs site from `main`; the READMEs reach npm and nuget.org with the next release) |
-| 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | In progress (20.1 and 20.2 done) |
+| 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | In progress (20.1–20.3 done) |
 
 A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
@@ -2107,19 +2107,48 @@ component and new parameters, nothing renamed).
   `Stil.Blazor.Tests`. The file manager's CSS is `files.css`, 0.4 KiB
   gzipped; `stil.min.css` is 24.0 of its 25 KiB.
 
-### Phase 20.3: Changing files
+### Phase 20.3: Changing files ✅ Done
 
-- [ ] New folder and rename, with the name checked as the source checks it;
+- [x] New folder and rename, with the name checked as the source checks it;
   delete with a confirmation (`IStilDialogService`) that names what goes.
-- [ ] Upload with `StilFileUpload`, or by dropping files on the list, with
-  progress and the limits the app sets (size, type, count).
-- [ ] Move by dragging files onto a folder in the tree, or with "Move to",
-  a dialog with the folder tree. Download of a file.
-- [ ] What a user may do is one parameter (such as `Actions`, with flags for
+  The confirmation is the file manager's own dialog rather than
+  `IStilDialogService`, so an app needs no `StilDialogHost` for it; the same
+  dialog asks for a name, moves and uploads. A name the rules or the source
+  refuse (not valid, taken) is shown at the field and the dialog stays open.
+  Focus starts in the name, and Enter saves. The confirmation says
+  "“readme.md” will be deleted", "The folder “Invoices” and everything in it
+  will be deleted" or "3 items will be deleted".
+- [x] Upload with `StilFileUpload`, or by dropping files on the list, with
+  progress and the limits the app sets (size, type, count). `MaxUploadSize`
+  (10 MB), `UploadAccept` and `MaxUploadFiles`; the progress is "Uploading 2
+  of 5…". Files dragged from the computer over the files show a drop area,
+  which is an `InputFile` laid over them, so the drop reaches it; it stays
+  until the files are read.
+- [x] Move by dragging files onto a folder in the tree, or with "Move to",
+  a dialog with the folder tree. Download of a file. A selection is
+  dragged together, and a folder in the list or the tiles takes a drop too;
+  the folder under the drag is outlined. `stil.js` gets `data-stil-drag`,
+  which gives a drag data, since Firefox does not start a drag without it.
+  Download reads the file from the source and saves it with `stil.js`'s
+  `downloadFile`, which now also takes bytes.
+- [x] What a user may do is one parameter (such as `Actions`, with flags for
   upload, create, rename, move and delete); `ReadOnly` turns them all off.
-- [ ] A failed action (refused, missing, a name that is taken) shows a toast
-  that says what happened, and leaves the list as the source has it.
-- [ ] bUnit tests for each action, its keyboard path and its errors.
+  `StilFileActions` also has `Download`, which `ReadOnly` leaves on. Without
+  an action that works on a selection, the list and tiles have no
+  checkboxes. The selection's actions replace "New folder" and "Upload" in
+  the toolbar ("2 selected · Move to · Delete"); Delete and F2 work on it
+  from the keyboard.
+- [x] A failed action (refused, missing, a name that is taken) shows a toast
+  that says what happened, and leaves the list as the source has it. It is
+  an alert at the top of the files rather than a toast, so it needs no
+  `StilToastHost` and stays until it is closed; it lists each file that
+  failed and why. What went well is announced in a live region ("2
+  deleted."). After any change the folder is listed again and the tree is
+  rebuilt from the source.
+- [x] bUnit tests for each action, its keyboard path and its errors. 13 new
+  tests: 1005 in `Stil.Blazor.Tests`. In the demo app, the folder, rename,
+  move (with the dialog and by dragging), delete and both kinds of upload
+  were tried in the browser.
 
 ### Phase 20.4: A folder on disk
 

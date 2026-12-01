@@ -32,6 +32,16 @@ version could contain breaking changes; they are marked **Breaking**.
   can be tried again. Its texts are in the five built-in languages, and its
   CSS (`stil-file-manager`, `stil-file-tiles`) is in `stil.css`. The demo app
   has a "Files" page.
+- **Stil for Blazor**: `StilFileManager` changes files too: new folder,
+  rename, move (drag onto a folder, or "Move to"), delete after a
+  confirmation, upload (a dialog, or files dropped on the list, with
+  `MaxUploadSize`, `UploadAccept` and `MaxUploadFiles`) and download. What a
+  user may do is `Actions` (`StilFileActions`), and `ReadOnly` turns off every
+  change. A refused change is listed in the files with the reason. It uses
+  its own dialog, so it needs no dialog or toast host.
+- **Stil CSS**: `data-stil-drag` in `stil.js` gives a draggable element's drag
+  data, so it also starts in Firefox. `downloadFile` takes bytes as well as
+  text.
 - **Docs**: every example's code can be shown as Razor or as HTML, for Stil
   CSS without Blazor. The choice applies to every example and is remembered.
   The HTML is rendered from the example itself, indented and with short ids,
