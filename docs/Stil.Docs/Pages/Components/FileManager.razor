@@ -1,0 +1,134 @@
+@page "/components/file-manager"
+@using Stil.Docs.Examples.FileManager
+
+<DocsHeader Title="File manager" Eyebrow="Data"
+            Description="Folders and files from a source you choose: browse them as a list or tiles, preview them, and upload, create, rename, move, delete and download." />
+
+<p>
+    <code>StilFileManager</code> shows a folder tree beside the files of the current folder, with breadcrumbs, a search
+    and a preview. Its files come from an <code>IStilFileSource</code>: files in memory, a folder on the server, a
+    database or any other store. It works with the mouse, the keyboard and on a phone, where the tree is in a drawer.
+</p>
+
+<h2 id="browse">Browse and change files</h2>
+<DocExample Type="typeof(Browse)">
+    <p>
+        Give it a <code>Source</code>. A click or Enter opens a folder or a file; a file opens in a preview (images,
+        PDFs and text) with a download link. Backspace or Alt+Up goes up a folder. Bind <code>@@bind-Folder</code> to know
+        or set the folder. Select files with their checkboxes to rename, move, download or delete them; Delete and F2
+        work from the keyboard. Drag files onto a folder to move them, or drop files from your computer on the list to
+        upload them. Everything happens in the file manager's own dialog, so it needs no dialog or toast host.
+    </p>
+</DocExample>
+
+<h2 id="read-only">Read only, as tiles</h2>
+<DocExample Type="typeof(ReadOnlyTiles)">
+    <p>
+        <code>ReadOnly</code> turns off every change; downloading stays. <code>View</code> (or <code>@@bind-View</code>)
+        is <code>StilFileView.List</code> or <code>Tiles</code>; the toolbar switches between them, and images get a
+        thumbnail. <code>OnOpen</code> runs when a file is opened, and <code>Preview="false"</code> leaves only that.
+    </p>
+</DocExample>
+
+<h2 id="actions">What a user may do</h2>
+<DocExample Type="typeof(UploadsOnly)">
+    <p>
+        <code>Actions</code> is what the toolbar offers, from <code>StilFileActions</code>: <code>CreateFolder</code>,
+        <code>Upload</code>, <code>Rename</code>, <code>Move</code>, <code>Delete</code> and <code>Download</code>
+        (<code>All</code> by default). Uploads have <code>MaxUploadSize</code> (10 MB by default),
+        <code>UploadAccept</code> and <code>MaxUploadFiles</code>. The source has the last word: it refuses what it does
+        not allow, and the file manager shows why.
+    </p>
+</DocExample>
+
+<h2 id="sources">Sources</h2>
+<p>
+    A source lists a folder, reads a file, and creates, renames, moves, deletes and uploads. It reports a refusal with
+    a <code>StilFileResult</code> and a <code>StilFileProblem</code> rather than an exception, and the file manager
+    shows it in the user's language.
+</p>
+<div class="stil-table-responsive">
+    <table class="stil-table stil-table-compact">
+        <thead>
+            <tr><th scope="col">Type</th><th scope="col">What it is</th></tr>
+        </thead>
+        <tbody>
+            <tr><th scope="row"><code class="docs-type">IStilFileSource</code></th><td>What an app implements: <code>ListAsync</code>, <code>OpenReadAsync</code>, <code>CreateFolderAsync</code>, <code>RenameAsync</code>, <code>MoveAsync</code>, <code>DeleteAsync</code> and <code>UploadAsync</code>. An upload never replaces a file.</td></tr>
+            <tr><th scope="row"><code class="docs-type">StilFileEntry</code></th><td>A file or folder: <code>Path</code>, <code>IsFolder</code>, <code>Size</code>, <code>Modified</code>, <code>ContentType</code>, and <code>Name</code> and <code>Folder</code> from the path.</td></tr>
+            <tr><th scope="row"><code class="docs-type">StilFileResult</code></th><td>Done (<code>Succeeded</code>, and <code>Value</code> in <code>StilFileResult&lt;T&gt;</code>), or a <code>Problem</code> and a <code>Message</code>: <code>NotFound</code>, <code>AlreadyExists</code>, <code>NotAllowed</code>, <code>InvalidName</code>, <code>TooLarge</code> or <code>Failed</code>.</td></tr>
+            <tr><th scope="row"><code class="docs-type">StilFilePath</code></th><td>The rules every source shares. A path is <code>/Invoices/March.pdf</code>; a name may not be empty, <code>.</code> or <code>..</code>, or have <code>/</code>, <code>\</code> or a control character.</td></tr>
+            <tr><th scope="row"><code class="docs-type">StilMemoryFileSource</code></th><td>Files in memory, set up with <code>AddFolder</code>, <code>AddFile</code> and <code>AddTextFile</code>, for demos and tests. <code>ReadOnly</code> and <code>MaxFileSize</code> try out refusals.</td></tr>
+            <tr><th scope="row"><code class="docs-type">StilFolderFileSource</code></th><td>The files of one folder on the server, and below it. No path leaves the folder: <code>..</code>, absolute paths, device names such as <code>CON</code> and links are refused. <code>ReadOnly</code>, <code>MaxFileSize</code> and <code>AllowedExtensions</code>.</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<h3 id="folder-on-disk">A folder on the server</h3>
+<CodeBlock Language="razor" Code="@FolderSnippet" />
+<StilAlert Variant="StilVariant.Warning" Subtle Title="Your app decides who sees what">
+    The file manager shows a source's files to whoever can open the page. Never point a folder source at the server's
+    own folders, put the page behind your app's sign-in, and give each user or team a folder of its own with only the
+    actions they may use.
+</StilAlert>
+
+<h3 id="custom-source">A source of your own</h3>
+<p>
+    Implement <code>IStilFileSource</code> over your own store, such as a table of documents. Check names with
+    <code>StilFilePath.IsValidName</code>, return <code>StilFileResult.Fail</code> for what is not allowed, and the file
+    manager does the rest:
+</p>
+<CodeBlock Language="csharp" Code="@CustomSnippet" />
+
+<h2 id="render-modes">Render modes</h2>
+<p>
+    The file manager loads its folders and files from the source as the user opens them, so it needs an interactive
+    render mode (Server, WebAssembly or Auto). A folder on disk needs Server.
+</p>
+
+<h2 id="api">API</h2>
+<ApiTable Type="typeof(StilFileManager)" />
+
+@code {
+    private const string FolderSnippet = """
+        @inject IWebHostEnvironment Environment
+
+        <StilFileManager Source="_files" Actions="StilFileActions.All & ~StilFileActions.Delete" />
+
+        @code {
+            // A folder of the app's own, never the server's: here App_Data/shared.
+            private StilFolderFileSource _files = default!;
+
+            protected override void OnInitialized() =>
+                _files = new(Path.Combine(Environment.ContentRootPath, "App_Data", "shared"))
+                {
+                    MaxFileSize = 20 * 1024 * 1024,
+                    AllowedExtensions = [".pdf", ".png", ".jpg", ".docx"],
+                };
+        }
+        """;
+
+    private const string CustomSnippet = """
+        public sealed class DocumentSource(AppDbContext db) : IStilFileSource
+        {
+            public async Task<StilFileResult<IReadOnlyList<StilFileEntry>>> ListAsync(string folder, CancellationToken cancellationToken = default)
+            {
+                var rows = await db.Documents.Where(d => d.Folder == folder).ToListAsync(cancellationToken);
+                return StilFileResult.Ok<IReadOnlyList<StilFileEntry>>(
+                    [.. rows.Select(d => new StilFileEntry(d.Path, d.IsFolder, d.Size, d.Modified, d.ContentType))]);
+            }
+
+            public async Task<StilFileResult> DeleteAsync(string path, CancellationToken cancellationToken = default)
+            {
+                if (!await db.Documents.AnyAsync(d => d.Path == path, cancellationToken))
+                {
+                    return StilFileResult.Fail(StilFileProblem.NotFound);
+                }
+
+                await db.Documents.Where(d => d.Path == path || d.Path.StartsWith(path + "/")).ExecuteDeleteAsync(cancellationToken);
+                return StilFileResult.Ok();
+            }
+
+            // OpenReadAsync, CreateFolderAsync, RenameAsync, MoveAsync and UploadAsync in the same way.
+        }
+        """;
+}

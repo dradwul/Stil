@@ -1,0 +1,16 @@
+<StilFileManager Source="_files" @bind-Folder="_folder" Height="28rem" />
+<p class="stil-text-muted stil-mt-2 stil-mb-0">Folder: @_folder</p>
+
+@code {
+    private string _folder = "/";
+
+    // Everything here is kept in memory, so the changes last until the page reloads.
+    private readonly StilMemoryFileSource _files = new StilMemoryFileSource()
+        .AddTextFile("/Invoices/2026/1043 Berglund Outdoor.txt", "Invoice 1043\n2 × Trail tent    1,890.00 €\nTotal            2,078.90 €")
+        .AddTextFile("/Invoices/2026/1044 Kallio Design.txt", "Invoice 1044\nTotal  412.00 €")
+        .AddFolder("/Invoices/2025")
+        .AddTextFile("/Contracts/Visby Keramik.md", "# Agreement\n\nDelivery every second week, April to September.")
+        .AddTextFile("/Photos/Fjällbacka.svg", """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><rect width="4" height="3" fill="#1c7ed6"/></svg>""")
+        .AddTextFile("/Photos/Gotland.svg", """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><rect width="4" height="3" fill="#2f9e44"/></svg>""")
+        .AddTextFile("/readme.txt", "Files shared by the sales team.");
+}

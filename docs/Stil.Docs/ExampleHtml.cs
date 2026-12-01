@@ -17,7 +17,7 @@ public static partial class ExampleHtml
     // would show something that does not work: a whole folder, or one example ("Folder/Name").
     private static readonly HashSet<string> BlazorOnly =
     [
-        "Calendar", "Charts", "Chat", "Codes", "CommandPalette", "DataGrid", "Dialogs", "Gantt", "Kanban",
+        "Calendar", "Charts", "Chat", "Codes", "CommandPalette", "DataGrid", "Dialogs", "FileManager", "Gantt", "Kanban",
         "Localization", "Markdown", "Notifications", "Pickers", "RichText", "Signature", "TreeGrid", "TreeView",
         "ActivityLog/LiveLog", "Blocks/BlockEditing", "Blocks/PageFromJson", "Blocks/SiteFromJson", "Inputs/Times", "Inputs/Wizard", "Media/Avatar", "Menus/PillTabs", "Menus/Tabs", "Theming/Provider",
     ];

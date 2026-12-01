@@ -1,0 +1,12 @@
+<StilFileManager Source="_files" ReadOnly View="StilFileView.Tiles" OnOpen="file => _opened = file.Name"
+                 Label="Brand assets" RootText="Brand" Height="22rem" />
+<p class="stil-text-muted stil-mt-2 stil-mb-0">Last opened: @(_opened ?? "nothing")</p>
+
+@code {
+    private string? _opened;
+
+    private readonly StilMemoryFileSource _files = new StilMemoryFileSource()
+        .AddTextFile("/Logo, dark.svg", """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><rect width="4" height="3" fill="#212529"/></svg>""")
+        .AddTextFile("/Logo, light.svg", """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><rect width="4" height="3" fill="#f1f3f5"/></svg>""")
+        .AddTextFile("/Colors.md", "# Colors\n\nPrimary #6741d9, on dark #b197fc.");
+}

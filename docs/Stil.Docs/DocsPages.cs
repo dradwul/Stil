@@ -62,6 +62,7 @@ public static class DocsPages
             new("Data grid", "components/data-grid", Audience: DocsAudience.BlazorOnly),
             new("Tree grid", "components/tree-grid", Audience: DocsAudience.BlazorOnly),
             new("Tree view", "components/tree-view", Audience: DocsAudience.BlazorOnly),
+            new("File manager", "components/file-manager", Audience: DocsAudience.BlazorOnly),
             new("Calendar and planner", "components/calendar", Audience: DocsAudience.BlazorOnly),
             new("Stat cards", "components/stat-cards", Audience: DocsAudience.CssAndBlazor),
             new("Charts", "components/charts", Audience: DocsAudience.BlazorOnly),

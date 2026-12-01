@@ -1,0 +1,8 @@
+<StilFileManager Source="_files" Actions="StilFileActions.CreateFolder | StilFileActions.Upload"
+                 UploadAccept="image/*,.pdf" MaxUploadSize="2 * 1024 * 1024" MaxUploadFiles="5" Height="20rem" />
+
+@code {
+    // The source has the last word: it refuses anything over 2 MB, whatever the page offers.
+    private readonly StilMemoryFileSource _files = new StilMemoryFileSource { MaxFileSize = 2 * 1024 * 1024 }
+        .AddFolder("/Receipts");
+}
