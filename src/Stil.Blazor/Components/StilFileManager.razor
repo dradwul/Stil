@@ -2,10 +2,15 @@
 @implements IDisposable
 @using System.Globalization
 @using System.Text
+@using Microsoft.AspNetCore.Components.Forms
+@inject IJSRuntime JS
 
 @* A file manager: the folders as a tree, the files of the current folder as a list or as tiles,
    breadcrumbs, a search, and a preview. The files come from an IStilFileSource. On a phone the
-   tree is in a drawer. Backspace or Alt+ArrowUp in the files goes to the parent folder. *@
+   tree is in a drawer. Backspace or Alt+ArrowUp in the files goes to the parent folder.
+   The changes (Actions) use the file manager's own dialog, and a refusal shows in the files, so
+   it needs no dialog or toast host. Dragging a file onto a folder moves it; dropping files from
+   the computer on the files uploads them, through an InputFile laid over them. *@
 <section style="@HeightStyle" @attributes="AdditionalAttributes" class="@Classes("stil-file-manager")"
          aria-label="@Localize(Label, "FileManager.Label")">
     <div class="stil-file-manager-toolbar">
@@ -30,6 +35,48 @@
                 }
             </ol>
         </nav>
+        @if (Can(StilFileActions.CreateFolder) || Can(StilFileActions.Upload) || _selected.Count > 0)
+        {
+            <div class="stil-file-manager-actions">
+                @if (_selected.Count > 0)
+                {
+                    <span class="stil-file-manager-selected">@Format("FileManager.SelectedFormat", _selected.Count)</span>
+                    @if (Can(StilFileActions.Rename) && _selected.Count == 1)
+                    {
+                        <StilButton Size="StilSize.Small" Appearance="StilButtonAppearance.Ghost" Variant="StilVariant.Secondary"
+                                    OnClick="OpenRename">@Localize(null, "FileManager.Rename")</StilButton>
+                    }
+                    @if (Can(StilFileActions.Move))
+                    {
+                        <StilButton Size="StilSize.Small" Appearance="StilButtonAppearance.Ghost" Variant="StilVariant.Secondary"
+                                    OnClick="OpenMove">@Localize(null, "FileManager.MoveTo")</StilButton>
+                    }
+                    @if (Can(StilFileActions.Download) && _selected.Count == 1 && !_selected.First().IsFolder)
+                    {
+                        <StilButton Size="StilSize.Small" Appearance="StilButtonAppearance.Ghost" Variant="StilVariant.Secondary"
+                                    OnClick="() => DownloadAsync(_selected.First())">@Localize(null, "FileManager.Download")</StilButton>
+                    }
+                    @if (Can(StilFileActions.Delete))
+                    {
+                        <StilButton Size="StilSize.Small" Appearance="StilButtonAppearance.Ghost" Variant="StilVariant.Danger"
+                                    OnClick="OpenDelete">@Localize(null, "FileManager.Delete")</StilButton>
+                    }
+                }
+                else
+                {
+                    @if (Can(StilFileActions.CreateFolder))
+                    {
+                        <StilButton Size="StilSize.Small" Appearance="StilButtonAppearance.Outline" Variant="StilVariant.Secondary"
+                                    OnClick="OpenNewFolder"><StilIcon Name="@StilIcons.Plus" /> @Localize(null, "FileManager.NewFolder")</StilButton>
+                    }
+                    @if (Can(StilFileActions.Upload))
+                    {
+                        <StilButton Size="StilSize.Small" Appearance="StilButtonAppearance.Outline" Variant="StilVariant.Secondary"
+                                    OnClick="OpenUpload"><StilIcon Name="@StilIcons.Upload" /> @Localize(null, "FileManager.Upload")</StilButton>
+                    }
+                }
+            </div>
+        }
         <input type="search" class="stil-input stil-input-sm stil-file-manager-search" value="@_search"
                placeholder="@Localize(SearchText, "FileManager.Search")" aria-label="@Localize(SearchText, "FileManager.Search")"
                @oninput="OnSearch" />
@@ -47,8 +94,25 @@
         </First>
         <Second>
             <div class="stil-file-manager-files" tabindex="-1" @ref="_filesElement" @onkeydown="OnFilesKeyDownAsync"
-                 aria-busy="@(_loading ? "true" : null)">
+                 aria-busy="@(_loading ? "true" : null)" @ondragenter="OnFilesDragEnter">
+                @if (_actionError is not null)
+                {
+                    <StilAlert Variant="StilVariant.Danger" Subtle Dismissible OnDismiss="() => _actionError = null" class="stil-mb-2">
+                        @foreach (var line in _actionError)
+                        {
+                            <div>@line</div>
+                        }
+                    </StilAlert>
+                }
                 @Files()
+                @if (_dropping)
+                {
+                    <div class="stil-file-manager-drop" @ondragleave="() => _dropping = _progress is not null">
+                        <InputFile multiple accept="@UploadAccept" OnChange="OnFilesDroppedAsync" aria-label="@Localize(null, "FileManager.Upload")" />
+                        <span>@(_progress ?? Localize(null, "FileManager.DropHere"))</span>
+                    </div>
+                }
+                <div class="stil-visually-hidden" role="status">@_status</div>
             </div>
         </Second>
     </StilSplitter>
@@ -68,6 +132,15 @@
             }
         </Footer>
     </StilDrawer>
+
+    <StilDialog class="stil-file-manager-dialog" @bind-Open="_dialogOpen" Title="@DialogTitle" Size="StilSize.Small" OnClose="CloseDialog">
+        <ChildContent>@DialogContent()</ChildContent>
+        <Footer>
+            <StilButton Appearance="StilButtonAppearance.Ghost" Variant="StilVariant.Secondary" OnClick="CloseDialog">@Localize(null, "FileManager.Cancel")</StilButton>
+            <StilButton Type="submit" form="@_formId" Loading="_busy" Disabled="!DialogReady"
+                        Variant="@(_dialog == DialogKind.Delete ? StilVariant.Danger : StilVariant.Primary)">@DialogAction</StilButton>
+        </Footer>
+    </StilDialog>
 </section>
 
 @code {
@@ -101,6 +174,24 @@
     private string? _previewUrl;
     private string? _previewText;
     private string? _previewMessage;
+    private readonly string _formId = StilIds.Next("file-manager-form");
+    private DialogKind _dialog;
+    private bool _dialogOpen;
+    private bool _busy;
+    private string _name = "";
+    private string? _nameError;
+    private StilFileEntry[] _targets = [];
+    private StilFileEntry? _moveTarget;
+    private IReadOnlyList<IBrowserFile> _uploads = [];
+    private string? _progress;
+    private List<string>? _actionError;
+    private string? _status;
+    private int _treeVersion;
+    private StilFileEntry[]? _dragged;
+    private string? _dropTarget;
+    private bool _dropping;
+
+    private enum DialogKind { None, NewFolder, Rename, Delete, Move, Upload }
 
     /// <summary>Where the files come from.</summary>
     [Parameter, EditorRequired]
@@ -158,7 +249,33 @@
     [Parameter]
     public string? NoMatchesText { get; set; }
 
+    /// <summary>What the user may do; the default is everything. The source still refuses what it does not allow.</summary>
+    [Parameter]
+    public StilFileActions Actions { get; set; } = StilFileActions.All;
+
+    /// <summary>Turns off every change (creating, uploading, renaming, moving and deleting); downloading stays.</summary>
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
+    /// <summary>The largest file an upload may be, in bytes. The default is 10 MB.</summary>
+    [Parameter]
+    public long MaxUploadSize { get; set; } = 10 * 1024 * 1024;
+
+    /// <summary>The most files one upload may have, or null for no limit.</summary>
+    [Parameter]
+    public int? MaxUploadFiles { get; set; }
+
+    /// <summary>The file types an upload accepts, as the accept attribute: <c>image/*,.pdf</c>. Null accepts any.</summary>
+    [Parameter]
+    public string? UploadAccept { get; set; }
+
     private string? HeightStyle => Height is null ? null : $"--stil-file-manager-height: {Height}";
+
+    private bool Can(StilFileActions action) =>
+        (Actions & action) == action && (!ReadOnly || action == StilFileActions.Download);
+
+    // Whether files can be selected: something can be done with a selection.
+    private bool CanChange => Can(StilFileActions.Rename) || Can(StilFileActions.Move) || Can(StilFileActions.Delete) || Can(StilFileActions.Download);
 
     private string RootName => Localize(RootText, "FileManager.Root");
 
@@ -204,6 +321,8 @@
         _folder = folder;
         _loading = true;
         _error = null;
+        _actionError = null;
+        _status = null;
         _entries = [];
         _selected = [];
         _search = "";
@@ -416,6 +535,421 @@
         _previewText = null;
     }
 
+    // ----- Changing files --------------------------------------------------------------------------
+
+    private string? DialogTitle => _dialog switch
+    {
+        DialogKind.NewFolder => Localize(null, "FileManager.NewFolder"),
+        DialogKind.Rename => Localize(null, "FileManager.Rename"),
+        DialogKind.Delete => Localize(null, "FileManager.DeleteTitle"),
+        DialogKind.Move => Localize(null, "FileManager.MoveTo"),
+        DialogKind.Upload => Localize(null, "FileManager.Upload"),
+        _ => null,
+    };
+
+    private string? DialogAction => _dialog switch
+    {
+        DialogKind.NewFolder => Localize(null, "FileManager.Create"),
+        DialogKind.Rename => Localize(null, "FileManager.Save"),
+        DialogKind.Delete => Localize(null, "FileManager.Delete"),
+        DialogKind.Move => Localize(null, "FileManager.MoveHere"),
+        DialogKind.Upload => Localize(null, "FileManager.Upload"),
+        _ => null,
+    };
+
+    private bool DialogReady => !_busy && _dialog switch
+    {
+        DialogKind.Move => _moveTarget is not null,
+        DialogKind.Upload => _uploads.Count > 0,
+        _ => true,
+    };
+
+    private bool IsSelected(StilFileEntry entry) => _selected.Any(selected => selected.Path == entry.Path);
+
+    private void ToggleSelected(StilFileEntry entry) =>
+        _selected = IsSelected(entry) ? [.. _selected.Where(selected => selected.Path != entry.Path)] : [.. _selected, entry];
+
+    private void OpenDialog(DialogKind kind, string name = "")
+    {
+        _dialog = kind;
+        _name = name;
+        _nameError = null;
+        _moveTarget = null;
+        _uploads = [];
+        _progress = null;
+        _dialogOpen = true;
+    }
+
+    private void CloseDialog()
+    {
+        _dialogOpen = false;
+        _dialog = DialogKind.None;
+        _busy = false;
+    }
+
+    private void OpenNewFolder() => OpenDialog(DialogKind.NewFolder);
+
+    private void OpenUpload() => OpenDialog(DialogKind.Upload);
+
+    private void OpenRename()
+    {
+        if (_selected.Count == 1)
+        {
+            _targets = [.. _selected];
+            OpenDialog(DialogKind.Rename, _targets[0].Name);
+        }
+    }
+
+    private void OpenMove()
+    {
+        if (_selected.Count > 0)
+        {
+            _targets = [.. _selected];
+            OpenDialog(DialogKind.Move);
+        }
+    }
+
+    private void OpenDelete()
+    {
+        if (_selected.Count > 0)
+        {
+            _targets = [.. _selected];
+            OpenDialog(DialogKind.Delete);
+        }
+    }
+
+    private async Task SubmitDialogAsync()
+    {
+        if (!DialogReady)
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            switch (_dialog)
+            {
+                case DialogKind.NewFolder:
+                    await SubmitNameAsync(name => Source.CreateFolderAsync(_folder, name), "FileManager.CreatedFormat");
+                    break;
+                case DialogKind.Rename when _targets.Length == 1:
+                    if (_name.Trim() == _targets[0].Name)
+                    {
+                        CloseDialog();
+                        break;
+                    }
+
+                    await SubmitNameAsync(name => Source.RenameAsync(_targets[0].Path, name), "FileManager.RenamedFormat");
+                    break;
+                case DialogKind.Delete:
+                    CloseDialog();
+                    await RunAsync(_targets, entry => Source.DeleteAsync(entry.Path), "FileManager.DeletedFormat");
+                    _focusFiles = true;
+                    break;
+                case DialogKind.Move when _moveTarget is { } target:
+                    CloseDialog();
+                    await MoveAsync(_targets, target);
+                    break;
+                case DialogKind.Upload:
+                    await UploadAsync(_uploads);
+                    CloseDialog();
+                    break;
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    // New folder and rename: a name the rules or the source refuse is shown at the field, and the dialog stays.
+    private async Task SubmitNameAsync(Func<string, Task<StilFileResult<StilFileEntry>>> change, string doneKey)
+    {
+        var name = _name.Trim();
+        if (!StilFilePath.IsValidName(name))
+        {
+            _nameError = ProblemText(StilFileProblem.InvalidName);
+            return;
+        }
+
+        var result = await Call(() => change(name));
+        if (result.Problem is StilFileProblem.InvalidName or StilFileProblem.AlreadyExists)
+        {
+            _nameError = ProblemText(result.Problem);
+            return;
+        }
+
+        CloseDialog();
+        if (result.Succeeded)
+        {
+            _status = Format(doneKey, name);
+            _actionError = null;
+        }
+        else
+        {
+            _actionError = [ProblemText(result.Problem)];
+        }
+
+        await RefreshAsync();
+    }
+
+    // Runs a change for each entry; the ones that fail are listed with their problem.
+    private async Task RunAsync(IReadOnlyList<StilFileEntry> entries, Func<StilFileEntry, Task<StilFileResult>> change, string doneKey)
+    {
+        var failed = new List<string>();
+        var done = 0;
+        foreach (var entry in entries)
+        {
+            var result = await Call(() => change(entry));
+            if (result.Succeeded)
+            {
+                done++;
+            }
+            else
+            {
+                failed.Add(Format("FileManager.ErrorFormat", entry.Name, ProblemText(result.Problem)));
+            }
+        }
+
+        _actionError = failed.Count > 0 ? failed : null;
+        _status = done == 0 ? null : Format(doneKey, done == 1 ? entries[0].Name : done.ToString(CultureInfo.CurrentCulture));
+        await RefreshAsync();
+    }
+
+    // A folder moved into itself is refused by the source, and listed with the other failures.
+    private async Task MoveAsync(IReadOnlyList<StilFileEntry> entries, StilFileEntry folder)
+    {
+        await RunAsync(entries, async entry => await Source.MoveAsync(entry.Path, folder.Path), "FileManager.MovedFormat");
+        if (_status is not null)
+        {
+            _status = Format("FileManager.MovedFormat", FolderName(folder));
+        }
+    }
+
+    private async Task UploadAsync(IReadOnlyList<IBrowserFile> files)
+    {
+        var failed = new List<string>();
+        var done = 0;
+        for (var index = 0; index < files.Count; index++)
+        {
+            var file = files[index];
+            _progress = Format("FileManager.UploadingFormat", index + 1, files.Count);
+            StateHasChanged();
+            if (file.Size > MaxUploadSize)
+            {
+                failed.Add(Format("FileManager.ErrorFormat", file.Name, ProblemText(StilFileProblem.TooLarge)));
+                continue;
+            }
+
+            StilFileResult result;
+            try
+            {
+                await using var stream = file.OpenReadStream(MaxUploadSize);
+                result = await Source.UploadAsync(_folder, file.Name, stream, string.IsNullOrEmpty(file.ContentType) ? null : file.ContentType);
+            }
+            catch (IOException)
+            {
+                result = StilFileResult.Fail(StilFileProblem.TooLarge);
+            }
+            catch (Exception)
+            {
+                result = StilFileResult.Fail(StilFileProblem.Failed);
+            }
+
+            if (result.Succeeded)
+            {
+                done++;
+            }
+            else
+            {
+                failed.Add(Format("FileManager.ErrorFormat", file.Name, ProblemText(result.Problem)));
+            }
+        }
+
+        _progress = null;
+        _actionError = failed.Count > 0 ? failed : null;
+        _status = done == 0 ? null : Format("FileManager.UploadedFormat", done == 1 ? files[0].Name : done.ToString(CultureInfo.CurrentCulture));
+        await RefreshAsync();
+    }
+
+    // Files from the computer dropped on the files: as many as MaxUploadFiles allows.
+    // The InputFile stays until the files are read: Blazor reads them through it.
+    private async Task OnFilesDroppedAsync(InputFileChangeEventArgs e)
+    {
+        var limit = MaxUploadFiles ?? int.MaxValue;
+        try
+        {
+            await UploadAsync([.. e.GetMultipleFiles(e.FileCount).Take(limit)]);
+        }
+        finally
+        {
+            _dropping = false;
+        }
+    }
+
+    private void OnFilesDragEnter(DragEventArgs e)
+    {
+        if (_dragged is null && Can(StilFileActions.Upload) && e.DataTransfer.Types.Contains("Files"))
+        {
+            _dropping = true;
+        }
+    }
+
+    private async Task DownloadAsync(StilFileEntry entry)
+    {
+        var result = await Call(() => Source.OpenReadAsync(entry.Path));
+        if (!result.Succeeded)
+        {
+            _actionError = [Format("FileManager.ErrorFormat", entry.Name, ProblemText(result.Problem))];
+            return;
+        }
+
+        await using var stream = result.Value!;
+        using var buffer = new MemoryStream();
+        await stream.CopyToAsync(buffer);
+        await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Stil/stil.js");
+        await module.InvokeVoidAsync("downloadFile", entry.Name, TypeOf(entry) ?? "application/octet-stream", buffer.ToArray());
+    }
+
+    // ----- Dragging onto a folder --------------------------------------------------------------------
+
+    private void StartDrag(StilFileEntry entry)
+    {
+        if (Can(StilFileActions.Move))
+        {
+            _dragged = IsSelected(entry) ? [.. _selected] : [entry];
+        }
+    }
+
+    private void EndDrag()
+    {
+        _dragged = null;
+        _dropTarget = null;
+    }
+
+    private void OnDragEnterFolder(StilFileEntry folder)
+    {
+        if (_dragged is not null && folder.IsFolder && _dragged.All(entry => entry.Path != folder.Path))
+        {
+            _dropTarget = folder.Path;
+        }
+    }
+
+    private void OnDragLeaveFolder(StilFileEntry folder)
+    {
+        if (_dropTarget == folder.Path)
+        {
+            _dropTarget = null;
+        }
+    }
+
+    private async Task DropOnAsync(StilFileEntry folder)
+    {
+        var dragged = _dragged;
+        EndDrag();
+        if (dragged is not null && folder.IsFolder && Can(StilFileActions.Move))
+        {
+            await MoveAsync(dragged, folder);
+        }
+    }
+
+    // A source should report a problem as a result; anything it throws is shown as a failure too.
+    private static async Task<StilFileResult> Call(Func<Task<StilFileResult>> change)
+    {
+        try
+        {
+            return await change();
+        }
+        catch (Exception)
+        {
+            return StilFileResult.Fail(StilFileProblem.Failed);
+        }
+    }
+
+    private static async Task<StilFileResult<T>> Call<T>(Func<Task<StilFileResult<T>>> change)
+    {
+        try
+        {
+            return await change();
+        }
+        catch (Exception)
+        {
+            return StilFileResult.Fail<T>(StilFileProblem.Failed);
+        }
+    }
+
+    // Lists the folder again after a change, keeping the search, and rebuilds the tree.
+    private async Task RefreshAsync()
+    {
+        _selected = [];
+        _treeVersion++;
+        _focusFiles = true;
+        try
+        {
+            var result = await Source.ListAsync(_folder);
+            if (result.Succeeded)
+            {
+                _entries = result.Value ?? [];
+                _thumbnails.Clear();
+                if (_view == StilFileView.Tiles && _loadCancel is { } cancel)
+                {
+                    await LoadThumbnailsAsync(cancel.Token);
+                }
+            }
+            else
+            {
+                _error = ProblemText(result.Problem);
+            }
+        }
+        catch (Exception)
+        {
+            _error = ProblemText(StilFileProblem.Failed);
+        }
+    }
+
+    private string Format(string key, params object?[] values) =>
+        string.Format(TextCulture, Localize(null, key), values);
+
+    private RenderFragment DialogContent() => __builder =>
+    {
+        <form id="@_formId" @onsubmit="SubmitDialogAsync" @onsubmit:preventDefault="true">
+            @switch (_dialog)
+            {
+                case DialogKind.NewFolder or DialogKind.Rename:
+                    <StilTextBox @bind-Value="_name" Label="@Localize(null, "FileManager.Name")" autofocus
+                                 aria-invalid="@(_nameError is null ? null : "true")" />
+                    @if (_nameError is not null)
+                    {
+                        <p class="stil-text-danger stil-fs-sm stil-mt-2 stil-mb-0" role="alert">@_nameError</p>
+                    }
+                    break;
+                case DialogKind.Delete:
+                    <p class="stil-mb-0">@DeleteMessage()</p>
+                    break;
+                case DialogKind.Move:
+                    <StilTreeView TItem="StilFileEntry" Items="Roots" LoadChildren="LoadFoldersAsync" HasChildren="_ => true"
+                                  ItemText="FolderName" ItemIcon="_ => StilIcons.Folder" ItemKey="entry => entry.Path"
+                                  SelectedItem="_moveTarget" SelectedItemChanged="folder => _moveTarget = folder" ExpandedItems="Roots"
+                                  Label="@Localize(null, "FileManager.MoveTo")" />
+                    break;
+                case DialogKind.Upload:
+                    <StilFileUpload Multiple MaxFileSize="MaxUploadSize" MaxFiles="MaxUploadFiles" Accept="@UploadAccept"
+                                    OnChange="files => _uploads = files" Disabled="_busy" />
+                    @if (_progress is not null)
+                    {
+                        <p class="stil-text-muted stil-fs-sm stil-mt-2 stil-mb-0">@_progress</p>
+                    }
+                    break;
+            }
+        </form>
+    };
+
+    private string DeleteMessage() =>
+        _targets.Length != 1
+            ? Format("FileManager.DeleteManyFormat", _targets.Length)
+            : Format(_targets[0].IsFolder ? "FileManager.DeleteFolderFormat" : "FileManager.DeleteOneFormat", _targets[0].Name);
+
     // ----- Keyboard and view -----------------------------------------------------------------------
 
     private async Task OnFilesKeyDownAsync(KeyboardEventArgs e)
@@ -423,6 +957,14 @@
         if ((e.Key == "Backspace" || (e.AltKey && e.Key == "ArrowUp")) && _folder != StilFilePath.Root)
         {
             await NavigateAsync(StilFilePath.FolderOf(_folder), focusFiles: true);
+        }
+        else if (e.Key == "Delete" && Can(StilFileActions.Delete))
+        {
+            OpenDelete();
+        }
+        else if (e.Key == "F2" && Can(StilFileActions.Rename))
+        {
+            OpenRename();
         }
     }
 
@@ -505,13 +1047,20 @@
 
     // ----- Rendering helpers -----------------------------------------------------------------------
 
+    // A new _treeVersion makes a new tree after a change, which loads the expanded folders again.
     private RenderFragment Tree(bool closeDrawer) =>
-        @<StilTreeView TItem="StilFileEntry" Items="Roots" LoadChildren="LoadFoldersAsync" HasChildren="_ => true"
-                       ItemText="FolderName" ItemIcon="_ => StilIcons.Folder" ItemKey="entry => entry.Path"
+        @<StilTreeView @key="_treeVersion" TItem="StilFileEntry" Items="Roots" LoadChildren="LoadFoldersAsync" HasChildren="_ => true"
+                       ItemTemplate="FolderLabel" ItemIcon="_ => StilIcons.Folder" ItemKey="entry => entry.Path"
                        SelectedItem="new StilFileEntry(_folder, IsFolder: true)"
                        SelectedItemChanged="folder => OnTreeSelectedAsync(folder, closeDrawer)"
                        ExpandedItems="_expanded" ExpandedItemsChanged="expanded => _expanded = expanded"
                        Label="@Localize(null, "FileManager.Folders")" />;
+
+    // A folder in the tree, which takes files dragged onto it.
+    private RenderFragment<StilFileEntry> FolderLabel => folder =>
+        @<span class="@(_dropTarget == folder.Path ? "stil-file-manager-drop-target" : null)"
+               @ondragover:preventDefault="true" @ondragenter="() => OnDragEnterFolder(folder)"
+               @ondragleave="() => OnDragLeaveFolder(folder)" @ondrop="() => DropOnAsync(folder)">@FolderName(folder)</span>;
 
     private RenderFragment Files() => __builder =>
     {
@@ -541,11 +1090,15 @@
         else if (_view == StilFileView.List)
         {
             <StilDataGrid TItem="StilFileEntry" Items="visible" ItemKey="entry => entry.Path" OnRowClick="OpenAsync"
-                          SelectionMode="StilSelectionMode.Multiple" @bind-SelectedItems="_selected" Compact PageSize="0">
+                          SelectionMode="@(CanChange ? StilSelectionMode.Multiple : StilSelectionMode.None)" @bind-SelectedItems="_selected" Compact PageSize="0">
                 <Columns>
                     <StilDataGridColumn TItem="StilFileEntry" TValue="string" Property="entry => entry.Name" Title="@Localize(null, "FileManager.Name")" Sortable>
                         <Template Context="entry">
-                            <span class="stil-file-manager-name">
+                            <span class="@($"stil-file-manager-name{(_dropTarget == entry.Path ? " stil-file-manager-drop-target" : "")}")"
+                                  draggable="@(Can(StilFileActions.Move) ? "true" : null)" data-stil-drag="@(Can(StilFileActions.Move) ? entry.Path : null)"
+                                  @ondragstart="() => StartDrag(entry)" @ondragend="EndDrag"
+                                  @ondragover:preventDefault="entry.IsFolder" @ondragenter="() => OnDragEnterFolder(entry)"
+                                  @ondragleave="() => OnDragLeaveFolder(entry)" @ondrop="() => DropOnAsync(entry)">
                                 <StilIcon Name="@(entry.IsFolder ? StilIcons.Folder : StilIcons.File)" /> @entry.Name
                             </span>
                         </Template>
@@ -569,9 +1122,19 @@
                 {
                     var i = index;
                     var entry = visible[i];
-                    <li @key="entry.Path">
-                        <button type="button" class="stil-file-tile" tabindex="@(i == focus ? 0 : -1)" @ref="_tiles[entry.Path]"
-                                @onclick="() => OpenAsync(entry)" @onkeydown="e => OnTileKeyDown(e, i)" @onfocus="() => _tileFocus = i">
+                    <li @key="entry.Path" class="@(IsSelected(entry) ? "stil-file-tile-selected" : null)">
+                        @if (CanChange)
+                        {
+                            <input type="checkbox" class="stil-check-input stil-file-tile-check" checked="@IsSelected(entry)"
+                                   aria-label="@Format("FileManager.SelectFormat", entry.Name)" @onchange="() => ToggleSelected(entry)" />
+                        }
+                        <button type="button" class="@($"stil-file-tile{(_dropTarget == entry.Path ? " stil-file-manager-drop-target" : "")}")"
+                                tabindex="@(i == focus ? 0 : -1)" @ref="_tiles[entry.Path]"
+                                @onclick="() => OpenAsync(entry)" @onkeydown="e => OnTileKeyDown(e, i)" @onfocus="() => _tileFocus = i"
+                                draggable="@(Can(StilFileActions.Move) ? "true" : null)" data-stil-drag="@(Can(StilFileActions.Move) ? entry.Path : null)"
+                                @ondragstart="() => StartDrag(entry)" @ondragend="EndDrag"
+                                @ondragover:preventDefault="entry.IsFolder" @ondragenter="() => OnDragEnterFolder(entry)"
+                                @ondragleave="() => OnDragLeaveFolder(entry)" @ondrop="() => DropOnAsync(entry)">
                             <span class="stil-file-tile-preview">
                                 @if (_thumbnails.TryGetValue(entry.Path, out var thumbnail))
                                 {

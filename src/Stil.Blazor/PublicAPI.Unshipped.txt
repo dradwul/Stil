@@ -116,3 +116,22 @@ Stil.Blazor.Components.StilFileView.Tiles = 1 -> Stil.Blazor.Components.StilFile
 override Stil.Blazor.Components.StilFileManager.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Stil.Blazor.Components.StilFileManager.OnParametersSetAsync() -> System.Threading.Tasks.Task!
 ~override Stil.Blazor.Components.StilFileManager.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileActions.All = Stil.Blazor.Components.StilFileActions.CreateFolder | Stil.Blazor.Components.StilFileActions.Upload | Stil.Blazor.Components.StilFileActions.Rename | Stil.Blazor.Components.StilFileActions.Move | Stil.Blazor.Components.StilFileActions.Delete | Stil.Blazor.Components.StilFileActions.Download -> Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileActions.CreateFolder = 1 -> Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileActions.Delete = 16 -> Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileActions.Download = 32 -> Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileActions.Move = 8 -> Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileActions.None = 0 -> Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileActions.Rename = 4 -> Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileActions.Upload = 2 -> Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileManager.Actions.get -> Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileManager.Actions.set -> void
+Stil.Blazor.Components.StilFileManager.MaxUploadFiles.get -> int?
+Stil.Blazor.Components.StilFileManager.MaxUploadFiles.set -> void
+Stil.Blazor.Components.StilFileManager.MaxUploadSize.get -> long
+Stil.Blazor.Components.StilFileManager.MaxUploadSize.set -> void
+Stil.Blazor.Components.StilFileManager.ReadOnly.get -> bool
+Stil.Blazor.Components.StilFileManager.ReadOnly.set -> void
+Stil.Blazor.Components.StilFileManager.UploadAccept.get -> string?
+Stil.Blazor.Components.StilFileManager.UploadAccept.set -> void
