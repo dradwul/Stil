@@ -42,30 +42,35 @@ for (const route of docsRoutes()) {
 // The Razor or HTML switch of the examples (ExampleHtml, DocsCodeChoice): the HTML is rendered from
 // the example, the choice applies to every example and is remembered, and the switched page passes axe.
 test('axe: docs example code as HTML', { tag: '@a11y' }, async ({ page }) => {
+    // Waits for WebAssembly twice, so it gets more than the default 60 seconds.
+    test.setTimeout(240_000);
     await page.goto(`${DOCS_URL}/components/buttons`);
     await expect(page.locator('main h1').first()).toBeVisible();
     const examples = page.locator('.docs-example');
-    await examples.locator('details').evaluateAll(details => details.forEach(d => { (d as HTMLDetailsElement).open = true; }));
+    const openCode = () => examples.locator('details').evaluateAll(details => details.forEach(d => { (d as HTMLDetailsElement).open = true; }));
 
-    // WebAssembly starts on the first pointer move or key, so the switch answers once it runs.
+    // WebAssembly starts on the first pointer move or key, and then renders the examples again, with their
+    // code closed. So each try opens the code before it clicks, until the switch answers.
     const first = examples.first();
     const html = first.getByRole('button', { name: 'HTML', exact: true });
     await page.mouse.move(10, 10);
     await expect(async () => {
-        await html.click();
+        await openCode();
+        await html.click({ timeout: 2_000 });
         await expect(html).toHaveAttribute('aria-pressed', 'true', { timeout: 1_000 });
-    }).toPass({ timeout: 120_000 });
+    }).toPass({ timeout: 150_000 });
 
     await expect(first.locator('.docs-code-language')).toHaveText('html');
     await expect(first.locator('pre code')).toContainText('<button type="button" class="stil-btn stil-btn-primary">Primary</button>');
     await expect(examples.nth(1).locator('.docs-code-language')).toHaveText('html');
 
+    await openCode();
     const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).include('main').analyze();
     expect(results.violations.map(violation => violation.id), 'axe violations with the code as HTML').toEqual([]);
 
-    // The choice is remembered on the next page.
+    // The choice is remembered on the next page (the language is in the code panel, open or not).
     await page.goto(`${DOCS_URL}/components/cards`);
-    await page.locator('details.docs-example-source').first().evaluate(d => { (d as HTMLDetailsElement).open = true; });
+    await expect(page.locator('main h1').first()).toBeVisible();
     await page.mouse.move(20, 20);
-    await expect(page.locator('.docs-example').first().locator('.docs-code-language')).toHaveText('html', { timeout: 120_000 });
+    await expect(page.locator('.docs-example').first().locator('.docs-code-language')).toHaveText('html', { timeout: 60_000 });
 });
