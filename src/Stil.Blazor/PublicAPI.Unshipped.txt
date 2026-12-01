@@ -135,3 +135,20 @@ Stil.Blazor.Components.StilFileManager.ReadOnly.get -> bool
 Stil.Blazor.Components.StilFileManager.ReadOnly.set -> void
 Stil.Blazor.Components.StilFileManager.UploadAccept.get -> string?
 Stil.Blazor.Components.StilFileManager.UploadAccept.set -> void
+Stil.Blazor.StilFolderFileSource
+Stil.Blazor.StilFolderFileSource.AllowedExtensions.get -> System.Collections.Generic.IReadOnlyCollection<string!>?
+Stil.Blazor.StilFolderFileSource.AllowedExtensions.set -> void
+Stil.Blazor.StilFolderFileSource.CreateFolderAsync(string! folder, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+Stil.Blazor.StilFolderFileSource.DeleteAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult!>!
+Stil.Blazor.StilFolderFileSource.Folder.get -> string!
+Stil.Blazor.StilFolderFileSource.ListAsync(string! folder, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<System.Collections.Generic.IReadOnlyList<Stil.Blazor.StilFileEntry!>!>!>!
+Stil.Blazor.StilFolderFileSource.MaxFileSize.get -> long?
+Stil.Blazor.StilFolderFileSource.MaxFileSize.set -> void
+Stil.Blazor.StilFolderFileSource.MoveAsync(string! path, string! folder, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+Stil.Blazor.StilFolderFileSource.OpenReadAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<System.IO.Stream!>!>!
+Stil.Blazor.StilFolderFileSource.ReadOnly.get -> bool
+Stil.Blazor.StilFolderFileSource.ReadOnly.set -> void
+Stil.Blazor.StilFolderFileSource.RenameAsync(string! path, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+Stil.Blazor.StilFolderFileSource.StilFolderFileSource(string! folder) -> void
+Stil.Blazor.StilFolderFileSource.UploadAsync(string! folder, string! name, System.IO.Stream! content, string? contentType = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+static Stil.Blazor.StilFolderFileSource.IsSafeName(string? name) -> bool
