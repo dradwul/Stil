@@ -27,6 +27,8 @@
 //     place or column ([data-stil-column]); on release a bubbling stilcardmove event fires
 //     (detail: item, column and index among the column's other cards). The arrow keys move focus
 //     between cards; a card with data-stil-grabbed is moved by the page instead.
+//   - data-stil-drag="value" on a draggable element gives the drag that value as text/plain, so
+//     it also starts in Firefox, which drags only an element whose drag has data.
 //   - bindCommandKey calls the .NET method OpenFromKey on Ctrl+K or Cmd+K; readStorage and
 //     writeStorage keep small values (such as recent commands) in local storage.
 //   - Markdown text areas (textarea[data-stil-markdown]) get Ctrl+B, Ctrl+I and Ctrl+K, and buttons
@@ -91,6 +93,7 @@ export function init(root = document) {
     root.addEventListener('pointermove', onColumnPointerMove);
     root.addEventListener('pointerup', onColumnPointerUp);
     root.addEventListener('pointercancel', onColumnPointerUp);
+    root.addEventListener('dragstart', onDragStart);
     root.addEventListener('click', onCarouselClick);
     root.addEventListener('click', onMarkdownClick);
     root.addEventListener('click', onRichTextClick);
@@ -1516,6 +1519,16 @@ export function initScanInput(input, dotnet, maxInterval = 50) {
 // Prints the document in an iframe, such as a PDF from the same origin. Returns false when the
 // browser does not allow it (another origin), so the caller can open the file instead.
 // Saves text as a file, for example a CSV export.
+// data-stil-drag: a drag with no data does not start in Firefox.
+function onDragStart(event) {
+    const source = event.target.closest?.('[data-stil-drag]');
+    if (source && event.dataTransfer && event.dataTransfer.types.length === 0) {
+        event.dataTransfer.setData('text/plain', source.getAttribute('data-stil-drag'));
+        event.dataTransfer.effectAllowed = 'move';
+    }
+}
+
+// text is a string, or bytes (a Uint8Array, as .NET passes a byte[]).
 export function downloadFile(name, type, text) {
     const url = URL.createObjectURL(new Blob([text], { type }));
     const link = Object.assign(document.createElement('a'), { href: url, download: name });
