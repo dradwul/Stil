@@ -9,7 +9,7 @@ Stil is a themeable UI toolkit in two parts:
 | Part | What it is | Docs |
 | --- | --- | --- |
 | **Stil CSS** | A framework-independent CSS class library: layout, components and utilities, about 23 kB gzipped. Works with plain HTML or any framework. | [`src/Stil.Css`](src/Stil.Css/README.md) |
-| **Stil for Blazor** | A Blazor component library built on Stil CSS: forms with validation, a data grid, pickers, tree view, tabs, dropdowns, dialogs and toasts. Shipped as the `Stil` NuGet package. | [`src/Stil.Blazor`](src/Stil.Blazor/README.md) |
+| **Stil for Blazor** | A Blazor component library built on Stil CSS: forms with validation, a data grid, pickers, tree view, a file manager, tabs, dropdowns, dialogs and toasts. Shipped as the `Stil` NuGet package. | [`src/Stil.Blazor`](src/Stil.Blazor/README.md) |
 
 Around them: `Stil.Charts`, themeable SVG charts for Blazor
 ([`src/Stil.Charts`](src/Stil.Charts/README.md)); `Stil.Markdown`, a
@@ -37,7 +37,7 @@ CSS without clashing. You change the look by overriding a small set of CSS
 custom properties (design tokens). You do not need to rebuild or fork the
 library.
 
-> **Status:** stable (`1.3`). Class names, token names and component APIs
+> **Status:** stable (`1.4`). Class names, token names and component APIs
 > change only in a major version ([Semantic Versioning](https://semver.org/));
 > CI checks the public .NET API against a baseline. Coming from a `0.1`
 > preview? The [migration notes](MIGRATING-TO-1.0.md) list every rename. See

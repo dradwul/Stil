@@ -16,7 +16,7 @@ alerts, navigation, tabs, dropdowns, accordions, dialogs, drawers and toasts. Ev
 `stil-*` classes. You can mix the components with hand-written Stil markup,
 and theme both with the same `--stil-*` tokens.
 
-> **Status:** stable (`1.3`). Requires .NET 10. The API changes only in a
+> **Status:** stable (`1.4`). Requires .NET 10. The API changes only in a
 > major version ([Semantic Versioning](https://semver.org/)), except the
 > components marked *experimental* below. Coming from a `0.1` preview? See the
 > [migration notes](https://github.com/dradwul/Stil/blob/main/MIGRATING-TO-1.0.md).
@@ -79,7 +79,7 @@ a form. You do not need to add a
 
 | Works in static SSR | Needs an interactive render mode (Server, WebAssembly or Auto) |
 | --- | --- |
-| Button (links and submit), Badge, Card, StatCard, Container, Heading, Icon, List, ListItem (as a link), Avatar, Table, DataGrid (first page, initial sort), TreeView (initial state), NavGroup, Breadcrumbs, Pagination with `HrefTemplate`, Calendar, WeekPlanner and Agenda (navigation with `HrefTemplate`), Nav, NavLink, Navbar (the menu button works through stil.js), Accordion, the layout components, Progress, Spinner, Tooltip, ThemeProvider, Head, form fields inside an enhanced `EditForm`, Dropdown, dismissible Alert | Button `OnClick`, ListItem `OnClick`, Table `OnRowClick`, Pagination with buttons, Tabs switching, `@bind-Open` on Dropdown and AccordionItem, Dialog, Drawer, DialogService, ToastService, DataGrid sorting, filters, paging and selection, Autocomplete, MultiSelect, TreeView keyboard and selection, FileUpload (the drag highlight and remove buttons), Calendar day selection, event clicks and dragging in WeekPlanner |
+| Button (links and submit), Badge, Card, StatCard, Container, Heading, Icon, List, ListItem (as a link), Avatar, Table, DataGrid (first page, initial sort), TreeView (initial state), NavGroup, Breadcrumbs, Pagination with `HrefTemplate`, Calendar, WeekPlanner and Agenda (navigation with `HrefTemplate`), Nav, NavLink, Navbar (the menu button works through stil.js), Accordion, the layout components, Progress, Spinner, Tooltip, ThemeProvider, Head, form fields inside an enhanced `EditForm`, Dropdown, dismissible Alert | Button `OnClick`, ListItem `OnClick`, Table `OnRowClick`, Pagination with buttons, Tabs switching, `@bind-Open` on Dropdown and AccordionItem, Dialog, Drawer, DialogService, ToastService, DataGrid sorting, filters, paging and selection, Autocomplete, MultiSelect, TreeView keyboard and selection, FileUpload (the drag highlight and remove buttons), Calendar day selection, event clicks and dragging in WeekPlanner, FileManager |
 
 ## Components
 
@@ -503,7 +503,8 @@ Recurring events and time zones are up to the app.
 | `StilPagination` | `@bind-Page` (1-based), `PageCount` or `TotalItems` + `PageSize`, `MaxVisiblePages` (default 7, with ellipses), `ShowFirstLast`, `HrefTemplate` (links, for example `"orders?page={0}"`), `Size`, `Label`, `PreviousText`/`NextText`/`FirstText`/`LastText` |
 | `StilNavGroup` | `Title`, `Icon`, `@bind-Expanded`, `StilNavLink` children. A collapsible group in a vertical `StilNav`; it opens by itself when one of its links is the current page. |
 | `StilTreeGrid<TItem>` | The data grid's columns and parameters (no grouping or `ItemsProvider`) plus `Children`, `LoadChildren` (on demand, with a spinner), `HasChildren`, `ExpandedLevels`, `ExpandAsync()`, `CollapseAsync()`, `ExpandAllAsync()`, `CollapseAllAsync()`. Rows with children show the totals of the rows below them. The WAI-ARIA treegrid pattern. |
-| `StilTreeView<TItem>` | `Items`, `Children`, `ItemText` or `ItemTemplate`, `ItemIcon`, `@bind-SelectedItem`, `@bind-ExpandedItems`, `ExpandAll`, `ItemKey`, `Label`. The WAI-ARIA tree pattern: arrow keys, Home and End move, Right and Left expand and collapse. |
+| `StilTreeView<TItem>` | `Items`, `Children`, `LoadChildren` (on demand, with a spinner; null tries again later), `HasChildren`, `ItemText` or `ItemTemplate`, `ItemIcon`, `@bind-SelectedItem`, `@bind-ExpandedItems`, `ExpandAll`, `ItemKey`, `Label`. The WAI-ARIA tree pattern: arrow keys, Home and End move, Right and Left expand and collapse. |
+| `StilFileManager` | `Source` (an `IStilFileSource`: `StilMemoryFileSource`, `StilFolderFileSource` for a folder on the server, or your own), `@bind-Folder`, `@bind-View` (List, Tiles), `OnOpen`, `Preview`, `Actions` (`StilFileActions`), `ReadOnly`, `MaxUploadSize`, `UploadAccept`, `MaxUploadFiles`, `Height`. A folder tree, the files as a list or tiles, breadcrumbs, search and a preview; new folder, rename, move (drag or "Move to"), delete, upload (a dialog or a drop) and download. |
 | `StilDrawer` | Like `StilDialog` (`@bind-Open`, `Title`, `Footer`, …) plus `Position` (Start, End) and `Width`. A side panel for navigation, filters or details. |
 
 ### Tabs, dropdowns and tooltips

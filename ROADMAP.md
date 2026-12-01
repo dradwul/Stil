@@ -29,17 +29,17 @@ something usable.
 | 17 | Reach and polish: a docs site that search engines can read, and the CSS backlog | ✅ Done (released in `1.2.0`) |
 | 18 | AI assistants: `llms.txt` on the docs site and `Stil.Mcp`, an MCP server that knows Stil's components, classes and tokens | In progress (18.1, 18.2 and the docs of 18.3 done, released in `1.3.0`; the templates and the trial are on hold) |
 | 19 | Two ways in: a home page and docs that separate Stil CSS from Stil for Blazor, with every example as Razor or HTML | ✅ Done (on the docs site from `main`; the READMEs reach npm and nuget.org with the next release) |
-| 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | In progress (20.1–20.4 done) |
+| 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | ✅ Done (released in `1.4.0`) |
 
 A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
 end, so they never keep a phase open.
 
-## Where we are (1.3.0, Phases 0–17 and 19, V2.1 and V2.2 done, 18 in part)
+## Where we are (1.4.0, Phases 0–17, 19 and 20, V2.1 and V2.2 done, 18 in part)
 
 Every package is published: `Stil`, `Stil.Charts`, `Stil.Markdown`,
 `Stil.RichText`, `Stil.Mcp` and `Stil.Templates` on nuget.org, and
-`stil-css` on npm, at `1.3.0`. The docs site is hosted at
+`stil-css` on npm, at `1.4.0`. The docs site is hosted at
 <https://dradwul.github.io/Stil/> as static pages rendered by
 `docs/Stil.Docs.Host`, with a sitemap, and as Markdown for AI assistants
 (`llms.txt`). Its "AI assistants" page shows how to use that and `Stil.Mcp`,
@@ -73,7 +73,8 @@ migration guide.
       dropdowns.
     - Layout, dialogs, drawers and toasts.
     - Data: a data grid, autocomplete, multi-select, date range, file upload,
-      tree view and KPI cards.
+      tree view, a file manager (with sources in memory and in a folder on
+      the server) and KPI cards.
   - `IStilDialogService` and `IStilToastService`.
   - Theming with `AddStil()`, `StilTheme`, `StilHead` and
     `StilThemeProvider`.
@@ -95,7 +96,8 @@ migration guide.
     (`StilPageJson`, `StilPage`, a generated `StilBlockEditor`, a site's
     theme and languages); and SEO (`StilSeo`, structured data, a sitemap and
     robots.txt).
-  - 926 bUnit tests, and a public API baseline that the build guards.
+  - 1048 bUnit tests in `Stil.Blazor.Tests`, and a public API baseline that
+    the build guards.
 - **Stil.Charts:** SVG line, area, bar (also with a line and a second value
   axis), donut, scatter, bubble and sparkline charts, heat maps and gauges
   that follow the theme, with 84 bUnit tests.
@@ -1990,7 +1992,7 @@ alone; and the CSS reference is on the site.
 
 ---
 
-## Phase 20: A file manager
+## Phase 20: A file manager ✅ Done
 
 Goal: an app shows, uploads and organizes files with one component, the way
 people know from their computer: folders on the side, files in a list or as
@@ -2179,17 +2181,26 @@ component and new parameters, nothing renamed).
   documentation says it now, so it shows in an editor and in the API table;
   the docs page (20.5) says it too.
 
-### Phase 20.5: Docs and release
+### Phase 20.5: Docs and release ✅ Done
 
-- [ ] A docs page "File manager" in the Data section, "Blazor only", with
+- [x] A docs page "File manager" in the Data section, "Blazor only", with
   examples on the source in memory: browsing, the actions, a read-only view
   and a custom source in a few lines. API tables for the component, the
-  source and the entry.
-- [ ] The Playwright docs test covers the page (axe, light and dark mode; it
-  runs in CI).
-- [ ] README, the `Stil` README, CHANGELOG and "Where we are". `Stil.Mcp`
+  source and the entry. Three live examples (browse and change, read-only
+  tiles with `OnOpen`, uploads only with limits), a table of the source
+  types (the docs' API tables list a component's parameters, so the source,
+  entry, result and path rules are a table of their own), a folder on the
+  server with the warning that the app decides who sees what, and a source
+  over a database table. The examples work in WebAssembly on the docs site.
+- [x] The Playwright docs test covers the page (axe, light and dark mode; it
+  runs in CI). It reads the routes from the pages, so the page is in it
+  without a change.
+- [x] README, the `Stil` README, CHANGELOG and "Where we are". `Stil.Mcp`
   reads the docs pages, so it knows the file manager after the release.
-- [ ] Released as `1.4.0`; the owner pushes the tag.
+- [x] Released as `1.4.0`; the owner pushes the tag. The version is `1.4.0`
+  everywhere, the 153 lines of new public API moved to
+  `PublicAPI.Shipped.txt`, and the changelog has its `1.4.0` section. The tag
+  is among the owner tasks.
 
 ---
 
@@ -2247,6 +2258,10 @@ These need the repository or package owner.
 - [x] Push the `v1.3.0` tag (2026-11-27): `release.yml` published the six
   NuGet packages, `Stil.Mcp` among them, and `npm.yml` published `stil-css`
   `1.3.0`.
+- [ ] Push the `v1.4.0` tag: `release.yml` publishes the six NuGet packages
+  and `npm.yml` publishes `stil-css` `1.4.0`. First check on GitHub that CI
+  passed on `main`, with the link test of `StilFolderFileSource`, which runs
+  only there.
 
 ## CSS backlog (no phase yet)
 

@@ -11,6 +11,15 @@ version could contain breaking changes; they are marked **Breaking**.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-01
+
+A file manager, and two ways in: `StilFileManager` browses, previews and
+changes files from a source you choose, in memory, in a folder on the server
+or in your own store. The docs site now asks whether you build with plain HTML
+or with Blazor, shows every example as Razor or HTML, and has a section for
+Stil CSS on its own. Nothing is renamed or removed: `1.3` apps update without
+changes.
+
 ### Added
 
 - **Stil for Blazor**: `IStilFileSource`, where a file manager's files come
@@ -725,7 +734,8 @@ Tagged but not published: the release failed. These changes ship in
 - A documentation site with live examples, API tables and a theme builder.
 - A guide for migrating from Bootstrap.
 
-[Unreleased]: https://github.com/dradwul/Stil/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/dradwul/Stil/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/dradwul/Stil/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/dradwul/Stil/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/dradwul/Stil/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/dradwul/Stil/compare/v1.0.0...v1.1.0

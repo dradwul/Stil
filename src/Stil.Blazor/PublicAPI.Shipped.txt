@@ -1527,6 +1527,56 @@ Stil.Blazor.Components.StilField.Messages.set -> void
 Stil.Blazor.Components.StilField.StilField() -> void
 Stil.Blazor.Components.StilField.Style.get -> string?
 Stil.Blazor.Components.StilField.Style.set -> void
+Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileActions.All = Stil.Blazor.Components.StilFileActions.CreateFolder | Stil.Blazor.Components.StilFileActions.Upload | Stil.Blazor.Components.StilFileActions.Rename | Stil.Blazor.Components.StilFileActions.Move | Stil.Blazor.Components.StilFileActions.Delete | Stil.Blazor.Components.StilFileActions.Download -> Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileActions.CreateFolder = 1 -> Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileActions.Delete = 16 -> Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileActions.Download = 32 -> Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileActions.Move = 8 -> Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileActions.None = 0 -> Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileActions.Rename = 4 -> Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileActions.Upload = 2 -> Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileManager
+Stil.Blazor.Components.StilFileManager.Actions.get -> Stil.Blazor.Components.StilFileActions
+Stil.Blazor.Components.StilFileManager.Actions.set -> void
+Stil.Blazor.Components.StilFileManager.Dispose() -> void
+Stil.Blazor.Components.StilFileManager.EmptyText.get -> string?
+Stil.Blazor.Components.StilFileManager.EmptyText.set -> void
+Stil.Blazor.Components.StilFileManager.Folder.get -> string?
+Stil.Blazor.Components.StilFileManager.Folder.set -> void
+Stil.Blazor.Components.StilFileManager.FolderChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
+Stil.Blazor.Components.StilFileManager.FolderChanged.set -> void
+Stil.Blazor.Components.StilFileManager.Height.get -> string?
+Stil.Blazor.Components.StilFileManager.Height.set -> void
+Stil.Blazor.Components.StilFileManager.Label.get -> string?
+Stil.Blazor.Components.StilFileManager.Label.set -> void
+Stil.Blazor.Components.StilFileManager.MaxPreviewSize.get -> long
+Stil.Blazor.Components.StilFileManager.MaxPreviewSize.set -> void
+Stil.Blazor.Components.StilFileManager.MaxUploadFiles.get -> int?
+Stil.Blazor.Components.StilFileManager.MaxUploadFiles.set -> void
+Stil.Blazor.Components.StilFileManager.MaxUploadSize.get -> long
+Stil.Blazor.Components.StilFileManager.MaxUploadSize.set -> void
+Stil.Blazor.Components.StilFileManager.NoMatchesText.get -> string?
+Stil.Blazor.Components.StilFileManager.NoMatchesText.set -> void
+Stil.Blazor.Components.StilFileManager.OnOpen.get -> Microsoft.AspNetCore.Components.EventCallback<Stil.Blazor.StilFileEntry!>
+Stil.Blazor.Components.StilFileManager.OnOpen.set -> void
+Stil.Blazor.Components.StilFileManager.Preview.get -> bool
+Stil.Blazor.Components.StilFileManager.Preview.set -> void
+Stil.Blazor.Components.StilFileManager.ReadOnly.get -> bool
+Stil.Blazor.Components.StilFileManager.ReadOnly.set -> void
+Stil.Blazor.Components.StilFileManager.RootText.get -> string?
+Stil.Blazor.Components.StilFileManager.RootText.set -> void
+Stil.Blazor.Components.StilFileManager.SearchText.get -> string?
+Stil.Blazor.Components.StilFileManager.SearchText.set -> void
+Stil.Blazor.Components.StilFileManager.Source.get -> Stil.Blazor.IStilFileSource!
+Stil.Blazor.Components.StilFileManager.Source.set -> void
+Stil.Blazor.Components.StilFileManager.StilFileManager() -> void
+Stil.Blazor.Components.StilFileManager.UploadAccept.get -> string?
+Stil.Blazor.Components.StilFileManager.UploadAccept.set -> void
+Stil.Blazor.Components.StilFileManager.View.get -> Stil.Blazor.Components.StilFileView
+Stil.Blazor.Components.StilFileManager.View.set -> void
+Stil.Blazor.Components.StilFileManager.ViewChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Stil.Blazor.Components.StilFileView>
+Stil.Blazor.Components.StilFileManager.ViewChanged.set -> void
 Stil.Blazor.Components.StilFileUpload
 Stil.Blazor.Components.StilFileUpload.Accept.get -> string?
 Stil.Blazor.Components.StilFileUpload.Accept.set -> void
@@ -1569,6 +1619,9 @@ Stil.Blazor.Components.StilFileUpload.TooManyText.get -> string?
 Stil.Blazor.Components.StilFileUpload.TooManyText.set -> void
 Stil.Blazor.Components.StilFileUpload.WrongTypeText.get -> string?
 Stil.Blazor.Components.StilFileUpload.WrongTypeText.set -> void
+Stil.Blazor.Components.StilFileView
+Stil.Blazor.Components.StilFileView.List = 0 -> Stil.Blazor.Components.StilFileView
+Stil.Blazor.Components.StilFileView.Tiles = 1 -> Stil.Blazor.Components.StilFileView
 Stil.Blazor.Components.StilFrequency
 Stil.Blazor.Components.StilFrequency.Daily = 0 -> Stil.Blazor.Components.StilFrequency
 Stil.Blazor.Components.StilFrequency.Monthly = 2 -> Stil.Blazor.Components.StilFrequency
@@ -2615,6 +2668,8 @@ Stil.Blazor.Components.StilTreeView<TItem>.ExpandedItems.get -> System.Collectio
 Stil.Blazor.Components.StilTreeView<TItem>.ExpandedItems.set -> void
 Stil.Blazor.Components.StilTreeView<TItem>.ExpandedItemsChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyCollection<TItem>!>
 Stil.Blazor.Components.StilTreeView<TItem>.ExpandedItemsChanged.set -> void
+Stil.Blazor.Components.StilTreeView<TItem>.HasChildren.get -> System.Func<TItem, bool>?
+Stil.Blazor.Components.StilTreeView<TItem>.HasChildren.set -> void
 Stil.Blazor.Components.StilTreeView<TItem>.ItemIcon.get -> System.Func<TItem, string?>?
 Stil.Blazor.Components.StilTreeView<TItem>.ItemIcon.set -> void
 Stil.Blazor.Components.StilTreeView<TItem>.ItemKey.get -> System.Func<TItem, object!>?
@@ -2627,6 +2682,10 @@ Stil.Blazor.Components.StilTreeView<TItem>.Items.get -> System.Collections.Gener
 Stil.Blazor.Components.StilTreeView<TItem>.Items.set -> void
 Stil.Blazor.Components.StilTreeView<TItem>.Label.get -> string?
 Stil.Blazor.Components.StilTreeView<TItem>.Label.set -> void
+Stil.Blazor.Components.StilTreeView<TItem>.LoadChildren.get -> System.Func<TItem, System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<TItem>?>!>?
+Stil.Blazor.Components.StilTreeView<TItem>.LoadChildren.set -> void
+Stil.Blazor.Components.StilTreeView<TItem>.LoadingText.get -> string?
+Stil.Blazor.Components.StilTreeView<TItem>.LoadingText.set -> void
 Stil.Blazor.Components.StilTreeView<TItem>.SelectedItem.get -> TItem?
 Stil.Blazor.Components.StilTreeView<TItem>.SelectedItem.set -> void
 Stil.Blazor.Components.StilTreeView<TItem>.SelectedItemChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TItem?>
@@ -2737,6 +2796,14 @@ Stil.Blazor.IStilDialogService.ConfirmAsync(string! title, string! message, Stil
 Stil.Blazor.IStilDialogService.Dialogs.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.StilDialogReference!>!
 Stil.Blazor.IStilDialogService.DialogsChanged -> System.Action?
 Stil.Blazor.IStilDialogService.OpenAsync<TComponent>(string! title, System.Collections.Generic.IDictionary<string!, object?>? parameters = null, Stil.Blazor.StilDialogOptions? options = null) -> System.Threading.Tasks.Task<object?>!
+Stil.Blazor.IStilFileSource
+Stil.Blazor.IStilFileSource.CreateFolderAsync(string! folder, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+Stil.Blazor.IStilFileSource.DeleteAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult!>!
+Stil.Blazor.IStilFileSource.ListAsync(string! folder, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<System.Collections.Generic.IReadOnlyList<Stil.Blazor.StilFileEntry!>!>!>!
+Stil.Blazor.IStilFileSource.MoveAsync(string! path, string! folder, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+Stil.Blazor.IStilFileSource.OpenReadAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<System.IO.Stream!>!>!
+Stil.Blazor.IStilFileSource.RenameAsync(string! path, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+Stil.Blazor.IStilFileSource.UploadAsync(string! folder, string! name, System.IO.Stream! content, string? contentType = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
 Stil.Blazor.IStilIconProvider
 Stil.Blazor.IStilIconProvider.GetIcon(string! name) -> Microsoft.AspNetCore.Components.RenderFragment?
 Stil.Blazor.IStilLocalizer
@@ -2793,6 +2860,53 @@ Stil.Blazor.StilDialogReference.Close(object? result = null) -> void
 Stil.Blazor.StilDialogReference.Id.get -> string!
 Stil.Blazor.StilDialogReference.Options.get -> Stil.Blazor.StilDialogOptions!
 Stil.Blazor.StilDialogReference.Title.get -> string!
+Stil.Blazor.StilFileEntry
+Stil.Blazor.StilFileEntry.<Clone>$() -> Stil.Blazor.StilFileEntry!
+Stil.Blazor.StilFileEntry.ContentType.get -> string?
+Stil.Blazor.StilFileEntry.ContentType.init -> void
+Stil.Blazor.StilFileEntry.Deconstruct(out string! Path, out bool IsFolder, out long? Size, out System.DateTimeOffset? Modified, out string? ContentType) -> void
+Stil.Blazor.StilFileEntry.Equals(Stil.Blazor.StilFileEntry? other) -> bool
+Stil.Blazor.StilFileEntry.Folder.get -> string!
+Stil.Blazor.StilFileEntry.IsFolder.get -> bool
+Stil.Blazor.StilFileEntry.IsFolder.init -> void
+Stil.Blazor.StilFileEntry.Modified.get -> System.DateTimeOffset?
+Stil.Blazor.StilFileEntry.Modified.init -> void
+Stil.Blazor.StilFileEntry.Name.get -> string!
+Stil.Blazor.StilFileEntry.Path.get -> string!
+Stil.Blazor.StilFileEntry.Path.init -> void
+Stil.Blazor.StilFileEntry.Size.get -> long?
+Stil.Blazor.StilFileEntry.Size.init -> void
+Stil.Blazor.StilFileEntry.StilFileEntry(string! Path, bool IsFolder, long? Size = null, System.DateTimeOffset? Modified = null, string? ContentType = null) -> void
+Stil.Blazor.StilFilePath
+Stil.Blazor.StilFileProblem
+Stil.Blazor.StilFileProblem.AlreadyExists = 1 -> Stil.Blazor.StilFileProblem
+Stil.Blazor.StilFileProblem.Failed = 5 -> Stil.Blazor.StilFileProblem
+Stil.Blazor.StilFileProblem.InvalidName = 3 -> Stil.Blazor.StilFileProblem
+Stil.Blazor.StilFileProblem.NotAllowed = 2 -> Stil.Blazor.StilFileProblem
+Stil.Blazor.StilFileProblem.NotFound = 0 -> Stil.Blazor.StilFileProblem
+Stil.Blazor.StilFileProblem.TooLarge = 4 -> Stil.Blazor.StilFileProblem
+Stil.Blazor.StilFileResult
+Stil.Blazor.StilFileResult.Message.get -> string?
+Stil.Blazor.StilFileResult.Problem.get -> Stil.Blazor.StilFileProblem?
+Stil.Blazor.StilFileResult.Succeeded.get -> bool
+Stil.Blazor.StilFileResult<T>
+Stil.Blazor.StilFileResult<T>.Value.get -> T?
+Stil.Blazor.StilFolderFileSource
+Stil.Blazor.StilFolderFileSource.AllowedExtensions.get -> System.Collections.Generic.IReadOnlyCollection<string!>?
+Stil.Blazor.StilFolderFileSource.AllowedExtensions.set -> void
+Stil.Blazor.StilFolderFileSource.CreateFolderAsync(string! folder, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+Stil.Blazor.StilFolderFileSource.DeleteAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult!>!
+Stil.Blazor.StilFolderFileSource.Folder.get -> string!
+Stil.Blazor.StilFolderFileSource.ListAsync(string! folder, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<System.Collections.Generic.IReadOnlyList<Stil.Blazor.StilFileEntry!>!>!>!
+Stil.Blazor.StilFolderFileSource.MaxFileSize.get -> long?
+Stil.Blazor.StilFolderFileSource.MaxFileSize.set -> void
+Stil.Blazor.StilFolderFileSource.MoveAsync(string! path, string! folder, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+Stil.Blazor.StilFolderFileSource.OpenReadAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<System.IO.Stream!>!>!
+Stil.Blazor.StilFolderFileSource.ReadOnly.get -> bool
+Stil.Blazor.StilFolderFileSource.ReadOnly.set -> void
+Stil.Blazor.StilFolderFileSource.RenameAsync(string! path, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+Stil.Blazor.StilFolderFileSource.StilFolderFileSource(string! folder) -> void
+Stil.Blazor.StilFolderFileSource.UploadAsync(string! folder, string! name, System.IO.Stream! content, string? contentType = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
 Stil.Blazor.StilFont
 Stil.Blazor.StilFont.<Clone>$() -> Stil.Blazor.StilFont!
 Stil.Blazor.StilFont.Deconstruct(out string! Family, out string? StylesheetUrl, out string! Fallback) -> void
@@ -2818,6 +2932,22 @@ Stil.Blazor.StilLocalizationOptions.DefaultCulture.set -> void
 Stil.Blazor.StilLocalizationOptions.ResourcesPath.get -> string!
 Stil.Blazor.StilLocalizationOptions.ResourcesPath.set -> void
 Stil.Blazor.StilLocalizationOptions.StilLocalizationOptions() -> void
+Stil.Blazor.StilMemoryFileSource
+Stil.Blazor.StilMemoryFileSource.AddFile(string! path, byte[]! content, string? contentType = null, System.DateTimeOffset? modified = null) -> Stil.Blazor.StilMemoryFileSource!
+Stil.Blazor.StilMemoryFileSource.AddFolder(string! path) -> Stil.Blazor.StilMemoryFileSource!
+Stil.Blazor.StilMemoryFileSource.AddTextFile(string! path, string! text, string? contentType = null, System.DateTimeOffset? modified = null) -> Stil.Blazor.StilMemoryFileSource!
+Stil.Blazor.StilMemoryFileSource.CreateFolderAsync(string! folder, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+Stil.Blazor.StilMemoryFileSource.DeleteAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult!>!
+Stil.Blazor.StilMemoryFileSource.ListAsync(string! folder, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<System.Collections.Generic.IReadOnlyList<Stil.Blazor.StilFileEntry!>!>!>!
+Stil.Blazor.StilMemoryFileSource.MaxFileSize.get -> long?
+Stil.Blazor.StilMemoryFileSource.MaxFileSize.set -> void
+Stil.Blazor.StilMemoryFileSource.MoveAsync(string! path, string! folder, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+Stil.Blazor.StilMemoryFileSource.OpenReadAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<System.IO.Stream!>!>!
+Stil.Blazor.StilMemoryFileSource.ReadOnly.get -> bool
+Stil.Blazor.StilMemoryFileSource.ReadOnly.set -> void
+Stil.Blazor.StilMemoryFileSource.RenameAsync(string! path, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
+Stil.Blazor.StilMemoryFileSource.StilMemoryFileSource(System.TimeProvider? time = null) -> void
+Stil.Blazor.StilMemoryFileSource.UploadAsync(string! folder, string! name, System.IO.Stream! content, string? contentType = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Stil.Blazor.StilFileResult<Stil.Blazor.StilFileEntry!>!>!
 Stil.Blazor.StilNotification
 Stil.Blazor.StilNotification.<Clone>$() -> Stil.Blazor.StilNotification!
 Stil.Blazor.StilNotification.Deconstruct(out string! Message, out string? Title, out Stil.Blazor.Components.StilVariant Variant, out System.DateTime Time) -> void
@@ -3016,6 +3146,8 @@ const Stil.Blazor.Components.StilIcons.Upload = "upload" -> string!
 const Stil.Blazor.Components.StilIcons.Warning = "warning" -> string!
 const Stil.Blazor.StilCulture.CookieName = ".AspNetCore.Culture" -> string!
 const Stil.Blazor.StilCulture.StorageKey = "stil-culture" -> string!
+const Stil.Blazor.StilFilePath.MaxNameLength = 255 -> int
+const Stil.Blazor.StilFilePath.Root = "/" -> string!
 const Stil.Blazor.StilSignature.TypedFont = "'Segoe Script', 'Brush Script MT', 'Apple Chancery', cursive" -> string!
 const Stil.Blazor.StilSitemap.MaxEntries = 50000 -> int
 override Stil.Blazor.Blocks.StilBlockDefinition.Equals(object? obj) -> bool
@@ -3082,6 +3214,8 @@ override Stil.Blazor.Components.StilDataGridResult<TItem>.ToString() -> string!
 override Stil.Blazor.Components.StilDateRangePicker<TValue>.OnParametersSet() -> void
 override Stil.Blazor.Components.StilDateTimePicker<TValue>.OnParametersSet() -> void
 override Stil.Blazor.Components.StilDialogHost.OnInitialized() -> void
+override Stil.Blazor.Components.StilFileManager.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override Stil.Blazor.Components.StilFileManager.OnParametersSetAsync() -> System.Threading.Tasks.Task!
 override Stil.Blazor.Components.StilGantt<TItem>.OnParametersSet() -> void
 override Stil.Blazor.Components.StilGantt<TItem>.TextCulture.get -> System.Globalization.CultureInfo!
 override Stil.Blazor.Components.StilHead.OnParametersSet() -> void
@@ -3145,12 +3279,16 @@ override Stil.Blazor.Components.StilTimeSlot.GetHashCode() -> int
 override Stil.Blazor.Components.StilToastHost.OnInitialized() -> void
 override Stil.Blazor.Components.StilTreeView<TItem>.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Stil.Blazor.Components.StilTreeView<TItem>.OnParametersSet() -> void
+override Stil.Blazor.Components.StilTreeView<TItem>.OnParametersSetAsync() -> System.Threading.Tasks.Task!
 override Stil.Blazor.Components.StilWeekPlanner<TItem>.OnParametersSet() -> void
 override Stil.Blazor.Components.StilWizard.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Stil.Blazor.Components.StilWizardStep.OnInitialized() -> void
 override Stil.Blazor.StilAlternate.Equals(object? obj) -> bool
 override Stil.Blazor.StilAlternate.GetHashCode() -> int
 override Stil.Blazor.StilAlternate.ToString() -> string!
+override Stil.Blazor.StilFileEntry.Equals(object? obj) -> bool
+override Stil.Blazor.StilFileEntry.GetHashCode() -> int
+override Stil.Blazor.StilFileEntry.ToString() -> string!
 override Stil.Blazor.StilFont.Equals(object? obj) -> bool
 override Stil.Blazor.StilFont.GetHashCode() -> int
 override Stil.Blazor.StilFont.ToString() -> string!
@@ -3249,6 +3387,20 @@ static Stil.Blazor.StilCulture.BuiltInTexts(string! language) -> System.Collecti
 static Stil.Blazor.StilCulture.Direction(System.Globalization.CultureInfo? culture = null) -> string!
 static Stil.Blazor.StilCulture.DisplayName(string! culture) -> string!
 static Stil.Blazor.StilCulture.IsRightToLeft(System.Globalization.CultureInfo? culture = null) -> bool
+static Stil.Blazor.StilFileEntry.operator !=(Stil.Blazor.StilFileEntry? left, Stil.Blazor.StilFileEntry? right) -> bool
+static Stil.Blazor.StilFileEntry.operator ==(Stil.Blazor.StilFileEntry? left, Stil.Blazor.StilFileEntry? right) -> bool
+static Stil.Blazor.StilFilePath.Combine(string! folder, string! name) -> string!
+static Stil.Blazor.StilFilePath.ContentTypeOf(string! name) -> string?
+static Stil.Blazor.StilFilePath.FolderOf(string! path) -> string!
+static Stil.Blazor.StilFilePath.IsInside(string! path, string! folder, System.StringComparison comparison = System.StringComparison.OrdinalIgnoreCase) -> bool
+static Stil.Blazor.StilFilePath.IsValidName(string? name) -> bool
+static Stil.Blazor.StilFilePath.NameOf(string! path) -> string!
+static Stil.Blazor.StilFilePath.Normalize(string? path) -> string?
+static Stil.Blazor.StilFileResult.Fail(Stil.Blazor.StilFileProblem problem, string? message = null) -> Stil.Blazor.StilFileResult!
+static Stil.Blazor.StilFileResult.Fail<T>(Stil.Blazor.StilFileProblem problem, string? message = null) -> Stil.Blazor.StilFileResult<T>!
+static Stil.Blazor.StilFileResult.Ok() -> Stil.Blazor.StilFileResult!
+static Stil.Blazor.StilFileResult.Ok<T>(T value) -> Stil.Blazor.StilFileResult<T>!
+static Stil.Blazor.StilFolderFileSource.IsSafeName(string? name) -> bool
 static Stil.Blazor.StilFont.CdnFonts(string! family, string? slug = null) -> Stil.Blazor.StilFont!
 static Stil.Blazor.StilFont.Google(string! family, string! weights = "400;600") -> Stil.Blazor.StilFont!
 static Stil.Blazor.StilFont.operator !=(Stil.Blazor.StilFont? left, Stil.Blazor.StilFont? right) -> bool
@@ -3362,6 +3514,7 @@ virtual Stil.Blazor.Components.StilInputBase<TValue>.DisposeField() -> void
 ~override Stil.Blazor.Components.StilDropdownHeader.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilDropdownItem.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilField.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Stil.Blazor.Components.StilFileManager.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilFileUpload.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilGantt<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilGrid.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
