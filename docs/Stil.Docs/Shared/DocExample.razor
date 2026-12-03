@@ -1,12 +1,14 @@
 @implements IDisposable
 @inject DocsCodeChoice Choice
+@inject IJSRuntime JS
 @inject IServiceProvider Services
 @inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
 
 @* A live example and its source. The example is a component in the Examples folder; its .razor
    file is also embedded, so the code shown is exactly the code that runs. Its HTML, for Stil CSS
-   without Blazor, is rendered from the example itself (ExampleHtml). *@
-<section class="docs-example" aria-label="@(Title ?? "Example")">
+   without Blazor, is rendered from the example itself (ExampleHtml). A code panel the visitor
+   opened before WebAssembly started is opened again (App.razor's stilDocsCodeOpened). *@
+<section class="docs-example" aria-label="@(Title ?? "Example")" data-example="@ExampleHtml.NameOf(Type)">
     @if (Title is not null)
     {
         <h3 class="docs-example-title">@Title</h3>
@@ -18,7 +20,7 @@
     <div class="docs-example-preview stil-scope">
         <DynamicComponent Type="Type" />
     </div>
-    <details class="docs-example-source" open="@ShowCode">
+    <details class="docs-example-source" open="@(ShowCode || _reopened)">
         <summary>Code</summary>
         <div class="docs-code-switch">
             <StilButtonGroup Label="Show the code as">
@@ -48,6 +50,7 @@
     private bool _hasHtml;
     private string? _html;
     private bool _failed;
+    private bool _reopened;
 
     /// <summary>The example component, for example <c>typeof(Examples.Buttons.Variants)</c>.</summary>
     [Parameter, EditorRequired]
@@ -89,6 +92,7 @@
     {
         if (firstRender)
         {
+            await ReopenCodeAsync();
             await Choice.LoadAsync();
         }
 
@@ -105,6 +109,23 @@
             }
 
             StateHasChanged();
+        }
+    }
+
+    // A panel the visitor opened before WebAssembly rendered the page again, which closed it.
+    private async Task ReopenCodeAsync()
+    {
+        try
+        {
+            if (!ShowCode && await JS.InvokeAsync<bool>("stilDocsCodeOpened", ExampleHtml.NameOf(Type)))
+            {
+                _reopened = true;
+                StateHasChanged();
+            }
+        }
+        catch (JSException)
+        {
+            // A page without the script (not from Stil.Docs.Host) leaves the panel as it is.
         }
     }
 

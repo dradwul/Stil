@@ -47,15 +47,14 @@ test('axe: docs example code as HTML', { tag: '@a11y' }, async ({ page }) => {
     await page.goto(`${DOCS_URL}/components/buttons`);
     await expect(page.locator('main h1').first()).toBeVisible();
     const examples = page.locator('.docs-example');
-    const openCode = () => examples.locator('details').evaluateAll(details => details.forEach(d => { (d as HTMLDetailsElement).open = true; }));
+    // Opened before WebAssembly starts, so the panels stay open when it renders the examples again.
+    await examples.locator('details').evaluateAll(details => details.forEach(d => { (d as HTMLDetailsElement).open = true; }));
 
-    // WebAssembly starts on the first pointer move or key, and then renders the examples again, with their
-    // code closed. So each try opens the code before it clicks, until the switch answers.
+    // WebAssembly starts on the first pointer move or key; the switch answers once it runs.
     const first = examples.first();
     const html = first.getByRole('button', { name: 'HTML', exact: true });
     await page.mouse.move(10, 10);
     await expect(async () => {
-        await openCode();
         await html.click({ timeout: 2_000 });
         await expect(html).toHaveAttribute('aria-pressed', 'true', { timeout: 1_000 });
     }).toPass({ timeout: 150_000 });
@@ -64,7 +63,7 @@ test('axe: docs example code as HTML', { tag: '@a11y' }, async ({ page }) => {
     await expect(first.locator('pre code')).toContainText('<button type="button" class="stil-btn stil-btn-primary">Primary</button>');
     await expect(examples.nth(1).locator('.docs-code-language')).toHaveText('html');
 
-    await openCode();
+    await expect(examples.nth(1).locator('details')).toHaveAttribute('open', '');
     const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).include('main').analyze();
     expect(results.violations.map(violation => violation.id), 'axe violations with the code as HTML').toEqual([]);
 
@@ -73,4 +72,28 @@ test('axe: docs example code as HTML', { tag: '@a11y' }, async ({ page }) => {
     await expect(page.locator('main h1').first()).toBeVisible();
     await page.mouse.move(20, 20);
     await expect(page.locator('.docs-example').first().locator('.docs-code-language')).toHaveText('html', { timeout: 60_000 });
+});
+
+// A code panel opened before WebAssembly starts is still open after WebAssembly renders the page again
+// (DocExample asks App.razor's stilDocsCodeOpened), and the page with it open passes axe.
+test('axe: docs code panels stay open when WebAssembly starts', { tag: '@a11y' }, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.goto(`${DOCS_URL}/components/lists`);
+    await expect(page.locator('main h1').first()).toBeVisible();
+    const panels = page.locator('details.docs-example-source');
+    await panels.first().evaluate(panel => { (window as unknown as { prerendered: Element }).prerendered = panel; });
+
+    // The click on Code opens the panel, and starts WebAssembly.
+    await panels.first().locator('summary').click();
+    await expect(panels.first()).toHaveAttribute('open', '');
+
+    // WebAssembly renders the examples again: the panel is a new element, and open.
+    await expect.poll(
+        () => page.evaluate(() => !document.contains((window as unknown as { prerendered: Element }).prerendered)),
+        { timeout: 90_000 }).toBe(true);
+    await expect(panels.first()).toHaveAttribute('open', '');
+    await expect(panels.nth(1)).not.toHaveAttribute('open', '');
+
+    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).include('main').analyze();
+    expect(results.violations.map(violation => violation.id), 'axe violations with a code panel open').toEqual([]);
 });

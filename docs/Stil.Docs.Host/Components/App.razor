@@ -50,6 +50,22 @@
                 Blazor.start();
             };
             events.forEach(name => addEventListener(name, start, { capture: true, passive: true }));
+
+            // WebAssembly renders the examples again, with their code closed. So the code panels the
+            // visitor opened before that are noted here, and DocExample opens them again
+            // (stilDocsCodeOpened). Once an example has asked, its panel is Blazor's.
+            const opened = new Set();
+            const taken = new Set();
+            addEventListener('toggle', event => {
+                const name = event.target.matches?.('details.docs-example-source') && event.target.closest('[data-example]')?.dataset.example;
+                if (name && !taken.has(name)) {
+                    event.target.open ? opened.add(name) : opened.delete(name);
+                }
+            }, true);
+            window.stilDocsCodeOpened = name => {
+                taken.add(name);
+                return opened.delete(name);
+            };
         })();
     </script>
 </body>
