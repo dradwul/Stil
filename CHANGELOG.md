@@ -11,6 +11,17 @@ version could contain breaking changes; they are marked **Breaking**.
 
 ## [Unreleased]
 
+### Changed
+
+- **Stil for Blazor**: the clickable rows of a `StilDataGrid` (with
+  `OnRowClick`, single selection or row editing) are one tab stop instead of
+  one each: Tab goes to the selected or last focused row and then past the
+  grid, the up and down arrows move between rows, and Home and End go to the
+  first and last row. With several selected rows, Space selects or deselects
+  the focused row. `stil.js` moves the focus at once, so fast presses are not
+  lost on Blazor Server, and keeps these keys from scrolling the page. The
+  file manager's list gets it too.
+
 ## [1.4.0] - 2026-12-01
 
 A file manager, and two ways in: `StilFileManager` browses, previews and

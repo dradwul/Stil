@@ -30,7 +30,7 @@ something usable.
 | 18 | AI assistants: `llms.txt` on the docs site and `Stil.Mcp`, an MCP server that knows Stil's components, classes and tokens | In progress (18.1, 18.2 and the docs of 18.3 done, released in `1.3.0`; the templates and the trial are on hold) |
 | 19 | Two ways in: a home page and docs that separate Stil CSS from Stil for Blazor, with every example as Razor or HTML | ✅ Done (on the docs site from `main`; the READMEs reach npm and nuget.org with the next release) |
 | 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | ✅ Done (released in `1.4.0`) |
-| 21 | Keyboard and load polish: arrow keys between data grid rows, and docs code panels that stay open when WebAssembly starts | Planned |
+| 21 | Keyboard and load polish: arrow keys between data grid rows, and docs code panels that stay open when WebAssembly starts | In progress (21.1 done) |
 
 A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
@@ -2230,20 +2230,32 @@ clickable rows, including the file manager's list; a code panel opened
 before WebAssembly starts is still open after it; and bUnit and the docs
 test cover both. Released as `1.4.1` (a change in behaviour, no new API).
 
-### Phase 21.1: Arrow keys between data grid rows
+### Phase 21.1: Arrow keys between data grid rows ✅ Done
 
-- [ ] In a data grid with clickable rows that is not a tree grid, one row is
+- [x] In a data grid with clickable rows that is not a tree grid, one row is
   in the tab order: the focused row, else the selected one, else the first.
   ArrowUp and ArrowDown move to the row above and below, Home and End to the
   first and last row on the page, as the tree grid does. Enter still
-  activates a row, and row editing's Enter and F2 still edit it.
-- [ ] In a grid with several selected rows (`StilSelectionMode.Multiple`),
+  activates a row, and row editing's Enter and F2 still edit it. Unlike the
+  tree grid, `stil.js` moves the focus in the browser at once and the grid
+  follows it (a focus handler and the key keep `_focusedRow`), so fast
+  presses on Blazor Server are not lost, and the grid never focuses a row
+  itself, which could pull the focus back. Tried in the demo app: three
+  quick presses of ArrowDown move three rows.
+- [x] In a grid with several selected rows (`StilSelectionMode.Multiple`),
   Space on a focused row selects or deselects it, as its checkbox does.
-- [ ] The keys work with paging, sorting, filtering and grouping (the rows
+  `stil.js` keeps Space and the arrow keys on a row from scrolling the page.
+- [x] The keys work with paging, sorting, filtering and grouping (the rows
   shown), and with `Virtualize`. A cell being edited keeps its own keys.
-- [ ] The data grid docs say how the keyboard works; the file manager's
-  keyboard text drops "every row is a tab stop".
-- [ ] bUnit tests for the tab stop, each key, Space and paging.
+  The rows are the shown ones (group headers are skipped); with `Virtualize`
+  they are the rows the last load gave. While a row or cell is edited, the
+  keys go to its editor.
+- [x] The data grid docs say how the keyboard works; the file manager's
+  keyboard text drops "every row is a tab stop". The file manager page and
+  the `stil.js` page say it too.
+- [x] bUnit tests for the tab stop, each key, Space and paging. Four new
+  tests, and two older ones changed to the new rule (a clickable row now has
+  a focus handler; one row is a tab stop): 1052 in `Stil.Blazor.Tests`.
 
 ### Phase 21.2: Code panels that stay open
 

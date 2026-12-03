@@ -22,6 +22,7 @@
 <h2 id="keyboard">Keyboard</h2>
 <ul>
     <li>Keys that a widget's own script handles do not also scroll the page, submit a form or close a dialog: the arrow keys on <code>role="treeitem"</code>, <code>role="tab"</code> and <code>role="combobox"</code>, and Enter and Escape in an open combobox.</li>
+    <li>In a data grid (<code>.stil-data-grid</code>) whose rows have a <code>tabindex</code>, the up and down arrows move focus to the row above and below, and Home and End to the first and last row. Space on a focused row does not scroll the page.</li>
     <li>In a calendar month (<code>table.stil-calendar-grid</code> with <code>role="grid"</code>), the arrow keys move between the days, Home and End go to the start and end of the week, and Enter or Space clicks the day. Moving past the first or last day fires a bubbling <code>stilcalendaredge</code> event (<code>detail.key</code>, <code>detail.cell</code>), so your script can show the previous or next month. In a right-to-left page the left and right arrows follow the reading direction.</li>
     <li>A <code>stil-table-responsive</code> or <code>stil-splitter-pane</code> that scrolls, with nothing focusable inside, gets <code>tabindex="0"</code> while it scrolls, so it also scrolls with the keyboard.</li>
 </ul>

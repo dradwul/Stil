@@ -44,7 +44,10 @@
 <DocExample Type="typeof(RowClicks)">
     <p>
         <code>SelectionMode="Single"</code> selects a row on a click, or with Enter when the row has focus; bind
-        <code>@@bind-SelectedItem</code>. Use <code>OnRowClick</code> to open a row instead. <code>RowClass</code> adds
+        <code>@@bind-SelectedItem</code>. Use <code>OnRowClick</code> to open a row instead. Clickable rows are one tab
+        stop: Tab goes to the selected or last focused row and past the grid, the up and down arrows move between rows,
+        and Home and End go to the first and last row on the page. With several selected rows, Space selects or
+        deselects the row that has focus. <code>RowClass</code> adds
         classes to a row; do not use a style alone to show a state, so this grid also says it in a column.
         <code>EmptyContent</code> replaces the "No items" row.
     </p>
