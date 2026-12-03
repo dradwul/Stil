@@ -22,6 +22,12 @@ version could contain breaking changes; they are marked **Breaking**.
   lost on Blazor Server, and keeps these keys from scrolling the page. The
   file manager's list gets it too.
 
+### Fixed
+
+- **Docs**: a code panel opened before WebAssembly started closed again when
+  it started, and the page jumped. The open panels are noted until then and
+  opened again.
+
 ## [1.4.0] - 2026-12-01
 
 A file manager, and two ways in: `StilFileManager` browses, previews and

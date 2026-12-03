@@ -30,7 +30,7 @@ something usable.
 | 18 | AI assistants: `llms.txt` on the docs site and `Stil.Mcp`, an MCP server that knows Stil's components, classes and tokens | In progress (18.1, 18.2 and the docs of 18.3 done, released in `1.3.0`; the templates and the trial are on hold) |
 | 19 | Two ways in: a home page and docs that separate Stil CSS from Stil for Blazor, with every example as Razor or HTML | ✅ Done (on the docs site from `main`; the READMEs reach npm and nuget.org with the next release) |
 | 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | ✅ Done (released in `1.4.0`) |
-| 21 | Keyboard and load polish: arrow keys between data grid rows, and docs code panels that stay open when WebAssembly starts | In progress (21.1 done) |
+| 21 | Keyboard and load polish: arrow keys between data grid rows, and docs code panels that stay open when WebAssembly starts | In progress (21.1 and 21.2 done) |
 
 A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
@@ -2257,15 +2257,24 @@ test cover both. Released as `1.4.1` (a change in behaviour, no new API).
   tests, and two older ones changed to the new rule (a clickable row now has
   a focus handler; one row is a tab stop): 1052 in `Stil.Blazor.Tests`.
 
-### Phase 21.2: Code panels that stay open
+### Phase 21.2: Code panels that stay open ✅ Done
 
-- [ ] A visitor's open code panels are remembered from the first render, and
+- [x] A visitor's open code panels are remembered from the first render, and
   `DocExample` opens them again after WebAssembly renders the page. A panel
   that `ShowCode` opens stays open as before. Nothing the visitor sees closes
-  by itself.
-- [ ] The Playwright docs test opens a code panel before WebAssembly starts
+  by itself. The script in `App.razor` that starts WebAssembly also notes
+  each example's panel as it opens and closes (by the example's name, in
+  `data-example`), and `DocExample` asks for its own once, after its first
+  render (`stilDocsCodeOpened`); from then on the panel is Blazor's, so
+  going back to a page later does not open old panels. Between the new
+  render and the answer the panel is closed for a moment, which Blazor
+  rendering the page again makes hard to avoid. Tried in the dev server: a
+  real click on "Code" before WebAssembly started, two panels opened from
+  script, and leaving and coming back to a page.
+- [x] The Playwright docs test opens a code panel before WebAssembly starts
   and checks that it is still open after (one test; it runs in CI). The
   Razor or HTML test from 19.4 no longer needs to open the panels again.
+  The new test also runs axe with the panel open.
 
 ### Phase 21.3: Docs and release
 
