@@ -256,7 +256,8 @@ public class StilDataGridTests
 
         var rows = cut.FindAll("tbody tr");
         Assert.All(rows, row => Assert.Equal("false", row.GetAttribute("aria-selected")));
-        Assert.All(rows, row => Assert.Equal("0", row.GetAttribute("tabindex")));
+        // One row is in the tab order; the arrow keys move between them.
+        Assert.Equal(["0", "-1", "-1", "-1", "-1", "-1", "-1", "-1", "-1", "-1"], rows.Select(row => row.GetAttribute("tabindex")));
         Assert.Contains("stil-table-hover", cut.Find("table").ClassList);
 
         rows[2].Click();
@@ -282,6 +283,91 @@ public class StilDataGridTests
         Assert.Null(clicked);
     }
 
+    // ----- Clickable rows: one tab stop, and the arrow keys --------------------------------------
+
+    private static string[] TabIndexes(IRenderedComponent<DataGridHost> cut) =>
+        [.. cut.FindAll("tbody tr").Select(row => row.GetAttribute("tabindex") ?? "none")];
+
+    private static int TabStop(IRenderedComponent<DataGridHost> cut) =>
+        Array.IndexOf(TabIndexes(cut), "0");
+
+    private static void Press(IRenderedComponent<DataGridHost> cut, int row, string key) =>
+        cut.FindAll("tbody tr")[row].KeyDown(new KeyboardEventArgs { Key = key });
+
+    [Fact]
+    public void ClickableRowsAreOneTabStopAndTheArrowKeysMoveIt()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = RenderGrid(context, parameters => parameters.Add(host => host.OnRowClick, (GridOrder _) => { }));
+
+        Assert.Equal(["0", "-1", "-1", "-1", "-1", "-1", "-1", "-1", "-1", "-1"], TabIndexes(cut));
+
+        Press(cut, 0, "ArrowDown");
+        Assert.Equal(1, TabStop(cut));
+        Press(cut, 1, "End");
+        Assert.Equal(9, TabStop(cut));
+        Press(cut, 9, "ArrowDown");
+        Assert.Equal(9, TabStop(cut));
+        Press(cut, 9, "ArrowUp");
+        Assert.Equal(8, TabStop(cut));
+        Press(cut, 8, "Home");
+        Assert.Equal(0, TabStop(cut));
+        Press(cut, 0, "ArrowUp");
+        Assert.Equal(0, TabStop(cut));
+
+        // stil.js moves the focus in the browser; the grid only follows it, so it never pulls the focus back.
+        Assert.DoesNotContain(context.JSInterop.Invocations, invocation => invocation.Identifier == "focusRow");
+    }
+
+    [Fact]
+    public void AFocusedOrSelectedRowIsTheTabStop()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = RenderGrid(context, parameters => parameters.Add(host => host.SelectionMode, StilSelectionMode.Single));
+
+        cut.FindAll("tbody tr")[3].Click();
+        Assert.Equal(3, TabStop(cut));
+
+        cut.FindAll("tbody tr")[6].Focus();
+        Assert.Equal(6, TabStop(cut));
+    }
+
+    [Fact]
+    public void TheTabStopIsOnTheShownPage()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = RenderGrid(context, parameters => parameters.Add(host => host.OnRowClick, (GridOrder _) => { }));
+        cut.FindAll("tbody tr")[5].Focus();
+        Assert.Equal(5, TabStop(cut));
+
+        cut.FindAll(".stil-page-link").Single(link => link.TextContent == "2").Click();
+
+        Assert.Equal("1011", Column(cut, 0)[0]);
+        Assert.Equal(0, TabStop(cut));
+        Press(cut, 0, "ArrowDown");
+        Assert.Equal(1, TabStop(cut));
+    }
+
+    [Fact]
+    public void SpaceSelectsAFocusedRowInMultipleSelection()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = RenderGrid(context, parameters => parameters
+            .Add(host => host.SelectionMode, StilSelectionMode.Multiple)
+            .Add(host => host.OnRowClick, (GridOrder _) => { }));
+
+        Press(cut, 1, " ");
+        Assert.Equal([1002], cut.Instance.SelectedItems!.Select(order => order.Id));
+        Assert.Equal("true", cut.FindAll("tbody tr")[1].GetAttribute("aria-selected"));
+
+        Press(cut, 1, " ");
+        Assert.Empty(cut.Instance.SelectedItems!);
+    }
+
     [Fact]
     public void ARowOrCellHasNoFocusOrClickHandlerItDoesNotUse()
     {
@@ -293,7 +379,8 @@ public class StilDataGridTests
             .Add(host => host.OnRowClick, (GridOrder order) => clicked = order));
 
         var row = cut.FindAll("tbody tr")[0];
-        Assert.False(row.HasAttribute("blazor:onfocus"));
+        // A clickable row uses focus (it moves the tab stop), but not double-click.
+        Assert.True(row.HasAttribute("blazor:onfocus"));
         Assert.False(row.HasAttribute("blazor:ondblclick"));
         Assert.All(row.QuerySelectorAll("td"), cell => Assert.False(cell.HasAttribute("blazor:onclick")));
 

@@ -885,6 +885,7 @@
             // Here a group header takes a row's place, so the range counts both.
             var segments = Segments();
             var entries = await LoadPlanAsync(RangePlan(segments, request.StartIndex, request.StartIndex + request.Count), request.CancellationToken);
+            _virtualItems = [.. entries.Where(entry => entry.Group is null).Select(entry => entry.Item)];
             return new ItemsProviderResult<Entry>(entries, segments.Sum(s => s.Rows ? s.Group.Group.Count : 1));
         }
 
@@ -902,6 +903,7 @@
             _ = InvokeAsync(StateHasChanged);
         }
 
+        _virtualItems = [.. result.Items];
         return new ItemsProviderResult<Entry>(result.Items.Select(item => new Entry(null, item)).ToList(), result.TotalCount);
     }
 
@@ -1026,6 +1028,10 @@
         {
             (events ??= [])["onfocus"] = EventCallback.Factory.Create<FocusEventArgs>(this, () => OnTreeRowFocus(node));
         }
+        else if (RovingRows)
+        {
+            (events ??= [])["onfocus"] = EventCallback.Factory.Create<FocusEventArgs>(this, () => { _focusedRow = KeyOf(item); });
+        }
 
         if (EditMode == StilDataGridEditMode.Row)
         {
@@ -1054,6 +1060,21 @@
             return;
         }
 
+        // While a row or cell is edited, the keys are its editor's.
+        if (node is null && !_editing && !e.AltKey && !e.CtrlKey && !e.MetaKey)
+        {
+            if (RovingRows && MoveRowFocus(e.Key, item))
+            {
+                return;
+            }
+
+            if (e.Key == " " && SelectionMode == StilSelectionMode.Multiple)
+            {
+                await ToggleRowAsync(item);
+                return;
+            }
+        }
+
         if (EditMode == StilDataGridEditMode.Row && e.Key is "Enter" or "F2")
         {
             await BeginEditAsync(item);
@@ -1064,6 +1085,71 @@
         {
             await ActivateRowAsync(item);
         }
+    }
+
+    // ----- Rows in the tab order ---------------------------------------------------------------
+
+    // Clickable rows that are not a tree: one of them is in the tab order (the focused one, else the
+    // selected one, else the first), and the arrow keys move between them, as in the tree grid.
+    private bool RovingRows => !IsTree && (Interactive || EditMode == StilDataGridEditMode.Row);
+
+    // The rows the last virtualized load gave; without Virtualize, the rows on the page.
+    private List<TItem>? _virtualItems;
+    private object? _rowStop;
+    private object? _rowStopSource;
+    private object? _rowStopFocus;
+    private object? _rowStopSelected;
+
+    private List<TItem> ShownItems() =>
+        Virtualize ? _virtualItems ?? [] : [.. _entries.Where(entry => entry.Group is null).Select(entry => entry.Item)];
+
+    private int? RowTabIndex(TItem item) => RovingRows ? (Equals(KeyOf(item), RowStop()) ? 0 : -1) : null;
+
+    // Worked out once for each set of rows, focus and selection, not once for each row.
+    private object? RowStop()
+    {
+        object? source = Virtualize ? _virtualItems : _entries;
+        var selected = SelectedItem is { } item ? KeyOf(item) : null;
+        if (!ReferenceEquals(source, _rowStopSource) || !Equals(_focusedRow, _rowStopFocus) || !Equals(selected, _rowStopSelected))
+        {
+            var keys = ShownItems().Select(KeyOf).ToList();
+            _rowStop = _focusedRow is not null && keys.Contains(_focusedRow) ? _focusedRow
+                : selected is not null && keys.Contains(selected) ? selected
+                : keys.FirstOrDefault();
+            _rowStopSource = source;
+            _rowStopFocus = _focusedRow;
+            _rowStopSelected = selected;
+        }
+
+        return _rowStop;
+    }
+
+    // ArrowUp and ArrowDown move to the row above and below, Home and End to the first and last. True when
+    // handled. stil.js moves the focus in the browser at once; this keeps the tab stop with it, and does
+    // not focus the row again, which could pull the focus back after fast presses.
+    private bool MoveRowFocus(string key, TItem item)
+    {
+        if (key is not ("ArrowDown" or "ArrowUp" or "Home" or "End"))
+        {
+            return false;
+        }
+
+        var items = ShownItems();
+        var index = items.FindIndex(shown => Equals(KeyOf(shown), KeyOf(item)));
+        var target = key switch
+        {
+            "ArrowDown" => index + 1,
+            "ArrowUp" => index - 1,
+            "Home" => 0,
+            _ => items.Count - 1,
+        };
+
+        if (index >= 0 && target >= 0 && target < items.Count && target != index)
+        {
+            _focusedRow = KeyOf(items[target]);
+        }
+
+        return true;
     }
 
     private async Task ToggleRowAsync(TItem item)
@@ -1107,7 +1193,7 @@
                                                     aria-expanded="@(node is { HasChildren: true } ? (node.Expanded ? "true" : "false") : null)"
                                                     aria-busy="@(node is not null && _loadingRows.Contains(node.Key) ? "true" : null)"
                                                     aria-selected="@(SelectionMode == StilSelectionMode.None ? null : (IsSelected(item) ? "true" : "false"))"
-                                                    tabindex="@(node is not null ? TreeTabIndex(node) : Interactive || EditMode == StilDataGridEditMode.Row ? 0 : (int?)null)"
+                                                    tabindex="@(node is not null ? TreeTabIndex(node) : RowTabIndex(item))"
                                                     @attributes="RowEvents(item, node)"
                                                     @onclick="() => OnRowClickedAsync(item)"
                                                     @onkeydown="e => OnRowKeyDownAsync(e, item, node)">

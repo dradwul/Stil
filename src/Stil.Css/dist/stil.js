@@ -227,6 +227,7 @@ function onKeyDown(event) {
     if (markdownShortcut(event)) return;
     if (richTextShortcut(event)) return;
     if (moveInKanban(event)) return;
+    if (moveInGrid(event)) return;
     if (preventHandledKey(event)) return;
     if (moveInDropdown(event)) return;
     if (moveInCalendar(event)) return;
@@ -249,9 +250,26 @@ const handledKeys = [
     ['[role="combobox"]', ['ArrowDown', 'ArrowUp']],
     ['[role="treeitem"]', ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End', ' ']],
     ['[role="treegrid"] tr[aria-level]', ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End']],
+    ['.stil-data-grid tbody > tr[tabindex]', ['ArrowDown', 'ArrowUp', 'Home', 'End', ' ']],
     ['[role="tab"]', ['ArrowLeft', 'ArrowRight', 'Home', 'End']],
     ['.stil-kanban-card', ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', ' ', 'Escape']],
 ];
+
+// A data grid's clickable rows (not a tree grid): ArrowUp, ArrowDown, Home and End move focus to
+// another row at once, so fast presses are not lost while the server answers. StilDataGrid follows
+// the focus and moves the row's tabindex.
+function moveInGrid(event) {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) || event.altKey || event.ctrlKey || event.metaKey) return false;
+    const row = event.target instanceof Element ? event.target : null;
+    if (!row?.matches('.stil-data-grid table:not([role="treegrid"]) > tbody > tr[tabindex]')) return false;
+
+    const rows = [...row.parentElement.querySelectorAll(':scope > tr[tabindex]')];
+    const index = rows.indexOf(row);
+    const next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: rows.length - 1 }[event.key];
+    rows[Math.max(0, Math.min(next, rows.length - 1))]?.focus();
+    event.preventDefault();
+    return true;
+}
 
 function preventHandledKey(event) {
     const target = event.target instanceof Element ? event.target : null;
@@ -1785,5 +1803,5 @@ export function focusEditor(table) {
 
 // Focuses the row in the tab order of a tree grid (StilTreeGrid), after the arrow keys moved it.
 export function focusRow(table) {
-    table?.querySelector('tbody > tr[aria-level][tabindex="0"]')?.focus();
+    table?.querySelector('tbody > tr[tabindex="0"]')?.focus();
 }
