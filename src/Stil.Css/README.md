@@ -40,7 +40,7 @@ Use one of these options:
 - **CDN:** jsDelivr serves the files from a release tag:
 
   ```html
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dradwul/Stil@v1.4.0/src/Stil.Css/dist/stil.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dradwul/Stil@v1.4.1/src/Stil.Css/dist/stil.min.css" />
   ```
 
 - **npm:** `npm install stil-css`, then import `stil-css` (the stylesheet),

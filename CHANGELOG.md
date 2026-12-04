@@ -11,6 +11,13 @@ version could contain breaking changes; they are marked **Breaking**.
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-04
+
+Keyboard and load polish: a data grid with clickable rows is one tab stop,
+with the arrow keys between its rows, as the tree grid already was, and the
+docs' code panels stay open when WebAssembly starts. No public
+API is added, renamed or removed: `1.4` apps update without changes.
+
 ### Changed
 
 - **Stil for Blazor**: the clickable rows of a `StilDataGrid` (with
@@ -751,7 +758,8 @@ Tagged but not published: the release failed. These changes ship in
 - A documentation site with live examples, API tables and a theme builder.
 - A guide for migrating from Bootstrap.
 
-[Unreleased]: https://github.com/dradwul/Stil/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/dradwul/Stil/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/dradwul/Stil/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/dradwul/Stil/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/dradwul/Stil/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/dradwul/Stil/compare/v1.1.0...v1.2.0
