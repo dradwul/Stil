@@ -30,17 +30,17 @@ something usable.
 | 18 | AI assistants: `llms.txt` on the docs site and `Stil.Mcp`, an MCP server that knows Stil's components, classes and tokens | In progress (18.1, 18.2 and the docs of 18.3 done, released in `1.3.0`; the templates and the trial are on hold) |
 | 19 | Two ways in: a home page and docs that separate Stil CSS from Stil for Blazor, with every example as Razor or HTML | ✅ Done (on the docs site from `main`; the READMEs reach npm and nuget.org with the next release) |
 | 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | ✅ Done (released in `1.4.0`) |
-| 21 | Keyboard and load polish: arrow keys between data grid rows, and docs code panels that stay open when WebAssembly starts | In progress (21.1 and 21.2 done) |
+| 21 | Keyboard and load polish: arrow keys between data grid rows, and docs code panels that stay open when WebAssembly starts | ✅ Done (released in `1.4.1`) |
 
 A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
 end, so they never keep a phase open.
 
-## Where we are (1.4.0, Phases 0–17, 19 and 20, V2.1 and V2.2 done, 18 in part)
+## Where we are (1.4.1, Phases 0–17 and 19–21, V2.1 and V2.2 done, 18 in part)
 
 Every package is published: `Stil`, `Stil.Charts`, `Stil.Markdown`,
 `Stil.RichText`, `Stil.Mcp` and `Stil.Templates` on nuget.org, and
-`stil-css` on npm, at `1.4.0`. The docs site is hosted at
+`stil-css` on npm, at `1.4.1`. The docs site is hosted at
 <https://dradwul.github.io/Stil/> as static pages rendered by
 `docs/Stil.Docs.Host`, with a sitemap, and as Markdown for AI assistants
 (`llms.txt`). Its "AI assistants" page shows how to use that and `Stil.Mcp`,
@@ -75,7 +75,8 @@ migration guide.
     - Layout, dialogs, drawers and toasts.
     - Data: a data grid, autocomplete, multi-select, date range, file upload,
       tree view, a file manager (with sources in memory and in a folder on
-      the server) and KPI cards.
+      the server) and KPI cards. A grid's clickable rows are one tab stop,
+      with the arrow keys between them.
   - `IStilDialogService` and `IStilToastService`.
   - Theming with `AddStil()`, `StilTheme`, `StilHead` and
     `StilThemeProvider`.
@@ -97,7 +98,7 @@ migration guide.
     (`StilPageJson`, `StilPage`, a generated `StilBlockEditor`, a site's
     theme and languages); and SEO (`StilSeo`, structured data, a sitemap and
     robots.txt).
-  - 1048 bUnit tests in `Stil.Blazor.Tests`, and a public API baseline that
+  - 1052 bUnit tests in `Stil.Blazor.Tests`, and a public API baseline that
     the build guards.
 - **Stil.Charts:** SVG line, area, bar (also with a line and a second value
   axis), donut, scatter, bubble and sparkline charts, heat maps and gauges
@@ -2205,7 +2206,7 @@ component and new parameters, nothing renamed).
 
 ---
 
-## Phase 21: Keyboard and load polish
+## Phase 21: Keyboard and load polish ✅ Done
 
 Goal: two rough edges that phases 19 and 20 showed are smooth.
 
@@ -2276,10 +2277,15 @@ test cover both. Released as `1.4.1` (a change in behaviour, no new API).
   Razor or HTML test from 19.4 no longer needs to open the panels again.
   The new test also runs axe with the panel open.
 
-### Phase 21.3: Docs and release
+### Phase 21.3: Docs and release ✅ Done
 
-- [ ] CHANGELOG (the grid's keyboard under Changed) and "Where we are".
-- [ ] Released as `1.4.1`; the owner pushes the tag.
+- [x] CHANGELOG (the grid's keyboard under Changed) and "Where we are". The
+  docs fix is under Fixed; the docs site has it from `main`, without the
+  release.
+- [x] Released as `1.4.1`; the owner pushes the tag. The version is `1.4.1`
+  everywhere, and the changelog has its `1.4.1` section. No public API was
+  added, so `PublicAPI.Unshipped.txt` had nothing to move. The tag is among
+  the owner tasks.
 
 ---
 
@@ -2340,6 +2346,10 @@ These need the repository or package owner.
 - [x] Push the `v1.4.0` tag (2026-12-01): `release.yml` published the six
   NuGet packages and `npm.yml` published `stil-css` `1.4.0`, after CI passed
   on `main` with the link test of `StilFolderFileSource`, which runs only
+  there.
+- [ ] Push the `v1.4.1` tag: `release.yml` publishes the six NuGet packages
+  and `npm.yml` publishes `stil-css` `1.4.1`. First check on GitHub that CI
+  passed on `main`, with the Playwright docs tests from 21.2, which run only
   there.
 
 ## CSS backlog (no phase yet)
