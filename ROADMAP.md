@@ -31,6 +31,7 @@ something usable.
 | 19 | Two ways in: a home page and docs that separate Stil CSS from Stil for Blazor, with every example as Razor or HTML | ✅ Done (on the docs site from `main`; the READMEs reach npm and nuget.org with the next release) |
 | 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | ✅ Done (released in `1.4.0`) |
 | 21 | Keyboard and load polish: arrow keys between data grid rows, and docs code panels that stay open when WebAssembly starts | ✅ Done (released in `1.4.1`) |
+| 22 | Why Stil?: a docs page on what Stil does differently, with proof for every claim, and when it is not the right choice | Planned |
 
 A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
@@ -2286,6 +2287,75 @@ test cover both. Released as `1.4.1` (a change in behaviour, no new API).
   everywhere, and the changelog has its `1.4.1` section. No public API was
   added, so `PublicAPI.Unshipped.txt` had nothing to move. The tag is among
   the owner tasks.
+
+---
+
+## Phase 22: Why Stil?
+
+Goal: a team that already uses an established component library, or is
+choosing one, can see in a few minutes what Stil does differently, and when
+it is not the right choice. Today the home page says what Stil is, but not
+why someone would pick it over a library with years of use and a company
+behind it.
+
+The rules:
+- The page names no other library. It says what Stil does, and shows it.
+- Every claim links to where it can be checked: a docs page, an example, the
+  theme builder, the CI checks or the changelog. No adjectives without
+  proof.
+- It is honest about what Stil is not yet: a young project with one
+  maintainer, no paid support and .NET 10 only. Trust comes from saying it.
+- Only docs: no new package, no new component and no release. The docs site
+  has it from `main`; the README links reach npm and nuget.org with the next
+  release.
+
+**Done when (all parts):** a "Why Stil?" page is on the docs site, linked from
+the home page and the README, it passes axe in light and dark mode, and
+`llms.txt` has it.
+
+### Phase 22.1: The page
+
+- [ ] A page "Why Stil?" (`/why-stil`) in "Get started", after
+  "Introduction". Its sections, each short, each with a link to the proof:
+  - **One design, two ways in.** Stil CSS works with plain HTML and any
+    framework; Stil for Blazor is built on it. An app, its website and an
+    older part in another stack can look the same.
+  - **Your brand in a few tokens.** A handful of `--stil-*` properties
+    theme everything, in light and dark mode, and the derived colors keep
+    WCAG AA contrast for any brand color (the theme builder).
+  - **Accessibility you can check.** The contrast checks in CI, axe on every
+    docs page in both modes, keyboard rules (one tab stop per widget, arrow
+    keys inside it) and the ARIA the components set.
+  - **Lives next to other CSS.** Cascade layers, a `stil-` prefix and a
+    scope, so Stil can come in one page at a time. The size budgets that CI
+    guards.
+  - **Texts in five languages.** English, Swedish, Norwegian, Danish and
+    Finnish built in, the app's own texts in JSON, and right-to-left.
+  - **Apps and websites.** Page blocks, pages and sites as JSON, and SEO, in
+    the same design as the app.
+  - **Works with AI assistants.** `llms.txt` and `Stil.Mcp`, so an assistant
+    writes Stil's real components and classes.
+  - **Free and stable.** MIT, no paid tier and no paid themes; Semantic
+    Versioning, a public API baseline that CI guards, and a changelog for
+    every release.
+  - **When Stil may not be for you.** Stil is young (`1.0` in November 2026)
+    and has one maintainer, with no paid support; fixes go into the newest
+    version. It needs .NET 10. An app that works well with another library
+    may gain little from a move; Stil's scope lets you try it on one new
+    page first.
+  - The two ways to start, as on the home page.
+- [ ] The figures (sizes, components, languages, checks) are the ones the
+  home page and the READMEs use, so they say the same thing.
+
+### Phase 22.2: Links and checks
+
+- [ ] The home page links to the page (next to the two ways in), and so do
+  the README and the `Stil` and `stil-css` READMEs.
+- [ ] The Playwright docs test covers it (it reads the routes from the
+  pages; axe in light and dark mode, in CI), and `llms.txt` and the sitemap
+  have it.
+- [ ] Tried in the docs dev server: the page, its links and its look on a
+  narrow screen. CHANGELOG under Unreleased, and "Where we are".
 
 ---
 
