@@ -11,13 +11,14 @@
 
 Stil CSS is a themeable, framework-independent CSS class library. It is a
 Bootstrap replacement with dark mode and WCAG AA colors built in. It is a
-single stylesheet, about 23 kB minified and gzipped, with no JavaScript. It
+single stylesheet, about 24 kB minified and gzipped, with no JavaScript. It
 works with plain HTML, Razor, React, Vue, or any other front end.
 
 The [docs site](https://dradwul.github.io/Stil/get-started/css) has live
 examples of every component. Pick HTML in an example's code to see its markup;
 the choice is remembered, and each component page says whether it works with
-the CSS alone.
+the CSS alone. [Why Stil?](https://dradwul.github.io/Stil/why-stil) says what
+Stil does differently, and when it may not be the right choice.
 
 Every class starts with `stil-` and every token with `--stil-`, so Stil can
 run next to Bootstrap, Tailwind or your own CSS without clashing. If you are

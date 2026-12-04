@@ -15,6 +15,8 @@ includes buttons, icons, form fields with validation, lists, tables, cards,
 alerts, navigation, tabs, dropdowns, accordions, dialogs, drawers and toasts. Every component renders plain HTML with
 `stil-*` classes. You can mix the components with hand-written Stil markup,
 and theme both with the same `--stil-*` tokens.
+[Why Stil?](https://dradwul.github.io/Stil/why-stil) says what it does
+differently, and when it may not be the right choice.
 
 > **Status:** stable (`1.4`). Requires .NET 10. The API changes only in a
 > major version ([Semantic Versioning](https://semver.org/)), except the

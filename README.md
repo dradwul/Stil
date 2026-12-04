@@ -8,7 +8,7 @@ Stil is a themeable UI toolkit in two parts:
 
 | Part | What it is | Docs |
 | --- | --- | --- |
-| **Stil CSS** | A framework-independent CSS class library: layout, components and utilities, about 23 kB gzipped. Works with plain HTML or any framework. | [`src/Stil.Css`](src/Stil.Css/README.md) |
+| **Stil CSS** | A framework-independent CSS class library: layout, components and utilities, about 24 kB gzipped. Works with plain HTML or any framework. | [`src/Stil.Css`](src/Stil.Css/README.md) |
 | **Stil for Blazor** | A Blazor component library built on Stil CSS: forms with validation, a data grid, pickers, tree view, a file manager, tabs, dropdowns, dialogs and toasts. Shipped as the `Stil` NuGet package. | [`src/Stil.Blazor`](src/Stil.Blazor/README.md) |
 
 Around them: `Stil.Charts`, themeable SVG charts for Blazor
@@ -36,6 +36,10 @@ and every token with `--stil-`, so Stil can sit next to Bootstrap or your own
 CSS without clashing. You change the look by overriding a small set of CSS
 custom properties (design tokens). You do not need to rebuild or fork the
 library.
+
+Choosing a UI library? [Why Stil?](https://dradwul.github.io/Stil/why-stil)
+says what Stil does differently, with a link to check each point, and when it
+may not be the right choice.
 
 > **Status:** stable (`1.4`). Class names, token names and component APIs
 > change only in a major version ([Semantic Versioning](https://semver.org/));
