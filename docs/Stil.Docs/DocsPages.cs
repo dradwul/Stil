@@ -26,6 +26,7 @@ public static class DocsPages
         new("Get started", StilIcons.Home,
         [
             new("Introduction", ""),
+            new("Why Stil?", "why-stil"),
             new("Install CSS", "get-started/css"),
             new("Install for Blazor", "get-started"),
             new("New app", "new-app"),

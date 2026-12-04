@@ -1,0 +1,105 @@
+@page "/why-stil"
+
+<DocsHeader Title="Why Stil?" Eyebrow="Get started"
+            Description="What Stil does differently, with a link to check each point, and when another choice may suit you better." />
+
+<p>
+    There are good component libraries with years of use behind them. Stil is younger, so it should not ask you to
+    take its word for anything. Each point below links to where you can check it: a docs page, an example, the
+    theme builder, or the checks that run on every change.
+</p>
+
+<h2 id="two-ways-in">One design, two ways in</h2>
+<p>
+    Stil CSS is a class library for plain HTML and any framework, with no dependencies. Stil for Blazor is built on
+    it: its components render the same classes. So an app, its website and an older part in another stack can look
+    the same, and a designer only has one system to learn. Every example on this site shows its code as Razor or as
+    HTML.
+</p>
+<p><strong>Check it:</strong> <a href="get-started/css">Install Stil CSS</a> · <a href="get-started">Install for Blazor</a> · <a href="components/buttons">an example as Razor or HTML</a></p>
+
+<h2 id="tokens">Your brand in a few tokens</h2>
+<p>
+    A handful of <code>--stil-*</code> custom properties theme everything, in light and dark mode. You don't rebuild
+    or fork anything. The colors Stil derives from yours (hover, text on the brand color, subtle backgrounds) keep
+    WCAG AA contrast whatever brand color you pick.
+</p>
+<p><strong>Check it:</strong> <a href="theme-builder">Build a theme</a> · <a href="theming#tokens">the tokens</a></p>
+
+<h2 id="accessibility">Accessibility you can check</h2>
+<ul>
+    <li>163 contrast checks run in CI: the default colors in light and dark mode, and the derived colors for a range of brand colors. A change that fails one fails CI.</li>
+    <li>axe checks every page of this site, in light and dark mode, on every change.</li>
+    <li>The keyboard works the way the WAI-ARIA patterns describe: a widget such as tabs, a menu, a tree or a data grid is one tab stop, and the arrow keys move inside it.</li>
+    <li>The components set their ARIA roles and states themselves, and the Blazor tests check them.</li>
+</ul>
+<p><strong>Check it:</strong> <a href="css/javascript#keyboard">the keyboard</a> · <a href="components/data-grid">the data grid</a> · <a href="https://github.com/dradwul/Stil/blob/main/tools/check-contrast.mjs">the contrast checks</a> · <a href="https://github.com/dradwul/Stil/blob/main/tests/Stil.Visual/tests/docs.spec.ts">the axe test</a></p>
+
+<h2 id="next-to-other-css">Lives next to other CSS</h2>
+<p>
+    Every class starts with <code>stil-</code>, the base styles apply only inside <code>.stil-scope</code>, and all
+    of Stil's rules are in cascade layers, so your own CSS wins without fighting specificity. That lets Stil come in
+    one page at a time, next to the CSS you have. The stylesheet is about 24 kB gzipped, and CI fails a change that
+    makes it bigger than its budget.
+</p>
+<p><strong>Check it:</strong> <a href="get-started/css#how-it-fits">How it fits in</a> · <a href="css/from-bootstrap">Coming from Bootstrap</a></p>
+
+<h2 id="languages">Texts in five languages</h2>
+<p>
+    The components' own texts (buttons, labels, messages for screen readers) are built in for English, Swedish,
+    Norwegian, Danish and Finnish. Your app's own texts can be JSON files next to them, and a right-to-left page
+    mirrors the layout.
+</p>
+<p><strong>Check it:</strong> <a href="localization">Localization</a> · <a href="localization#rtl">Right to left</a></p>
+
+<h2 id="websites">Apps and websites</h2>
+<p>
+    Page blocks (hero, features, pricing, FAQ, footer and more) build a website in the same design as the app. Pages
+    and whole sites can be data in JSON, with an editor generated from them, and SEO is built in: titles, structured
+    data, a sitemap and robots.txt.
+</p>
+<p><strong>Check it:</strong> <a href="blocks/sections">Sections</a> · <a href="blocks/pages-as-data">Pages as data</a> · <a href="blocks/seo">SEO</a></p>
+
+<h2 id="ai-assistants">Works with AI assistants</h2>
+<p>
+    These docs are also published as Markdown (<code>llms.txt</code>), and <code>Stil.Mcp</code> answers an
+    assistant's questions about the components, parameters, classes and tokens. So an assistant writes Stil's real
+    API instead of guessing.
+</p>
+<p><strong>Check it:</strong> <a href="ai-assistants">AI assistants</a></p>
+
+<h2 id="free-and-stable">Free and stable</h2>
+<p>
+    Everything is free and open source under the MIT license: there is no paid tier and no paid theme. Stil follows
+    Semantic Versioning, so class names, tokens and component APIs change only in a major version. CI checks the
+    public .NET API against a baseline, and every release is in the changelog.
+</p>
+<p><strong>Check it:</strong> <a href="https://github.com/dradwul/Stil/blob/main/CHANGELOG.md">the changelog</a> · <a href="https://github.com/dradwul/Stil">the source on GitHub</a></p>
+
+<h2 id="not-for-you">When Stil may not be for you</h2>
+<ul>
+    <li><strong>It is young.</strong> Stil 1.0 came out in November 2026, so it has fewer years in production, fewer answers on the web and a smaller community than older libraries.</li>
+    <li><strong>One person maintains it.</strong> There is no company behind it and no paid support. Fixes go into the newest version.</li>
+    <li><strong>It needs .NET 10.</strong> Stil for Blazor does not run on older versions. Stil CSS has no such limit.</li>
+    <li><strong>A move costs.</strong> If your app works well with the library it has, switching may gain you little. Because Stil lives next to other CSS, you can try it on one new page first.</li>
+</ul>
+
+<h2 id="start">Start</h2>
+<div class="docs-paths">
+    <StilCard Title="Stil CSS" Subtitle="For HTML and any framework" HeadingLevel="3">
+        <ChildContent>
+            <p>Components, a 12-column grid and about 900 utilities, about 24 kB gzipped.</p>
+        </ChildContent>
+        <Footer>
+            <StilButton Href="get-started/css">Install Stil CSS</StilButton>
+        </Footer>
+    </StilCard>
+    <StilCard Title="Stil for Blazor" Subtitle="Components that include the CSS" HeadingLevel="3">
+        <ChildContent>
+            <p>About 95 components: forms with validation, a data grid, pickers, dialogs and toasts.</p>
+        </ChildContent>
+        <Footer>
+            <StilButton Href="get-started">Install for Blazor</StilButton>
+        </Footer>
+    </StilCard>
+</div>
