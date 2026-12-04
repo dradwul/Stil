@@ -31,7 +31,7 @@ something usable.
 | 19 | Two ways in: a home page and docs that separate Stil CSS from Stil for Blazor, with every example as Razor or HTML | ✅ Done (on the docs site from `main`; the READMEs reach npm and nuget.org with the next release) |
 | 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | ✅ Done (released in `1.4.0`) |
 | 21 | Keyboard and load polish: arrow keys between data grid rows, and docs code panels that stay open when WebAssembly starts | ✅ Done (released in `1.4.1`) |
-| 22 | Why Stil?: a docs page on what Stil does differently, with proof for every claim, and when it is not the right choice | Planned |
+| 22 | Why Stil?: a docs page on what Stil does differently, with proof for every claim, and when it is not the right choice | In progress (22.1 done) |
 
 A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
@@ -2313,9 +2313,9 @@ The rules:
 the home page and the README, it passes axe in light and dark mode, and
 `llms.txt` has it.
 
-### Phase 22.1: The page
+### Phase 22.1: The page ✅ Done
 
-- [ ] A page "Why Stil?" (`/why-stil`) in "Get started", after
+- [x] A page "Why Stil?" (`/why-stil`) in "Get started", after
   "Introduction". Its sections, each short, each with a link to the proof:
   - **One design, two ways in.** Stil CSS works with plain HTML and any
     framework; Stil for Blazor is built on it. An app, its website and an
@@ -2344,8 +2344,20 @@ the home page and the README, it passes axe in light and dark mode, and
     may gain little from a move; Stil's scope lets you try it on one new
     page first.
   - The two ways to start, as on the home page.
-- [ ] The figures (sizes, components, languages, checks) are the ones the
-  home page and the READMEs use, so they say the same thing.
+
+  Each section ends with "Check it:" and its links: docs pages, the theme
+  builder, an example as Razor or HTML, and on GitHub the contrast checks,
+  the axe test, the changelog and the source. Every claim was checked
+  against the code first: the contrast checks cover the default colors in
+  both modes and the derived colors for a range of brand colors, and CI runs
+  them and axe on every push and pull request. Not every component page has
+  an accessibility section, so the page says that the Blazor tests check the
+  ARIA instead. Tried in the docs dev server: every internal link and anchor
+  answers, no console errors, and no sideways scroll at 375 pixels.
+- [x] The figures (sizes, components, languages, checks) are the ones the
+  home page and the READMEs use, so they say the same thing: about 24 kB
+  gzipped, about 900 utilities, about 95 components, 163 contrast checks and
+  five languages.
 
 ### Phase 22.2: Links and checks
 
