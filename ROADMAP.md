@@ -31,13 +31,13 @@ something usable.
 | 19 | Two ways in: a home page and docs that separate Stil CSS from Stil for Blazor, with every example as Razor or HTML | ✅ Done (on the docs site from `main`; the READMEs reach npm and nuget.org with the next release) |
 | 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | ✅ Done (released in `1.4.0`) |
 | 21 | Keyboard and load polish: arrow keys between data grid rows, and docs code panels that stay open when WebAssembly starts | ✅ Done (released in `1.4.1`) |
-| 22 | Why Stil?: a docs page on what Stil does differently, with proof for every claim, and when it is not the right choice | In progress (22.1 done) |
+| 22 | Why Stil?: a docs page on what Stil does differently, with proof for every claim, and when it is not the right choice | ✅ Done (on the docs site from `main`; the READMEs reach npm and nuget.org with the next release) |
 
 A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
 end, so they never keep a phase open.
 
-## Where we are (1.4.1, Phases 0–17 and 19–21, V2.1 and V2.2 done, 18 in part)
+## Where we are (1.4.1, Phases 0–17 and 19–22, V2.1 and V2.2 done, 18 in part)
 
 Every package is published: `Stil`, `Stil.Charts`, `Stil.Markdown`,
 `Stil.RichText`, `Stil.Mcp` and `Stil.Templates` on nuget.org, and
@@ -49,7 +49,8 @@ the MCP server for AI assistants. Its home page offers two ways in, Stil CSS or
 Stil for Blazor, each with its own installation page; every example shows its
 code as Razor or as HTML; each component page says whether it works with CSS
 alone; and a "Stil CSS" section has the utilities, `stil.js` and the Bootstrap
-migration guide.
+migration guide. A "Why Stil?" page says what Stil does differently, with a
+link to check each point, and when it may not be the right choice.
 
 - **Stil CSS:** an npm package (`stil-css`). It is built with Lightning CSS
   from partials into `dist/stil.css` and `stil.min.css` (about 24 kB
@@ -2290,7 +2291,7 @@ test cover both. Released as `1.4.1` (a change in behaviour, no new API).
 
 ---
 
-## Phase 22: Why Stil?
+## Phase 22: Why Stil? ✅ Done
 
 Goal: a team that already uses an established component library, or is
 choosing one, can see in a few minutes what Stil does differently, and when
@@ -2359,14 +2360,19 @@ the home page and the README, it passes axe in light and dark mode, and
   gzipped, about 900 utilities, about 95 components, 163 contrast checks and
   five languages.
 
-### Phase 22.2: Links and checks
+### Phase 22.2: Links and checks ✅ Done
 
-- [ ] The home page links to the page (next to the two ways in), and so do
-  the README and the `Stil` and `stil-css` READMEs.
-- [ ] The Playwright docs test covers it (it reads the routes from the
+- [x] The home page links to the page (next to the two ways in), and so do
+  the README and the `Stil` and `stil-css` READMEs. The home page has it in
+  its line of facts, and the Introduction's "Next" link leads to it. The
+  README and the `stil-css` README said "about 23 kB"; they now say 24, as
+  the home page, the new page and the size check (24.1 KiB) do.
+- [x] The Playwright docs test covers it (it reads the routes from the
   pages; axe in light and dark mode, in CI), and `llms.txt` and the sitemap
-  have it.
-- [ ] Tried in the docs dev server: the page, its links and its look on a
+  have it. Checked with the docs export (`tools/export-docs.mjs`): 52 pages,
+  the page in `sitemap.xml` and in `llms.txt` after "Introduction", and its
+  Markdown copy (`why-stil.md`) has every section and link.
+- [x] Tried in the docs dev server: the page, its links and its look on a
   narrow screen. CHANGELOG under Unreleased, and "Where we are".
 
 ---

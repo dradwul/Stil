@@ -11,6 +11,12 @@ version could contain breaking changes; they are marked **Breaking**.
 
 ## [Unreleased]
 
+### Added
+
+- **Docs**: a "Why Stil?" page, linked from the home page and the READMEs:
+  what Stil does differently, each point with a link to where it can be
+  checked, and when Stil may not be the right choice.
+
 ## [1.4.1] - 2026-12-04
 
 Keyboard and load polish: a data grid with clickable rows is one tab stop,
