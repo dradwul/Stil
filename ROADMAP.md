@@ -2435,10 +2435,9 @@ These need the repository or package owner.
   NuGet packages and `npm.yml` published `stil-css` `1.4.0`, after CI passed
   on `main` with the link test of `StilFolderFileSource`, which runs only
   there.
-- [ ] Push the `v1.4.1` tag: `release.yml` publishes the six NuGet packages
-  and `npm.yml` publishes `stil-css` `1.4.1`. First check on GitHub that CI
-  passed on `main`, with the Playwright docs tests from 21.2, which run only
-  there.
+- [x] Push the `v1.4.1` tag (2026-12-04): `release.yml` published the six
+  NuGet packages and `npm.yml` published `stil-css` `1.4.1`, after CI passed
+  on `main` with the Playwright docs tests from 21.2, which run only there.
 
 ## CSS backlog (no phase yet)
 
