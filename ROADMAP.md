@@ -32,7 +32,7 @@ something usable.
 | 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | ✅ Done (released in `1.4.0`) |
 | 21 | Keyboard and load polish: arrow keys between data grid rows, and docs code panels that stay open when WebAssembly starts | ✅ Done (released in `1.4.1`) |
 | 22 | Why Stil?: a docs page on what Stil does differently, with proof for every claim, and when it is not the right choice | ✅ Done (on the docs site from `main`; the READMEs reach npm and nuget.org with the next release) |
-| 23 | Filter and sort builder: filters with AND and OR groups and sorting on several columns, in the data grid, saved and shared as links | Planned (`1.5.0`) |
+| 23 | Filter and sort builder: filters with AND and OR groups and sorting on several columns, in the data grid, saved and shared as links | In progress (23.1 done) |
 | 24 | Maps without a map service: regions colored by data, points and bubbles, in a new package `Stil.Maps` | Planned (`1.6.0`) |
 | 25 | Drawing and image annotation: a drawing pad, and arrows, boxes and text on a photo or screenshot | Planned |
 | 26 | Forms from JSON: forms as data, validated on both sides, with a generated editor | Planned |
@@ -2413,20 +2413,48 @@ keyboard and a screen reader as well as the mouse; and bUnit, the docs and
 the demo app show it. Released as `1.5.0` (new components and parameters,
 nothing renamed).
 
-### Phase 23.1: The model
+### Phase 23.1: The model ✅ Done
 
-- [ ] `StilFilter`: a group (AND or OR) of rules and groups. A rule is a
+- [x] `StilFilter`: a group (AND or OR) of rules and groups. A rule is a
   field, an operator and a value. `StilFilterField<TItem>` describes a field:
   its key, label, type (text, number, date, yes/no, choice) and how to read
   it from an item, taken from a grid's columns or listed by the app.
-- [ ] The operators for each type: equals, does not equal, contains, starts
-  with, greater and less than, between, is empty, is one of.
-- [ ] `ToExpression<TItem>()` gives an `Expression<Func<TItem, bool>>`, and
+  `StilFilterField<TItem>.For(key, label, x => x.Amount)` gives the type
+  from the property; an enum is a choice of its names, a string with
+  options is a choice, and a type a filter cannot compare (a `Guid`) is
+  refused. A rule's values are invariant text (`1200.5`, `2026-12-10`,
+  `true`, an enum's name), so a rule fits in JSON and a link. A rule that
+  is not filled in yet (`IsComplete`) is left out, so a half-written rule
+  in the builder does not empty the list. The rules and groups are in the
+  `Stil.Blazor.Components` namespace, with the grid. Taking the fields from
+  a grid's columns is part of 23.3.
+- [x] The operators for each type: equals, does not equal, contains, starts
+  with, greater and less than, between, is empty, is one of. Also does not
+  contain, ends with, at least, at most, is not empty and is none of: 15 in
+  `StilFilterOperator`. Each field lists its own (`Operators`); is empty and
+  is not empty only where a value can be missing. Text ignores case, as the
+  grid's column filter does. Dates are whole days, so "is 10 December"
+  matches a `DateTime` at 14:30; a `DateTimeOffset`'s days are in UTC. A
+  negation (is not, does not contain, is none of) also lets items without a
+  value through, written out so that memory and SQL give the same rows.
+- [x] `ToExpression<TItem>()` gives an `Expression<Func<TItem, bool>>`, and
   `StilSort` (a list of keys and directions) gives an ordered query. A
   filter that names a missing field or a wrong value is reported, not
-  thrown halfway through a query.
-- [ ] JSON in and out with `System.Text.Json`. bUnit tests for each
-  operator on a list and through `IQueryable`.
+  thrown halfway through a query. `Validate` lists every problem
+  (`StilFilterIssue`: an unknown field, an operator the field does not
+  offer, or a value of the wrong type), and `ToExpression`, `ApplyTo` and
+  `StilSort.ApplyTo` check the whole filter first and throw one
+  `StilFilterException` with all of them, before any query is built. The
+  expressions use only what EF Core translates (comparisons, null checks,
+  `ToLower`, `Contains`, `StartsWith`, `EndsWith`, AND and OR); a test
+  checks every operator of every type for that.
+- [x] JSON in and out with `System.Text.Json`. bUnit tests for each
+  operator on a list and through `IQueryable`. `StilFilterJson` writes
+  operators and directions by name and leaves out empty values, so a
+  filter is short; it reads comments and trailing commas, turns `null`
+  lists into empty ones, and refuses JSON nested deeper than 32 levels. It
+  uses source-generated serialization, so it works trimmed in WebAssembly.
+  81 tests: 1133 in `Stil.Blazor.Tests`.
 
 ### Phase 23.2: The builder
 

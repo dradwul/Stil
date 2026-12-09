@@ -13,6 +13,17 @@ version could contain breaking changes; they are marked **Breaking**.
 
 ### Added
 
+- **Stil for Blazor**: filters and sorts as data. A `StilFilter` is a group
+  of rules and groups combined with AND or OR, such as "status is Open and
+  (the amount is over 1000 or the customer starts with A)", over fields
+  that `StilFilterField<TItem>.For` describes (text, numbers, dates, yes
+  and no, and choices), with 15 operators. `ApplyTo` and `ToExpression`
+  turn it into an expression tree on `IQueryable`, so EF Core runs it in
+  the database; `StilSort.ApplyTo` sorts on several fields. `Validate`
+  lists what is wrong (an unknown field, an operator a field does not
+  offer, a value of the wrong type) before anything runs, and
+  `StilFilterJson` saves filters and sorts as short JSON. The builder and
+  the data grid's use of it follow.
 - **Docs**: a "Why Stil?" page, linked from the home page and the READMEs:
   what Stil does differently, each point with a link to where it can be
   checked, and when Stil may not be the right choice.
