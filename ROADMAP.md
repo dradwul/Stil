@@ -2869,6 +2869,19 @@ them. Released as a minor version.
 
 - Street maps with tiles from a map service. Phase 24 draws maps without a
   service; tiles would need one, and a key or a usage policy.
+- A chat app as a PWA, built with Blazor and Stil alone. Not planned now; a
+  possible phase for the future. Stil would give the interface:
+  - `StilChat` and `StilComments` as they are;
+  - a channel list, @mentions in the composer, reactions, read receipts
+    and who is online;
+  - an install button and an offline banner for the PWA.
+
+  The app would bring the rest: SignalR for real time, a database,
+  sign-in, Web Push and the service worker. The strongest use is chat inside
+  a company's own app (per order, case or customer), rather than replacing
+  a company's chat tool. It would be shown in the live demo (phase 32), or as
+  a template that only CI tests, since the template tests do not run on the
+  owner's work computer.
 
 ---
 
