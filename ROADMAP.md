@@ -32,7 +32,7 @@ something usable.
 | 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | ✅ Done (released in `1.4.0`) |
 | 21 | Keyboard and load polish: arrow keys between data grid rows, and docs code panels that stay open when WebAssembly starts | ✅ Done (released in `1.4.1`) |
 | 22 | Why Stil?: a docs page on what Stil does differently, with proof for every claim, and when it is not the right choice | ✅ Done (on the docs site from `main`; the READMEs reach npm and nuget.org with the next release) |
-| 23 | Filter and sort builder: filters with AND and OR groups and sorting on several columns, in the data grid, saved and shared as links | In progress (23.1 done) |
+| 23 | Filter and sort builder: filters with AND and OR groups and sorting on several columns, in the data grid, saved and shared as links | In progress (23.1 and 23.2 done) |
 | 24 | Maps without a map service: regions colored by data, points and bubbles, in a new package `Stil.Maps` | Planned (`1.6.0`) |
 | 25 | Drawing and image annotation: a drawing pad, and arrows, boxes and text on a photo or screenshot | Planned |
 | 26 | Forms from JSON: forms as data, validated on both sides, with a generated editor | Planned |
@@ -2458,14 +2458,25 @@ nothing renamed).
 
 ### Phase 23.2: The builder
 
-- [ ] `StilFilterBuilder`: one row per rule (field, operator, value), with
+- [x] `StilFilterBuilder`: one row per rule (field, operator, value), with
   the input that fits the type (text box, number, date picker, select,
   multi-select); add a rule or a group, nest groups (`MaxDepth`), remove.
-  A summary in words ("Status is Open and …") above it.
-- [ ] `StilSortBuilder`: the sort keys in order, each with its direction,
+  A summary in words ("Status is Open and …") above it. Yes/no and choices
+  are selects, "is one of" is checkboxes in the options' order, and
+  "between" has two inputs. A new field starts the rule again; dates say
+  "is after" and "is before". The builder works on a copy and raises a new
+  `StilFilter` on every change. Rules that are not finished or name an
+  unknown field stay in the builder but not in the summary.
+- [x] `StilSortBuilder`: the sort keys in order, each with its direction,
   moved up and down with buttons and the keyboard (not only by dragging).
-- [ ] Each group is a fieldset with a legend, changes are announced, and
-  the texts are built in for the five languages.
+  Each field is used once, the direction is in words by type ("A to Z",
+  "Smallest first", "Newest first"), and a moved row keeps the focus (on
+  the other button when it reaches an end).
+- [x] Each group is a fieldset with a legend, changes are announced, and
+  the texts are built in for the five languages. 67 texts per language, a
+  small `filters.css` (`stil.min.css` 24.2 of 25 KiB), and the demo's
+  orders page has a "Find orders" filter (the sort builder joins it with
+  the data grid in 23.3). 33 tests: 1166 in `Stil.Blazor.Tests`.
 
 ### Phase 23.3: In the data grid
 

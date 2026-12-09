@@ -22,8 +22,18 @@ version could contain breaking changes; they are marked **Breaking**.
   the database; `StilSort.ApplyTo` sorts on several fields. `Validate`
   lists what is wrong (an unknown field, an operator a field does not
   offer, a value of the wrong type) before anything runs, and
-  `StilFilterJson` saves filters and sorts as short JSON. The builder and
-  the data grid's use of it follow.
+  `StilFilterJson` saves filters and sorts as short JSON. The data grid's
+  use of them follows.
+- **Stil for Blazor**: `StilFilterBuilder` and `StilSortBuilder`, to make
+  those filters and sorts. The filter builder has a row per rule (a field,
+  a comparison that fits its type, and the input for its value: text,
+  number, date, yes or no, a choice or checkboxes), groups in fieldsets
+  that nest up to `MaxDepth`, and the filter in words above it ("Status is
+  Pending and (Amount is at least 1000 or …)"). The sort builder lists the
+  sorts in order, with the direction in words ("A to Z", "Newest first")
+  and buttons to move a sort up or down. Changes are announced, the focus
+  follows the work, and the texts are built in for the five languages.
+  The demo's orders page has a "Find orders" filter.
 - **Docs**: a "Why Stil?" page, linked from the home page and the READMEs:
   what Stil does differently, each point with a link to where it can be
   checked, and when Stil may not be the right choice.
