@@ -1,12 +1,3 @@
-| `StilGantt<TItem>` | `Items`, `ItemKey`, `Title`, `Start` and `End` (`DateOnly`, the end included), `Progress`, `DependsOn` (keys), `Milestone`, `Variant`, `OnItemClick`, `From`/`To`, `Now`, `Culture`, `Label`. Finish-to-start arrows; unmet ones are dashed. Works in static SSR. |
-| `StilResourcePlanner<TItem>` | `Resources` (`StilResource`: `Key`, `Name`, `Details`), `Resource`, `@bind-Date`, `FirstHour`/`LastHour`, `Editable`, `OnItemChange` (with the new `Resource`), `OnSlotSelect` (`StilResourceSlot`), `ShowNavigation`. One day, resources as rows and time across. |
-| `StilNotificationCenter` | A bell with the unread count and a popover with the notifications of `IStilNotificationService` (`Add`, `MarkRead`, `MarkAllRead`, `Remove`, `Clear`, `UnreadCount`). Toasts shown with `keep: true` (or `StilOptions.KeepToasts`) are kept there; `MaxNotifications` (50). `Label`, `EmptyText`. |
-| `StilCommandPalette` | `Commands` (`StilCommand`: `Title`, `Group`, `Href` or `Action`, `Keywords`, `Icon`, `Shortcut`), `ShowButton`, `RecentCount` (5), `RecentKey`, `OpenAsync()`. Ctrl+K (Cmd+K) opens it anywhere on the page; the combobox pattern; recent choices in local storage. |
-| `StilKanban<TItem>` | `Items`, `Columns` (`StilKanbanColumn`: `Key`, `Title`, `Limit`), `Column`, `ItemKey`, `Title`, `ItemTemplate`, `OnCardMove` (`StilKanbanMove`: `Item`, `From`, `To`, `Index`, `Before`, `After`, `ApplyTo()`), `CollapsedColumns`, `Label`. Cards move by dragging and with the keyboard (Space, arrows, Escape), announced to screen readers. |
-| `StilChat<TItem>` | The activity log's selectors (`Title` is the text) plus `Mine`, `Avatar`, `ItemKey`, `OnSend` (`StilChatMessage`: `Text`, `Files`), `Typing`, `OnTyping`, `AllowAttachments`, `SendOnEnter`, `Height` (28rem), `Disabled`. Oldest first with day separators; stays at the newest message. The transport is the app's. |
-| `StilComments<TItem>` | The thread form of `StilChat`: no sides, a taller composer, Ctrl+Enter posts. |
-| `StilActivityLog<TItem>` | `Items` with `Time`, `Title`, `Actor`, `Type`, `Variant`, `Icon`, `Details` / `DetailsTemplate`; `ItemKey`, `Searchable`, `Filterable`, `Height`, `Virtualize` (`ItemSize`), `Now`. Newest first, grouped by day, relative times; new entries are highlighted and announced. |
-| `StilTimeline<TItem>` | The same selectors, compact and oldest first (`NewestFirst`), `Label`. Works in static SSR. |
 # Stil for Blazor
 
 Stil for Blazor is a set of themeable Blazor components built on
@@ -467,6 +458,20 @@ the first day of the week follow the culture.
 Dragging never changes your data by itself: save the new times in
 `OnItemChange` or create the event in `OnSlotSelect`, and the planner redraws.
 Recurring events and time zones are up to the app.
+
+### Planning, chat and activity
+
+| Component | Parameters |
+| --- | --- |
+| `StilGantt<TItem>` | `Items`, `ItemKey`, `Title`, `Start` and `End` (`DateOnly`, the end included), `Progress`, `DependsOn` (keys), `Milestone`, `Variant`, `OnItemClick`, `From`/`To`, `Now`, `Culture`, `Label`. Finish-to-start arrows; unmet ones are dashed. Works in static SSR. |
+| `StilResourcePlanner<TItem>` | `Resources` (`StilResource`: `Key`, `Name`, `Details`), `Resource`, `@bind-Date`, `FirstHour`/`LastHour`, `Editable`, `OnItemChange` (with the new `Resource`), `OnSlotSelect` (`StilResourceSlot`), `ShowNavigation`. One day, resources as rows and time across. |
+| `StilNotificationCenter` | A bell with the unread count and a popover with the notifications of `IStilNotificationService` (`Add`, `MarkRead`, `MarkAllRead`, `Remove`, `Clear`, `UnreadCount`). Toasts shown with `keep: true` (or `StilOptions.KeepToasts`) are kept there; `MaxNotifications` (50). `Label`, `EmptyText`. |
+| `StilCommandPalette` | `Commands` (`StilCommand`: `Title`, `Group`, `Href` or `Action`, `Keywords`, `Icon`, `Shortcut`), `ShowButton`, `RecentCount` (5), `RecentKey`, `OpenAsync()`. Ctrl+K (Cmd+K) opens it anywhere on the page; the combobox pattern; recent choices in local storage. |
+| `StilKanban<TItem>` | `Items`, `Columns` (`StilKanbanColumn`: `Key`, `Title`, `Limit`), `Column`, `ItemKey`, `Title`, `ItemTemplate`, `OnCardMove` (`StilKanbanMove`: `Item`, `From`, `To`, `Index`, `Before`, `After`, `ApplyTo()`), `CollapsedColumns`, `Label`. Cards move by dragging and with the keyboard (Space, arrows, Escape), announced to screen readers. |
+| `StilChat<TItem>` | The activity log's selectors (`Title` is the text) plus `Mine`, `Avatar`, `ItemKey`, `OnSend` (`StilChatMessage`: `Text`, `Files`), `Typing`, `OnTyping`, `AllowAttachments`, `SendOnEnter`, `Height` (28rem), `Disabled`. Oldest first with day separators; stays at the newest message. The transport is the app's. |
+| `StilComments<TItem>` | The thread form of `StilChat`: no sides, a taller composer, Ctrl+Enter posts. |
+| `StilActivityLog<TItem>` | `Items` with `Time`, `Title`, `Actor`, `Type`, `Variant`, `Icon`, `Details` / `DetailsTemplate`; `ItemKey`, `Searchable`, `Filterable`, `Height`, `Virtualize` (`ItemSize`), `Now`. Newest first, grouped by day, relative times; new entries are highlighted and announced. |
+| `StilTimeline<TItem>` | The same selectors, compact and oldest first (`NewestFirst`), `Label`. Works in static SSR. |
 
 ### Navigation
 
