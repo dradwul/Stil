@@ -32,6 +32,17 @@ something usable.
 | 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | ✅ Done (released in `1.4.0`) |
 | 21 | Keyboard and load polish: arrow keys between data grid rows, and docs code panels that stay open when WebAssembly starts | ✅ Done (released in `1.4.1`) |
 | 22 | Why Stil?: a docs page on what Stil does differently, with proof for every claim, and when it is not the right choice | ✅ Done (on the docs site from `main`; the READMEs reach npm and nuget.org with the next release) |
+| 23 | Filter and sort builder: filters with AND and OR groups and sorting on several columns, in the data grid, saved and shared as links | Planned (`1.5.0`) |
+| 24 | Maps without a map service: regions colored by data, points and bubbles, in a new package `Stil.Maps` | Planned (`1.6.0`) |
+| 25 | Drawing and image annotation: a drawing pad, and arrows, boxes and text on a photo or screenshot | Planned |
+| 26 | Forms from JSON: forms as data, validated on both sides, with a generated editor | Planned |
+| 27 | Compare versions: what changed in a text, a JSON document or a record | Planned |
+| 28 | Guided tour: steps that show a new user around an app | Planned |
+| 29 | More charts: funnel, radar, treemap and sankey | Planned |
+| 30 | Org charts and flows: an org chart, and a flow editor with boxes and arrows | Planned |
+| 31 | Accessibility statement: how Stil meets EN 301 549, tested by hand as well as automatically | Planned (docs only) |
+| 32 | A live demo: the demo app as WebAssembly on GitHub Pages | Planned |
+| 33 | More languages: Icelandic, German, French, Spanish, Dutch, Polish and Estonian | Planned |
 
 A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
@@ -2377,10 +2388,487 @@ the home page and the README, it passes axe in light and dark mode, and
 
 ---
 
+## Phase 23: Filter and sort builder
+
+Goal: users build their own filters, such as "status is Open and the amount
+is over 1000, or the customer starts with A", and sort on several columns,
+in a data grid or anywhere else, and keep them for later. Today a data grid
+filters each column on one text (contains) and sorts on one column.
+
+The rules:
+- No new package. A filter is data: it can be saved as JSON and shared in a
+  link.
+- A filter becomes an expression tree on `IQueryable`, so a database does
+  the work (Entity Framework translates it) and the grid's `ItemsProvider`
+  keeps working.
+- Nothing changes for an app that does not use it: the column filters, the
+  one-column sort and `StilDataGridRequest`'s `SortBy` stay as they are.
+- The builder needs state, so it is Blazor only; its classes are in Stil CSS
+  like every component's.
+
+**Done when (all parts):** a user can build a filter with AND and OR groups
+and a sort on several columns, apply them to a data grid (in memory and
+through `ItemsProvider`), save them and open them from a link, with the
+keyboard and a screen reader as well as the mouse; and bUnit, the docs and
+the demo app show it. Released as `1.5.0` (new components and parameters,
+nothing renamed).
+
+### Phase 23.1: The model
+
+- [ ] `StilFilter`: a group (AND or OR) of rules and groups. A rule is a
+  field, an operator and a value. `StilFilterField<TItem>` describes a field:
+  its key, label, type (text, number, date, yes/no, choice) and how to read
+  it from an item, taken from a grid's columns or listed by the app.
+- [ ] The operators for each type: equals, does not equal, contains, starts
+  with, greater and less than, between, is empty, is one of.
+- [ ] `ToExpression<TItem>()` gives an `Expression<Func<TItem, bool>>`, and
+  `StilSort` (a list of keys and directions) gives an ordered query. A
+  filter that names a missing field or a wrong value is reported, not
+  thrown halfway through a query.
+- [ ] JSON in and out with `System.Text.Json`. bUnit tests for each
+  operator on a list and through `IQueryable`.
+
+### Phase 23.2: The builder
+
+- [ ] `StilFilterBuilder`: one row per rule (field, operator, value), with
+  the input that fits the type (text box, number, date picker, select,
+  multi-select); add a rule or a group, nest groups (`MaxDepth`), remove.
+  A summary in words ("Status is Open and …") above it.
+- [ ] `StilSortBuilder`: the sort keys in order, each with its direction,
+  moved up and down with buttons and the keyboard (not only by dragging).
+- [ ] Each group is a fieldset with a legend, changes are announced, and
+  the texts are built in for the five languages.
+
+### Phase 23.3: In the data grid
+
+- [ ] `Filter` and `Sorts` on `StilDataGrid` (two-way), and a toolbar
+  button that opens the builders in a popover or drawer. Shift and a click
+  on a header adds a column to the sort; the headers show the order.
+- [ ] `StilDataGridRequest` carries the filter and the sorts, and
+  `ApplyFiltersAndSorting` applies them with the column filters (AND).
+  `StilDataGridLayout` saves them.
+
+### Phase 23.4: Saved filters and links
+
+- [ ] A filter and a sort in the address (short and encoded) and back, so
+  a view can be shared as a link. A docs example of saved views ("My open
+  orders") that the app keeps where it wants.
+
+### Phase 23.5: Docs and release
+
+- [ ] A docs page "Filter and sort builder" in the Data section ("Blazor
+  only"), a page in the demo app, README, CHANGELOG and "Where we are".
+- [ ] Released as `1.5.0`; the owner pushes the tag.
+
+---
+
+## Phase 24: Maps without a map service
+
+Goal: data on a map, with regions colored by a value (a choropleth), and
+points and bubbles by latitude and longitude, without a map service, a key
+or a cost. The map works offline, follows the theme and its light and dark
+mode, and renders on the server.
+
+The rules:
+- A new package, `Stil.Maps`, since the map data is large and apps without
+  maps should not carry it. The trusted publishing pattern `Stil*` covers
+  it.
+- Map data only from public domain or CC0 sources (Natural Earth is public
+  domain), with the source and license in the repository.
+- Downloading the data is new on the owner's work computer: before 24.1 the
+  owner approves the download (the files, their source and size) or
+  downloads them.
+- No new npm or NuGet package: simplifying and projecting the shapes is our
+  own code, in a Node script and in C#.
+- The map is SVG rendered on the server, so it works in static SSR and its
+  HTML works with Stil CSS alone; tooltips and the keyboard need Blazor or
+  `stil.js`.
+
+**Done when (all parts):** an app shows the Nordic countries' regions, Europe
+or the world colored by its data, with a legend, points and bubbles, zoom,
+and the same data as a table, with the keyboard and a screen reader as well
+as the mouse; its own GeoJSON works too; and bUnit, the docs and the
+Playwright test (in CI) cover it. Released as `1.6.0`.
+
+### Phase 24.1: The data
+
+- [ ] A Node script in `tools/` reads the downloaded data, simplifies the
+  shapes at a few levels of detail (our own Visvalingam code), projects
+  them and writes compact files: the world's countries, and the regions of
+  Sweden (län), Norway (fylker), Denmark (regioner), Finland (maakunnat)
+  and Iceland.
+- [ ] The files are embedded in `Stil.Maps`, with a size budget that CI
+  checks. Regions are keyed by their ISO 3166-2 code (`SE-AB`), with names
+  in the five languages where the data has them.
+
+### Phase 24.2: Regions with values
+
+- [ ] `StilMap`: a map (world, Europe, the Nordics or one country), values
+  by region key, a color scale from the theme's tokens (sequential,
+  diverging or categories), a legend, labels, tooltips, `OnRegionClick` and
+  selection.
+- [ ] One tab stop, with the arrow keys between regions (as phase 21's
+  grid), each region named with its value, and a "Show as table" choice. A
+  map alone is not accessible, so the table always exists.
+
+### Phase 24.3: Points, bubbles and zoom
+
+- [ ] Markers by latitude and longitude (label, value, variant), bubbles
+  sized by value, in the map's projection.
+- [ ] Zoom to a region with a click, buttons for in and out, and keys. The
+  mouse wheel zooms only with Ctrl, so the page still scrolls.
+
+### Phase 24.4: Your own map
+
+- [ ] An app's own GeoJSON (sales districts, municipalities, a floor plan)
+  with the same features, and docs on making one with the script.
+
+### Phase 24.5: Docs and release
+
+- [ ] A docs page "Maps" with examples (sales by Nordic region, offices as
+  points, the world), a page in the demo app, README and the `Stil.Maps`
+  README, CHANGELOG and "Where we are".
+- [ ] Released as `1.6.0`; the owner pushes the tag.
+
+---
+
+## Phase 25: Drawing and image annotation
+
+Goal: users draw by hand, or mark up a photo or screenshot with arrows,
+boxes, text and freehand (for bug reports, inspections or damage reports),
+and the app gets both an image and the shapes as data.
+
+The rules:
+- Built on the signature pad and the image cropper.
+- The drawing code is a module of its own, loaded only where it is used,
+  since `stil.js` is at 22.8 of its 24 KiB.
+- A drawing is also vector data (JSON), so it can be edited later.
+- No new package.
+
+**Done when (all parts):** a drawing pad and an image annotator draw with a
+mouse, a pen and touch, undo and redo, and export an image and JSON; the
+shapes can be chosen and changed with the keyboard; and bUnit and the docs
+cover them. Released as a minor version.
+
+### Phase 25.1: The drawing pad
+
+- [ ] `StilDrawingPad`: pen, highlighter and eraser, colors from the theme
+  or a palette, sizes, undo, redo and clear, pen pressure where the browser
+  gives it; export as PNG, SVG and JSON.
+
+### Phase 25.2: The image annotator
+
+- [ ] `StilImageAnnotator`: an image beneath, with arrows, rectangles,
+  ellipses, text and numbered markers; choose, move and delete shapes; crop
+  with the image cropper; export the finished image and the shapes.
+
+### Phase 25.3: Keyboard and text alternatives
+
+- [ ] The shapes are also a list beside the canvas: choose one, move it
+  with the arrow keys, delete it, edit its text. A `Description` parameter
+  holds the drawing's text alternative.
+
+### Phase 25.4: Docs and release
+
+- [ ] A docs page, a demo page, README, CHANGELOG, "Where we are" and a
+  release.
+
+---
+
+## Phase 26: Forms from JSON
+
+Goal: a form described as data (fields, types, rules, sections and when a
+field shows) renders with Stil's inputs and EditForm validation. Surveys,
+settings and admin forms then change without a deploy.
+
+The rules:
+- The same style as the pages as data (`StilPageJson`). No new package.
+- The same model validates a submitted answer in C# on the server, so a
+  client cannot skip the rules.
+
+**Done when (all parts):** a form from JSON renders, validates on both sides,
+shows and hides fields by conditions, and can run as steps; a generated
+editor builds forms; and bUnit and the docs cover it. Released as a minor
+version.
+
+### Phase 26.1: The model
+
+- [ ] `StilFormJson`: text, long text, number, date, time, choice, several
+  choices, checkbox, rating, file and signature fields; required, minimum
+  and maximum, pattern and help text; sections, steps and "show when"
+  conditions. The answer is JSON; a server-side validator checks it.
+
+### Phase 26.2: The form
+
+- [ ] `StilJsonForm` renders and validates the model, as steps with
+  `StilWizard` when it has steps, with the built-in texts in the five
+  languages.
+
+### Phase 26.3: The editor
+
+- [ ] An editor, generated like `StilBlockEditor`: add, move and edit
+  fields, with a live preview.
+
+### Phase 26.4: Docs and release
+
+- [ ] A docs page, a demo page, README, CHANGELOG, "Where we are" and a
+  release.
+
+---
+
+## Phase 27: Compare versions
+
+Goal: show what changed between two versions of a text, a JSON document or
+a record, side by side or in one column, for activity logs, approvals and
+audits.
+
+The rules:
+- Our own diff (the Myers algorithm) in C#. No new package.
+- It renders on the server, so it works in static SSR, and its HTML works
+  with Stil CSS alone.
+
+**Done when (all parts):** text and objects can be compared side by side and
+inline, a screen reader hears what was added and removed, and the keyboard
+moves between changes; and bUnit and the docs cover it. Released as a minor
+version.
+
+### Phase 27.1: Text
+
+- [ ] `StilDiff`: lines and words, side by side or inline, line numbers,
+  and unchanged lines folded ("Show 12 lines").
+
+### Phase 27.2: Objects
+
+- [ ] Two objects or JSON documents as a table of changed, added and
+  removed fields ("Amount: 1 200 → 1 500"), with nested paths, also from an
+  activity log entry.
+
+### Phase 27.3: Not color alone
+
+- [ ] Signs and words besides color (+ and −, "added" and "removed" for
+  screen readers), and keys for the next and previous change.
+
+### Phase 27.4: Docs and release
+
+- [ ] A docs page, a demo page, README, CHANGELOG, "Where we are" and a
+  release.
+
+---
+
+## Phase 28: Guided tour
+
+Goal: show a new user around an app: steps that point at parts of the page,
+each with a title and text, and next and back.
+
+The rules:
+- Built on the popover. A step is a dialog that does not lock the page;
+  Escape ends the tour at any step.
+- The app decides where a finished tour is remembered (its own store, or
+  local storage). No new package.
+
+**Done when (all parts):** a tour runs over any elements, works with the
+keyboard, a screen reader and on a phone, and can be ended at any step; and
+bUnit and the docs cover it. Released as a minor version.
+
+### Phase 28.1: The tour
+
+- [ ] `StilTour` and `IStilTourService`: steps with a target (an element id
+  or reference), a title, a text and a placement; the target highlighted
+  with an overlay, scrolled into view; next, back and skip; "2 of 5".
+
+### Phase 28.2: Keyboard, screen readers and phones
+
+- [ ] The focus goes to each step, and the step describes its target. On a
+  narrow screen a step is a sheet at the bottom, and it respects reduced
+  motion.
+
+### Phase 28.3: Docs and release
+
+- [ ] A docs page, and a tour in the demo app. README, CHANGELOG, "Where we
+  are" and a release.
+
+---
+
+## Phase 29: More charts
+
+Goal: funnel, radar, treemap and sankey charts in `Stil.Charts`, with the
+same theme, tooltips, keyboard and table alternative as the charts it has.
+
+The rules:
+- The layouts are our own code (a squarified treemap, a layered sankey).
+- No new package.
+
+**Done when (all parts):** the four charts render on the server, follow the
+theme, have a table alternative and the keyboard; and bUnit and the docs
+cover them. Released as a minor version.
+
+### Phase 29.1: Funnel and radar
+
+- [ ] `StilFunnelChart` and `StilRadarChart`.
+
+### Phase 29.2: Treemap
+
+- [ ] `StilTreemap`, with nested groups and a click to go into a group.
+
+### Phase 29.3: Sankey
+
+- [ ] `StilSankeyChart`: flows between steps, with their values.
+
+### Phase 29.4: Docs and release
+
+- [ ] The charts docs page, the demo, the `Stil.Charts` README, CHANGELOG,
+  "Where we are" and a release.
+
+---
+
+## Phase 30: Org charts and flows
+
+Goal: show hierarchies as an org chart, and let users draw flows (boxes and
+arrows) for workflows and processes.
+
+The rules:
+- The org chart comes first (it shows; the flow editor edits). This phase
+  may be split when it starts.
+- The layouts are our own code (a tidy tree, layered flows), in SVG.
+- Everything can be done with the keyboard, not only by dragging.
+- No new package.
+
+**Done when (all parts):** an org chart shows a hierarchy with zoom and
+search, a flow editor builds and saves a flow as JSON, both work with the
+keyboard and a screen reader; and bUnit and the docs cover them. Released
+as a minor version.
+
+### Phase 30.1: Org chart
+
+- [ ] `StilOrgChart`: from the same kind of items as `StilTreeView`, cards
+  with an avatar, a name and a role, open and close branches, zoom and pan,
+  search that moves to a person, across or down, and print.
+
+### Phase 30.2: Flow editor
+
+- [ ] `StilFlowEditor`: node types with connection points, arrows, drag
+  with snapping, choose, delete, undo; the flow as JSON; a read-only mode
+  and automatic layout.
+
+### Phase 30.3: Keyboard and screen readers
+
+- [ ] The flow is also a list of nodes and their connections, and it can be
+  built from that list without a pointer.
+
+### Phase 30.4: Docs and release
+
+- [ ] A docs page, a demo page, README, CHANGELOG, "Where we are" and a
+  release.
+
+---
+
+## Phase 31: Accessibility statement
+
+Goal: buyers, not least the Nordic public sector, can see how Stil meets
+EN 301 549 (which includes WCAG 2.1 AA), component by component, and what
+is known not to work.
+
+The rules:
+- Honest: it says what is checked automatically (axe, contrast), what is
+  tested by hand and what is not tested. It claims no certificate.
+- Tests with screen readers (NVDA, VoiceOver, TalkBack) are done by the
+  owner or a helper. A screen reader is a new program on the work computer,
+  so it needs IT's approval there.
+- Only docs, no release: a docs page and `ACCESSIBILITY.md`.
+
+**Done when (all parts):** the docs site has an accessibility statement with
+the status of every criterion that applies, the results of manual tests, the
+known limitations, and what an app must do itself; it is linked from "Why
+Stil?" and the READMEs.
+
+### Phase 31.1: The criteria
+
+- [ ] A table of each WCAG 2.1 AA criterion and the EN 301 549 clauses that
+  apply to a UI library, each with its status (supports, partly supports,
+  does not apply) and notes, per component where it differs.
+
+### Phase 31.2: Tested by hand
+
+- [ ] A checklist per component (keyboard, screen reader, 400 % zoom,
+  reflow at 320 pixels, forced colors, reduced motion) and its results.
+  What fails becomes a fix or a known limitation.
+
+### Phase 31.3: What the app must do
+
+- [ ] What Stil cannot promise (the app's content, its own components, its
+  alternative texts), and a template for the app's own accessibility
+  statement, in English and Swedish.
+
+### Phase 31.4: Publish
+
+- [ ] The docs page "Accessibility" and `ACCESSIBILITY.md`, linked from
+  "Why Stil?" and the READMEs. CHANGELOG and "Where we are".
+
+---
+
+## Phase 32: A live demo
+
+Goal: anyone can try a whole app built with Stil, without installing
+anything: the demo app on GitHub Pages, for free.
+
+The rules:
+- Pages serves only files, so the demo runs as WebAssembly with its data
+  in memory, and a button resets it.
+- `docs.yml` deploys it with the docs site, under `/Stil/demo/`.
+- No new package. Its size and first load are measured and kept down.
+
+**Done when (all parts):** the demo runs from the docs site, is linked from
+the home page, "Why Stil?" and the README, and passes axe in CI.
+
+### Phase 32.1: A WebAssembly demo
+
+- [ ] The demo's pages in a library that a server host and a WebAssembly
+  host share, with data in memory.
+
+### Phase 32.2: One app, not a gallery
+
+- [ ] The demo tells one story, such as a small company's orders,
+  customers, planning, files and chat, so it shows how the parts work
+  together.
+
+### Phase 32.3: Deploy and link
+
+- [ ] `docs.yml` publishes it; the home page, "Why Stil?" and the README
+  link to it; the Playwright test runs axe on it in CI. CHANGELOG and
+  "Where we are".
+
+---
+
+## Phase 33: More languages
+
+Goal: the built-in texts in more languages: Icelandic (so all the Nordic
+languages are there), German, French, Spanish, Dutch, Polish and Estonian.
+
+The rules:
+- One JSON file per language; the key-parity test covers them.
+- A language is marked "machine-assisted, review welcome" until a native
+  speaker has read it, and `CONTRIBUTING.md` asks for reviews.
+- Dates and numbers come from .NET's cultures. No new package.
+
+**Done when (all parts):** the seven languages are built in, the docs list
+every language with its review status, and the language selector offers
+them. Released as a minor version.
+
+### Phase 33.1: The texts
+
+- [ ] The seven JSON files, with the review status in each.
+
+### Phase 33.2: Docs and release
+
+- [ ] The localization page lists the languages and their status; README,
+  CHANGELOG, "Where we are" and a release.
+
+---
+
 ## Ideas for later (no phase yet)
 
-- A map component (it would need an external map service, so it is not
-  planned yet).
+- Street maps with tiles from a map service. Phase 24 draws maps without a
+  service; tiles would need one, and a key or a usage policy.
 
 ---
 
