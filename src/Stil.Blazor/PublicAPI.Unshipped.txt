@@ -1,1 +1,123 @@
 #nullable enable
+Stil.Blazor.Components.StilFilter
+Stil.Blazor.Components.StilFilter.ApplyTo<TItem>(System.Linq.IQueryable<TItem>! query, System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilFilterField<TItem>!>! fields) -> System.Linq.IQueryable<TItem>!
+Stil.Blazor.Components.StilFilter.Clone() -> Stil.Blazor.Components.StilFilter!
+Stil.Blazor.Components.StilFilter.Groups.get -> System.Collections.Generic.List<Stil.Blazor.Components.StilFilter!>!
+Stil.Blazor.Components.StilFilter.Groups.set -> void
+Stil.Blazor.Components.StilFilter.IsEmpty.get -> bool
+Stil.Blazor.Components.StilFilter.Logic.get -> Stil.Blazor.Components.StilFilterLogic
+Stil.Blazor.Components.StilFilter.Logic.set -> void
+Stil.Blazor.Components.StilFilter.Rules.get -> System.Collections.Generic.List<Stil.Blazor.Components.StilFilterRule!>!
+Stil.Blazor.Components.StilFilter.Rules.set -> void
+Stil.Blazor.Components.StilFilter.StilFilter() -> void
+Stil.Blazor.Components.StilFilter.ToExpression<TItem>(System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilFilterField<TItem>!>! fields) -> System.Linq.Expressions.Expression<System.Func<TItem, bool>!>?
+Stil.Blazor.Components.StilFilter.Validate<TItem>(System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilFilterField<TItem>!>! fields) -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterIssue!>!
+Stil.Blazor.Components.StilFilterException
+Stil.Blazor.Components.StilFilterException.Issues.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterIssue!>!
+Stil.Blazor.Components.StilFilterException.StilFilterException(System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterIssue!>! issues) -> void
+Stil.Blazor.Components.StilFilterField<TItem>
+Stil.Blazor.Components.StilFilterField<TItem>.AllowsEmpty.get -> bool
+Stil.Blazor.Components.StilFilterField<TItem>.Key.get -> string!
+Stil.Blazor.Components.StilFilterField<TItem>.Label.get -> string!
+Stil.Blazor.Components.StilFilterField<TItem>.Operators.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterOperator>!
+Stil.Blazor.Components.StilFilterField<TItem>.Options.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterOption!>?
+Stil.Blazor.Components.StilFilterField<TItem>.Property.get -> System.Linq.Expressions.LambdaExpression!
+Stil.Blazor.Components.StilFilterField<TItem>.Type.get -> Stil.Blazor.Components.StilFilterType
+Stil.Blazor.Components.StilFilterField<TItem>.ValueType.get -> System.Type!
+Stil.Blazor.Components.StilFilterIssue
+Stil.Blazor.Components.StilFilterIssue.<Clone>$() -> Stil.Blazor.Components.StilFilterIssue!
+Stil.Blazor.Components.StilFilterIssue.Deconstruct(out Stil.Blazor.Components.StilFilterIssueKind Kind, out string! Field, out string! Message, out Stil.Blazor.Components.StilFilterRule? Rule) -> void
+Stil.Blazor.Components.StilFilterIssue.Equals(Stil.Blazor.Components.StilFilterIssue? other) -> bool
+Stil.Blazor.Components.StilFilterIssue.Field.get -> string!
+Stil.Blazor.Components.StilFilterIssue.Field.init -> void
+Stil.Blazor.Components.StilFilterIssue.Kind.get -> Stil.Blazor.Components.StilFilterIssueKind
+Stil.Blazor.Components.StilFilterIssue.Kind.init -> void
+Stil.Blazor.Components.StilFilterIssue.Message.get -> string!
+Stil.Blazor.Components.StilFilterIssue.Message.init -> void
+Stil.Blazor.Components.StilFilterIssue.Rule.get -> Stil.Blazor.Components.StilFilterRule?
+Stil.Blazor.Components.StilFilterIssue.Rule.init -> void
+Stil.Blazor.Components.StilFilterIssue.StilFilterIssue(Stil.Blazor.Components.StilFilterIssueKind Kind, string! Field, string! Message, Stil.Blazor.Components.StilFilterRule? Rule = null) -> void
+Stil.Blazor.Components.StilFilterIssueKind
+Stil.Blazor.Components.StilFilterIssueKind.InvalidValue = 2 -> Stil.Blazor.Components.StilFilterIssueKind
+Stil.Blazor.Components.StilFilterIssueKind.OperatorNotAllowed = 1 -> Stil.Blazor.Components.StilFilterIssueKind
+Stil.Blazor.Components.StilFilterIssueKind.UnknownField = 0 -> Stil.Blazor.Components.StilFilterIssueKind
+Stil.Blazor.Components.StilFilterJson
+Stil.Blazor.Components.StilFilterLogic
+Stil.Blazor.Components.StilFilterLogic.And = 0 -> Stil.Blazor.Components.StilFilterLogic
+Stil.Blazor.Components.StilFilterLogic.Or = 1 -> Stil.Blazor.Components.StilFilterLogic
+Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.AtLeast = 7 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.AtMost = 9 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.Between = 10 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.Contains = 2 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.DoesNotContain = 3 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.EndsWith = 5 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.GreaterThan = 6 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.Is = 0 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.IsEmpty = 11 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.IsNot = 1 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.IsNotEmpty = 12 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.IsNotOneOf = 14 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.IsOneOf = 13 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.LessThan = 8 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.StartsWith = 4 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOption
+Stil.Blazor.Components.StilFilterOption.<Clone>$() -> Stil.Blazor.Components.StilFilterOption!
+Stil.Blazor.Components.StilFilterOption.Deconstruct(out string! Value, out string! Text) -> void
+Stil.Blazor.Components.StilFilterOption.Equals(Stil.Blazor.Components.StilFilterOption? other) -> bool
+Stil.Blazor.Components.StilFilterOption.StilFilterOption(string! Value, string! Text) -> void
+Stil.Blazor.Components.StilFilterOption.Text.get -> string!
+Stil.Blazor.Components.StilFilterOption.Text.init -> void
+Stil.Blazor.Components.StilFilterOption.Value.get -> string!
+Stil.Blazor.Components.StilFilterOption.Value.init -> void
+Stil.Blazor.Components.StilFilterRule
+Stil.Blazor.Components.StilFilterRule.Clone() -> Stil.Blazor.Components.StilFilterRule!
+Stil.Blazor.Components.StilFilterRule.Field.get -> string!
+Stil.Blazor.Components.StilFilterRule.Field.set -> void
+Stil.Blazor.Components.StilFilterRule.IsComplete.get -> bool
+Stil.Blazor.Components.StilFilterRule.Operator.get -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterRule.Operator.set -> void
+Stil.Blazor.Components.StilFilterRule.StilFilterRule() -> void
+Stil.Blazor.Components.StilFilterRule.Value.get -> string?
+Stil.Blazor.Components.StilFilterRule.Value.set -> void
+Stil.Blazor.Components.StilFilterRule.Value2.get -> string?
+Stil.Blazor.Components.StilFilterRule.Value2.set -> void
+Stil.Blazor.Components.StilFilterRule.Values.get -> System.Collections.Generic.List<string!>!
+Stil.Blazor.Components.StilFilterRule.Values.set -> void
+Stil.Blazor.Components.StilFilterType
+Stil.Blazor.Components.StilFilterType.Boolean = 3 -> Stil.Blazor.Components.StilFilterType
+Stil.Blazor.Components.StilFilterType.Choice = 4 -> Stil.Blazor.Components.StilFilterType
+Stil.Blazor.Components.StilFilterType.Date = 2 -> Stil.Blazor.Components.StilFilterType
+Stil.Blazor.Components.StilFilterType.Number = 1 -> Stil.Blazor.Components.StilFilterType
+Stil.Blazor.Components.StilFilterType.Text = 0 -> Stil.Blazor.Components.StilFilterType
+Stil.Blazor.Components.StilSort
+Stil.Blazor.Components.StilSort.<Clone>$() -> Stil.Blazor.Components.StilSort!
+Stil.Blazor.Components.StilSort.Deconstruct(out string! Field, out Stil.Blazor.Components.StilSortDirection Direction) -> void
+Stil.Blazor.Components.StilSort.Direction.get -> Stil.Blazor.Components.StilSortDirection
+Stil.Blazor.Components.StilSort.Direction.init -> void
+Stil.Blazor.Components.StilSort.Equals(Stil.Blazor.Components.StilSort? other) -> bool
+Stil.Blazor.Components.StilSort.Field.get -> string!
+Stil.Blazor.Components.StilSort.Field.init -> void
+Stil.Blazor.Components.StilSort.StilSort(string! Field, Stil.Blazor.Components.StilSortDirection Direction = Stil.Blazor.Components.StilSortDirection.Ascending) -> void
+override Stil.Blazor.Components.StilFilterIssue.Equals(object? obj) -> bool
+override Stil.Blazor.Components.StilFilterIssue.GetHashCode() -> int
+override Stil.Blazor.Components.StilFilterIssue.ToString() -> string!
+override Stil.Blazor.Components.StilFilterOption.Equals(object? obj) -> bool
+override Stil.Blazor.Components.StilFilterOption.GetHashCode() -> int
+override Stil.Blazor.Components.StilFilterOption.ToString() -> string!
+override Stil.Blazor.Components.StilSort.Equals(object? obj) -> bool
+override Stil.Blazor.Components.StilSort.GetHashCode() -> int
+override Stil.Blazor.Components.StilSort.ToString() -> string!
+static Stil.Blazor.Components.StilFilterField<TItem>.For<TValue>(string! key, string! label, System.Linq.Expressions.Expression<System.Func<TItem, TValue>!>! property, System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterOption!>? options = null) -> Stil.Blazor.Components.StilFilterField<TItem>!
+static Stil.Blazor.Components.StilFilterIssue.operator !=(Stil.Blazor.Components.StilFilterIssue? left, Stil.Blazor.Components.StilFilterIssue? right) -> bool
+static Stil.Blazor.Components.StilFilterIssue.operator ==(Stil.Blazor.Components.StilFilterIssue? left, Stil.Blazor.Components.StilFilterIssue? right) -> bool
+static Stil.Blazor.Components.StilFilterJson.Deserialize(string! json) -> Stil.Blazor.Components.StilFilter!
+static Stil.Blazor.Components.StilFilterJson.DeserializeSorts(string! json) -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilSort!>!
+static Stil.Blazor.Components.StilFilterJson.Serialize(Stil.Blazor.Components.StilFilter! filter, bool indented = false) -> string!
+static Stil.Blazor.Components.StilFilterJson.SerializeSorts(System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilSort!>! sorts, bool indented = false) -> string!
+static Stil.Blazor.Components.StilFilterOption.operator !=(Stil.Blazor.Components.StilFilterOption? left, Stil.Blazor.Components.StilFilterOption? right) -> bool
+static Stil.Blazor.Components.StilFilterOption.operator ==(Stil.Blazor.Components.StilFilterOption? left, Stil.Blazor.Components.StilFilterOption? right) -> bool
+static Stil.Blazor.Components.StilSort.ApplyTo<TItem>(System.Linq.IQueryable<TItem>! query, System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilSort!>! sorts, System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilFilterField<TItem>!>! fields) -> System.Linq.IQueryable<TItem>!
+static Stil.Blazor.Components.StilSort.Validate<TItem>(System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilSort!>! sorts, System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilFilterField<TItem>!>! fields) -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterIssue!>!
+static Stil.Blazor.Components.StilSort.operator !=(Stil.Blazor.Components.StilSort? left, Stil.Blazor.Components.StilSort? right) -> bool
+static Stil.Blazor.Components.StilSort.operator ==(Stil.Blazor.Components.StilSort? left, Stil.Blazor.Components.StilSort? right) -> bool
