@@ -1,0 +1,225 @@
+@typeparam TItem
+@inherits StilComponentBase
+
+@* Builds a list of StilSort: sort by one field, then by the next for equal items. Each row has a
+   field, a direction in words that fit the field ("A to Z", "Newest first") and buttons to move it
+   up or down or remove it, so the order changes without dragging. A field is used once. Moves are
+   announced, and the focus stays on the moved row. *@
+<fieldset @attributes="AdditionalAttributes" class="@Classes("stil-sort-builder")">
+    <legend class="stil-label">@(Label ?? Localize(null, "SortBuilder.Label"))</legend>
+    @if (_rows.Count == 0)
+    {
+        <p class="stil-filter-summary">@Localize(null, "SortBuilder.Empty")</p>
+    }
+    else
+    {
+        <ol class="stil-sort-list">
+            @for (var index = 0; index < _rows.Count; index++)
+            {
+                var row = _rows[index];
+                var position = index;
+                var field = _fields.GetValueOrDefault(row.Field);
+                var id = IdOf(row);
+                <li class="stil-cluster" @key="row">
+                    <label class="stil-filter-text" for="@id">@Localize(null, position == 0 ? "SortBuilder.SortBy" : "SortBuilder.ThenBy")</label>
+                    <select id="@id" class="stil-select stil-select-sm" value="@row.Field" @ref="_fieldSelects[row]"
+                            @onchange="args => SetFieldAsync(row, args)">
+                        @foreach (var option in Fields.Where(option => option.Key == row.Field || _rows.All(other => other.Field != option.Key)))
+                        {
+                            <option value="@option.Key">@option.Label</option>
+                        }
+                    </select>
+                    <select class="stil-select stil-select-sm" aria-label="@Format("SortBuilder.DirectionFormat", field?.Label ?? row.Field)"
+                            value="@row.Direction" @onchange="args => SetDirectionAsync(row, args)">
+                        <option value="@StilSortDirection.Ascending">@DirectionText(field, StilSortDirection.Ascending)</option>
+                        <option value="@StilSortDirection.Descending">@DirectionText(field, StilSortDirection.Descending)</option>
+                    </select>
+                    <span class="stil-cluster stil-gap-1">
+                        <button type="button" class="stil-btn stil-btn-secondary stil-btn-ghost stil-btn-sm stil-btn-icon" disabled="@(position == 0)"
+                                aria-label="@Format("SortBuilder.MoveUpFormat", field?.Label ?? row.Field)" @ref="_upButtons[row]"
+                                @onclick="() => MoveAsync(row, -1)">
+                            <StilIcon Name="@StilIcons.ChevronUp" />
+                        </button>
+                        <button type="button" class="stil-btn stil-btn-secondary stil-btn-ghost stil-btn-sm stil-btn-icon" disabled="@(position == _rows.Count - 1)"
+                                aria-label="@Format("SortBuilder.MoveDownFormat", field?.Label ?? row.Field)" @ref="_downButtons[row]"
+                                @onclick="() => MoveAsync(row, 1)">
+                            <StilIcon Name="@StilIcons.ChevronDown" />
+                        </button>
+                        <button type="button" class="stil-btn stil-btn-secondary stil-btn-ghost stil-btn-sm stil-btn-icon"
+                                aria-label="@Format("SortBuilder.RemoveFormat", field?.Label ?? row.Field)" @onclick="() => RemoveAsync(row)">
+                            <StilIcon Name="@StilIcons.Close" />
+                        </button>
+                    </span>
+                </li>
+            }
+        </ol>
+    }
+    <div class="stil-cluster">
+        <button type="button" class="stil-btn stil-btn-secondary stil-btn-outline stil-btn-sm" disabled="@(UnusedField is null)"
+                @ref="_addButton" @onclick="AddAsync">
+            <StilIcon Name="@StilIcons.Plus" /> @Localize(null, "SortBuilder.Add")
+        </button>
+    </div>
+    <div class="stil-visually-hidden" role="status">@_announcement</div>
+</fieldset>
+
+@code {
+    private sealed class Row(string field, StilSortDirection direction)
+    {
+        public string Field { get; set; } = field;
+
+        public StilSortDirection Direction { get; set; } = direction;
+    }
+
+    private readonly Dictionary<object, string> _ids = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Row, ElementReference> _fieldSelects = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Row, ElementReference> _upButtons = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Row, ElementReference> _downButtons = new(ReferenceEqualityComparer.Instance);
+    private ElementReference _addButton;
+    private List<Row> _rows = [];
+    private IReadOnlyList<StilSort>? _received;
+    private Dictionary<string, StilFilterField<TItem>> _fields = [];
+    private Func<ElementReference?>? _focus;
+    private string? _announcement;
+
+    /// <summary>The fields to sort by, in the order to offer them.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<StilFilterField<TItem>> Fields { get; set; } = [];
+
+    /// <summary>The sorts, the first first. The builder raises SortsChanged with a new list after every change.</summary>
+    [Parameter]
+    public IReadOnlyList<StilSort>? Sorts { get; set; }
+
+    [Parameter]
+    public EventCallback<IReadOnlyList<StilSort>> SortsChanged { get; set; }
+
+    /// <summary>The legend. The default is the localized "Sort".</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _fields = Fields.GroupBy(field => field.Key).ToDictionary(group => group.Key, group => group.First());
+        if (!ReferenceEquals(Sorts, _received))
+        {
+            _received = Sorts;
+            // A field is used once, and a sort without a direction sorts nothing; both are left out.
+            _rows = [.. (Sorts ?? [])
+                .Where(sort => sort.Direction != StilSortDirection.None && !string.IsNullOrEmpty(sort.Field))
+                .DistinctBy(sort => sort.Field)
+                .Select(sort => new Row(sort.Field, sort.Direction))];
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var focus = _focus;
+        _focus = null;
+        if (focus?.Invoke() is { } element)
+        {
+            await element.FocusAsync();
+        }
+    }
+
+    private StilFilterField<TItem>? UnusedField => Fields.FirstOrDefault(candidate => _rows.All(row => row.Field != candidate.Key));
+
+    private string DirectionText(StilFilterField<TItem>? field, StilSortDirection direction)
+    {
+        var kind = field?.Type switch
+        {
+            StilFilterType.Text => "Text",
+            StilFilterType.Number => "Number",
+            StilFilterType.Date => "Date",
+            _ => "",
+        };
+
+        return Localize(null, $"SortBuilder.{kind}{direction}");
+    }
+
+    private string IdOf(object item)
+    {
+        if (!_ids.TryGetValue(item, out var id))
+        {
+            _ids[item] = id = StilIds.Next("sort");
+        }
+
+        return id;
+    }
+
+    private string Format(string key, params object[] values) => string.Format(TextCulture, Localize(null, key), values);
+
+    private static ElementReference? RefOf(Dictionary<Row, ElementReference> refs, Row row) =>
+        refs.TryGetValue(row, out var element) ? element : null;
+
+    private string LabelOf(Row row) => _fields.GetValueOrDefault(row.Field)?.Label ?? row.Field;
+
+    private Task SetFieldAsync(Row row, ChangeEventArgs args)
+    {
+        if (args.Value?.ToString() is { } key && _fields.ContainsKey(key))
+        {
+            row.Field = key;
+        }
+
+        return RaiseAsync();
+    }
+
+    private Task SetDirectionAsync(Row row, ChangeEventArgs args)
+    {
+        row.Direction = Enum.TryParse<StilSortDirection>(args.Value?.ToString(), out var direction) && direction != StilSortDirection.None
+            ? direction
+            : StilSortDirection.Ascending;
+        return RaiseAsync();
+    }
+
+    private Task MoveAsync(Row row, int step)
+    {
+        var from = _rows.IndexOf(row);
+        var to = from + step;
+        if (from < 0 || to < 0 || to >= _rows.Count)
+        {
+            return Task.CompletedTask;
+        }
+
+        _rows.RemoveAt(from);
+        _rows.Insert(to, row);
+        // The same button keeps the focus, unless the row reached the end, where it is disabled.
+        var atEnd = step < 0 ? to == 0 : to == _rows.Count - 1;
+        _focus = () => (step < 0) != atEnd ? RefOf(_upButtons, row) : RefOf(_downButtons, row);
+        _announcement = Format("SortBuilder.MovedFormat", LabelOf(row), to + 1, _rows.Count);
+        return RaiseAsync();
+    }
+
+    private Task AddAsync()
+    {
+        if (UnusedField is not { } field)
+        {
+            return Task.CompletedTask;
+        }
+
+        var row = new Row(field.Key, StilSortDirection.Ascending);
+        _rows.Add(row);
+        _focus = () => RefOf(_fieldSelects, row);
+        _announcement = Format("SortBuilder.AddedFormat", field.Label);
+        return RaiseAsync();
+    }
+
+    private Task RemoveAsync(Row row)
+    {
+        var index = _rows.IndexOf(row);
+        _rows.Remove(row);
+        _fieldSelects.Remove(row);
+        _upButtons.Remove(row);
+        _downButtons.Remove(row);
+        var next = index < _rows.Count ? _rows[index] : null;
+        _focus = () => next is not null ? RefOf(_fieldSelects, next) : _addButton;
+        _announcement = Format("SortBuilder.RemovedFormat", LabelOf(row));
+        return RaiseAsync();
+    }
+
+    private Task RaiseAsync()
+    {
+        IReadOnlyList<StilSort> sorts = [.. _rows.Select(row => new StilSort(row.Field, row.Direction))];
+        _received = sorts;
+        return SortsChanged.InvokeAsync(sorts);
+    }
+}

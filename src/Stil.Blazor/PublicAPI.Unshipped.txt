@@ -121,3 +121,34 @@ static Stil.Blazor.Components.StilSort.ApplyTo<TItem>(System.Linq.IQueryable<TIt
 static Stil.Blazor.Components.StilSort.Validate<TItem>(System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilSort!>! sorts, System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilFilterField<TItem>!>! fields) -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterIssue!>!
 static Stil.Blazor.Components.StilSort.operator !=(Stil.Blazor.Components.StilSort? left, Stil.Blazor.Components.StilSort? right) -> bool
 static Stil.Blazor.Components.StilSort.operator ==(Stil.Blazor.Components.StilSort? left, Stil.Blazor.Components.StilSort? right) -> bool
+Stil.Blazor.Components.StilFilterBuilder<TItem>
+Stil.Blazor.Components.StilFilterBuilder<TItem>.Fields.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterField<TItem>!>!
+Stil.Blazor.Components.StilFilterBuilder<TItem>.Fields.set -> void
+Stil.Blazor.Components.StilFilterBuilder<TItem>.Filter.get -> Stil.Blazor.Components.StilFilter?
+Stil.Blazor.Components.StilFilterBuilder<TItem>.Filter.set -> void
+Stil.Blazor.Components.StilFilterBuilder<TItem>.FilterChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Stil.Blazor.Components.StilFilter!>
+Stil.Blazor.Components.StilFilterBuilder<TItem>.FilterChanged.set -> void
+Stil.Blazor.Components.StilFilterBuilder<TItem>.Label.get -> string?
+Stil.Blazor.Components.StilFilterBuilder<TItem>.Label.set -> void
+Stil.Blazor.Components.StilFilterBuilder<TItem>.MaxDepth.get -> int
+Stil.Blazor.Components.StilFilterBuilder<TItem>.MaxDepth.set -> void
+Stil.Blazor.Components.StilFilterBuilder<TItem>.ShowSummary.get -> bool
+Stil.Blazor.Components.StilFilterBuilder<TItem>.ShowSummary.set -> void
+Stil.Blazor.Components.StilFilterBuilder<TItem>.StilFilterBuilder() -> void
+Stil.Blazor.Components.StilFilterBuilder<TItem>.Summary.get -> string!
+Stil.Blazor.Components.StilSortBuilder<TItem>
+Stil.Blazor.Components.StilSortBuilder<TItem>.Fields.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterField<TItem>!>!
+Stil.Blazor.Components.StilSortBuilder<TItem>.Fields.set -> void
+Stil.Blazor.Components.StilSortBuilder<TItem>.Label.get -> string?
+Stil.Blazor.Components.StilSortBuilder<TItem>.Label.set -> void
+Stil.Blazor.Components.StilSortBuilder<TItem>.Sorts.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilSort!>?
+Stil.Blazor.Components.StilSortBuilder<TItem>.Sorts.set -> void
+Stil.Blazor.Components.StilSortBuilder<TItem>.SortsChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilSort!>!>
+Stil.Blazor.Components.StilSortBuilder<TItem>.SortsChanged.set -> void
+Stil.Blazor.Components.StilSortBuilder<TItem>.StilSortBuilder() -> void
+override Stil.Blazor.Components.StilFilterBuilder<TItem>.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override Stil.Blazor.Components.StilFilterBuilder<TItem>.OnParametersSet() -> void
+override Stil.Blazor.Components.StilSortBuilder<TItem>.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override Stil.Blazor.Components.StilSortBuilder<TItem>.OnParametersSet() -> void
+~override Stil.Blazor.Components.StilFilterBuilder<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Stil.Blazor.Components.StilSortBuilder<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

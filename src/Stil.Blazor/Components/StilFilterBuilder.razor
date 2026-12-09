@@ -1,0 +1,376 @@
+@typeparam TItem
+@inherits StilComponentBase
+
+@* Builds a StilFilter: one row per rule (field, operator, value) with the input that fits the
+   field's type, in groups that match all or any of their rules. Each group is a fieldset with a
+   legend, each rule a labelled group, and adding or removing is announced. The filter is a copy
+   that the builder raises in FilterChanged after every change; a value is raised when it is
+   committed (on change), not on every key. *@
+<div @attributes="AdditionalAttributes" class="@Classes("stil-filter-builder")">
+    @if (ShowSummary)
+    {
+        <p class="stil-filter-summary">@Summary</p>
+    }
+    @Group(_filter, null, 1, Label ?? Localize(null, "FilterBuilder.Label"))
+    <div class="stil-visually-hidden" role="status">@_announcement</div>
+</div>
+
+@code {
+    private readonly Dictionary<object, string> _ids = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<StilFilterRule, ElementReference> _fieldSelects = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<StilFilter, ElementReference> _addButtons = new(ReferenceEqualityComparer.Instance);
+    private StilFilter _filter = new();
+    private StilFilter? _received;
+    private Dictionary<string, StilFilterField<TItem>> _fields = [];
+    private object? _focus;
+    private string? _announcement;
+
+    /// <summary>The fields a rule can use, in the order to offer them.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<StilFilterField<TItem>> Fields { get; set; } = [];
+
+    /// <summary>The filter to show and change. The builder works on a copy and raises FilterChanged with a new one.</summary>
+    [Parameter]
+    public StilFilter? Filter { get; set; }
+
+    [Parameter]
+    public EventCallback<StilFilter> FilterChanged { get; set; }
+
+    /// <summary>How many levels of groups a filter can have, the outermost included (3). 1 allows no groups inside.</summary>
+    [Parameter]
+    public int MaxDepth { get; set; } = 3;
+
+    /// <summary>Shows the filter in words above it, such as "Status is Open and Amount is greater than 1,000" (true).</summary>
+    [Parameter]
+    public bool ShowSummary { get; set; } = true;
+
+    /// <summary>The legend of the outermost group. The default is the localized "Filter".</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _fields = Fields.GroupBy(field => field.Key).ToDictionary(group => group.Key, group => group.First());
+        if (!ReferenceEquals(Filter, _received))
+        {
+            _received = Filter;
+            _filter = Filter?.Clone() ?? new StilFilter();
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var focus = _focus;
+        _focus = null;
+        var target = focus switch
+        {
+            StilFilterRule rule when _fieldSelects.TryGetValue(rule, out var select) => select,
+            StilFilter group when _addButtons.TryGetValue(group, out var button) => button,
+            _ => (ElementReference?)null,
+        };
+
+        if (target is { } element)
+        {
+            await element.FocusAsync();
+        }
+    }
+
+    /// <summary>The filter in words, as the summary shows it: the complete rules, joined with "and" and "or".</summary>
+    public string Summary => Describe(_filter).Text ?? Localize(null, "FilterBuilder.Empty");
+
+    private RenderFragment Group(StilFilter group, StilFilter? parent, int depth, string legend) =>
+        @<fieldset class="@(parent is null ? "stil-filter-group" : "stil-filter-group stil-filter-group-nested")" @key="group">
+            <legend class="stil-label">@legend</legend>
+            <div class="stil-cluster">
+                <label class="stil-filter-text" for="@IdOf(group)">@Localize(null, "FilterBuilder.Match")</label>
+                <select id="@IdOf(group)" class="stil-select stil-select-sm" value="@group.Logic" @onchange="args => SetLogicAsync(group, args)">
+                    <option value="@StilFilterLogic.And">@Localize(null, "FilterBuilder.All")</option>
+                    <option value="@StilFilterLogic.Or">@Localize(null, "FilterBuilder.Any")</option>
+                </select>
+                @if (parent is not null)
+                {
+                    <button type="button" class="stil-btn stil-btn-secondary stil-btn-ghost stil-btn-sm stil-ms-auto"
+                            @onclick="() => RemoveGroupAsync(parent, group)">
+                        @Format("FilterBuilder.RemoveGroupFormat", parent.Groups.IndexOf(group) + 1)
+                    </button>
+                }
+            </div>
+            @for (var index = 0; index < group.Rules.Count; index++)
+            {
+                @Rule(group, group.Rules[index], index + 1)
+            }
+            @for (var index = 0; index < group.Groups.Count; index++)
+            {
+                @Group(group.Groups[index], group, depth + 1, Format("FilterBuilder.GroupFormat", index + 1))
+            }
+            <div class="stil-cluster">
+                <button type="button" class="stil-btn stil-btn-secondary stil-btn-outline stil-btn-sm" @ref="_addButtons[group]"
+                        @onclick="() => AddRuleAsync(group)">
+                    <StilIcon Name="@StilIcons.Plus" /> @Localize(null, "FilterBuilder.AddRule")
+                </button>
+                @if (depth < MaxDepth)
+                {
+                    <button type="button" class="stil-btn stil-btn-secondary stil-btn-ghost stil-btn-sm" @onclick="() => AddGroupAsync(group)">
+                        <StilIcon Name="@StilIcons.Plus" /> @Localize(null, "FilterBuilder.AddGroup")
+                    </button>
+                }
+            </div>
+        </fieldset>;
+
+    private RenderFragment Rule(StilFilter group, StilFilterRule rule, int number)
+    {
+        var field = FieldOf(rule);
+        return @<div class="stil-filter-rule stil-cluster" role="group" aria-label="@Format("FilterBuilder.RuleFormat", number)" @key="rule">
+            <select class="stil-select stil-select-sm" aria-label="@Localize(null, "FilterBuilder.Field")" value="@(field?.Key ?? "")"
+                    @ref="_fieldSelects[rule]" @onchange="args => SetFieldAsync(rule, args)">
+                @if (field is null)
+                {
+                    <option value="">@Localize(null, "FilterBuilder.ChooseField")</option>
+                }
+                @foreach (var option in Fields)
+                {
+                    <option value="@option.Key">@option.Label</option>
+                }
+            </select>
+            @if (field is not null)
+            {
+                <select class="stil-select stil-select-sm" aria-label="@Localize(null, "FilterBuilder.Operator")" value="@rule.Operator"
+                        @onchange="args => SetOperatorAsync(rule, args)">
+                    @foreach (var op in field.Operators)
+                    {
+                        <option value="@op">@OperatorText(field, op)</option>
+                    }
+                </select>
+                @Values(rule, field)
+            }
+            <button type="button" class="stil-btn stil-btn-secondary stil-btn-ghost stil-btn-sm stil-btn-icon"
+                    aria-label="@Format("FilterBuilder.RemoveRuleFormat", number)" @onclick="() => RemoveRuleAsync(group, rule)">
+                <StilIcon Name="@StilIcons.Close" />
+            </button>
+        </div>;
+    }
+
+    private RenderFragment Values(StilFilterRule rule, StilFilterField<TItem> field) => rule.Operator switch
+    {
+        StilFilterOperator.IsEmpty or StilFilterOperator.IsNotEmpty => _ => { },
+        StilFilterOperator.Between =>
+            @<span class="stil-cluster">
+                @Input(field, rule.Value, Localize(null, "FilterBuilder.From"), value => rule.Value = value)
+                <span class="stil-filter-text">@Localize(null, "FilterBuilder.And")</span>
+                @Input(field, rule.Value2, Localize(null, "FilterBuilder.To"), value => rule.Value2 = value)
+            </span>,
+        StilFilterOperator.IsOneOf or StilFilterOperator.IsNotOneOf =>
+            @<span class="stil-cluster" role="group" aria-label="@Localize(null, "FilterBuilder.Values")">
+                @foreach (var option in field.Options ?? [])
+                {
+                    <label class="stil-check">
+                        <input type="checkbox" class="stil-check-input" checked="@rule.Values.Contains(option.Value)"
+                               @onchange="args => ToggleValueAsync(rule, option.Value, args)" />
+                        @option.Text
+                    </label>
+                }
+            </span>,
+        _ => Input(field, rule.Value, Localize(null, "FilterBuilder.Value"), value => rule.Value = value),
+    };
+
+    private RenderFragment Input(StilFilterField<TItem> field, string? value, string label, Action<string?> set) => field.Type switch
+    {
+        StilFilterType.Boolean =>
+            @<select class="stil-select stil-select-sm" aria-label="@label" value="@(value ?? "")" @onchange="args => SetValueAsync(set, args)">
+                @if (value is null)
+                {
+                    <option value="">@Localize(null, "FilterBuilder.Choose")</option>
+                }
+                <option value="true">@Localize(null, "FilterBuilder.Yes")</option>
+                <option value="false">@Localize(null, "FilterBuilder.No")</option>
+            </select>,
+        StilFilterType.Choice =>
+            @<select class="stil-select stil-select-sm" aria-label="@label" value="@(value ?? "")" @onchange="args => SetValueAsync(set, args)">
+                @if (value is null)
+                {
+                    <option value="">@Localize(null, "FilterBuilder.Choose")</option>
+                }
+                @foreach (var option in field.Options ?? [])
+                {
+                    <option value="@option.Value">@option.Text</option>
+                }
+            </select>,
+        _ =>
+            @<input type="@InputType(field.Type)" step="@(field.Type == StilFilterType.Number ? "any" : null)"
+                    class="stil-input stil-input-sm" aria-label="@label" value="@value" @onchange="args => SetValueAsync(set, args)" />,
+    };
+
+    private static string InputType(StilFilterType type) => type switch
+    {
+        StilFilterType.Number => "number",
+        StilFilterType.Date => "date",
+        _ => "text",
+    };
+
+    private StilFilterField<TItem>? FieldOf(StilFilterRule rule) =>
+        _fields.TryGetValue(rule.Field ?? "", out var field) ? field : null;
+
+    private string IdOf(object item)
+    {
+        if (!_ids.TryGetValue(item, out var id))
+        {
+            _ids[item] = id = StilIds.Next("filter");
+        }
+
+        return id;
+    }
+
+    private string Format(string key, params object[] values) => string.Format(TextCulture, Localize(null, key), values);
+
+    // ----- Changes -------------------------------------------------------------------------------------
+
+    private Task SetLogicAsync(StilFilter group, ChangeEventArgs args)
+    {
+        group.Logic = Enum.TryParse<StilFilterLogic>(args.Value?.ToString(), out var logic) ? logic : StilFilterLogic.And;
+        return RaiseAsync();
+    }
+
+    private Task SetFieldAsync(StilFilterRule rule, ChangeEventArgs args)
+    {
+        var field = _fields.GetValueOrDefault(args.Value?.ToString() ?? "");
+        rule.Field = field?.Key ?? "";
+        rule.Operator = field?.Operators[0] ?? StilFilterOperator.Is;
+        rule.Value = null;
+        rule.Value2 = null;
+        rule.Values = [];
+        return RaiseAsync();
+    }
+
+    private Task SetOperatorAsync(StilFilterRule rule, ChangeEventArgs args)
+    {
+        if (Enum.TryParse<StilFilterOperator>(args.Value?.ToString(), out var op))
+        {
+            // One value carries over into "is one of", so the user does not choose it again.
+            if (op is StilFilterOperator.IsOneOf or StilFilterOperator.IsNotOneOf && rule.Values.Count == 0 && !string.IsNullOrEmpty(rule.Value))
+            {
+                rule.Values = [rule.Value];
+            }
+
+            rule.Operator = op;
+        }
+
+        return RaiseAsync();
+    }
+
+    private Task SetValueAsync(Action<string?> set, ChangeEventArgs args)
+    {
+        var text = args.Value?.ToString();
+        set(string.IsNullOrEmpty(text) ? null : text);
+        return RaiseAsync();
+    }
+
+    private Task ToggleValueAsync(StilFilterRule rule, string value, ChangeEventArgs args)
+    {
+        rule.Values.Remove(value);
+        if (args.Value is true)
+        {
+            // In the options' order, so the summary and the saved filter read the same way each time.
+            rule.Values.Add(value);
+            var order = FieldOf(rule)?.Options?.Select(option => option.Value).ToList() ?? [];
+            rule.Values = [.. rule.Values.OrderBy(item => order.IndexOf(item))];
+        }
+
+        return RaiseAsync();
+    }
+
+    private Task AddRuleAsync(StilFilter group)
+    {
+        var rule = new StilFilterRule();
+        group.Rules.Add(rule);
+        _focus = rule;
+        _announcement = Localize(null, "FilterBuilder.RuleAdded");
+        return RaiseAsync();
+    }
+
+    private Task RemoveRuleAsync(StilFilter group, StilFilterRule rule)
+    {
+        group.Rules.Remove(rule);
+        _fieldSelects.Remove(rule);
+        _focus = group;
+        _announcement = Localize(null, "FilterBuilder.RuleRemoved");
+        return RaiseAsync();
+    }
+
+    private Task AddGroupAsync(StilFilter group)
+    {
+        var rule = new StilFilterRule();
+        group.Groups.Add(new StilFilter { Logic = group.Logic == StilFilterLogic.And ? StilFilterLogic.Or : StilFilterLogic.And, Rules = [rule] });
+        _focus = rule;
+        _announcement = Localize(null, "FilterBuilder.GroupAdded");
+        return RaiseAsync();
+    }
+
+    private Task RemoveGroupAsync(StilFilter parent, StilFilter group)
+    {
+        parent.Groups.Remove(group);
+        _addButtons.Remove(group);
+        _focus = parent;
+        _announcement = Localize(null, "FilterBuilder.GroupRemoved");
+        return RaiseAsync();
+    }
+
+    private Task RaiseAsync()
+    {
+        var copy = _filter.Clone();
+        _received = copy;
+        return FilterChanged.InvokeAsync(copy);
+    }
+
+    // ----- Words -----------------------------------------------------------------------------------------
+
+    private string OperatorText(StilFilterField<TItem> field, StilFilterOperator op) =>
+        field.Type == StilFilterType.Date && op is StilFilterOperator.GreaterThan or StilFilterOperator.AtLeast or StilFilterOperator.LessThan or StilFilterOperator.AtMost
+            ? Localize(null, $"FilterBuilder.Date{op}")
+            : Localize(null, $"FilterBuilder.{op}");
+
+    // The complete rules and groups in words; a group inside with more than one part is in brackets.
+    private (string? Text, int Parts) Describe(StilFilter group)
+    {
+        var parts = group.Rules
+            .Where(rule => rule.IsComplete && FieldOf(rule) is not null)
+            .Select(rule => DescribeRule(rule, FieldOf(rule)!))
+            .Concat(group.Groups.Select(Describe).Where(inner => inner.Text is not null)
+                .Select(inner => inner.Parts > 1 ? $"({inner.Text})" : inner.Text!))
+            .ToList();
+
+        var joiner = $" {Localize(null, group.Logic == StilFilterLogic.Or ? "FilterBuilder.Or" : "FilterBuilder.And")} ";
+        return parts.Count == 0 ? (null, 0) : (string.Join(joiner, parts), parts.Count);
+    }
+
+    private string DescribeRule(StilFilterRule rule, StilFilterField<TItem> field)
+    {
+        var start = $"{field.Label} {OperatorText(field, rule.Operator)}";
+        return rule.Operator switch
+        {
+            StilFilterOperator.IsEmpty or StilFilterOperator.IsNotEmpty => start,
+            StilFilterOperator.Between => $"{start} {Shown(field, rule.Value)} {Localize(null, "FilterBuilder.And")} {Shown(field, rule.Value2)}",
+            StilFilterOperator.IsOneOf or StilFilterOperator.IsNotOneOf =>
+                $"{start} {string.Join(", ", rule.Values.Where(value => !string.IsNullOrWhiteSpace(value)).Select(value => Shown(field, value)))}",
+            _ => $"{start} {Shown(field, rule.Value)}",
+        };
+    }
+
+    // A value as the user knows it: an option's text, Yes or No, and numbers and dates in the page's culture.
+    private string Shown(StilFilterField<TItem> field, string? value)
+    {
+        if (value is null || !field.TryParse(value, out var parsed))
+        {
+            return value ?? "";
+        }
+
+        return field.Type switch
+        {
+            StilFilterType.Text => Format("FilterBuilder.QuoteFormat", value),
+            StilFilterType.Boolean => Localize(null, parsed is true ? "FilterBuilder.Yes" : "FilterBuilder.No"),
+            StilFilterType.Choice => field.Options!.First(option => string.Equals(option.Value, value,
+                field.ValueType.IsEnum ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)).Text,
+            StilFilterType.Date => ((DateOnly)parsed!).ToString("d", TextCulture),
+            _ => parsed is IFormattable number ? number.ToString(null, TextCulture) : value,
+        };
+    }
+}

@@ -284,6 +284,43 @@ private async Task<StilDataGridResult<Order>> LoadOrders(StilDataGridRequest<Ord
   stays visible while scrolling. Rows should all have the same height
   (`ItemSize`, default 41 px).
 
+### Filters and sorting
+
+A filter is data: a `StilFilter` holds rules and groups joined by AND or OR,
+over fields that `StilFilterField<TItem>.For` describes. `ApplyTo` turns it
+into an expression tree on `IQueryable`, so EF Core runs it in the database.
+The builders let people make one.
+
+```razor
+<StilFilterBuilder TItem="Order" Fields="fields" @bind-Filter="filter" />
+<StilSortBuilder TItem="Order" Fields="fields" @bind-Sorts="sorts" />
+
+@code {
+    private StilFilter? filter;
+    private IReadOnlyList<StilSort> sorts = [];
+
+    private static readonly StilFilterField<Order>[] fields =
+    [
+        StilFilterField<Order>.For("customer", "Customer", o => o.Customer),
+        StilFilterField<Order>.For("amount", "Amount", o => o.Amount),
+        StilFilterField<Order>.For("status", "Status", o => o.Status),
+    ];
+
+    private IQueryable<Order> Query(IQueryable<Order> orders) =>
+        StilSort.ApplyTo((filter ?? new StilFilter()).ApplyTo(orders, fields), sorts, fields);
+}
+```
+
+| Component | Parameters |
+| --- | --- |
+| `StilFilterBuilder<TItem>` | `Fields`, `@bind-Filter`, `MaxDepth` (3: how deep groups nest), `ShowSummary` (true), `Label`; `Summary` is the filter in words. One row per rule: a field, a comparison that fits its type, and a text box, number, date, yes/no, choice or checkboxes. Each group is a fieldset with a legend and an AND/OR choice. |
+| `StilSortBuilder<TItem>` | `Fields`, `@bind-Sorts`, `Label`. One row per sort, a field used once, the direction in words ("A to Z", "Newest first"), and buttons to move a row up or down or remove it. |
+
+Both raise a new object on every change and leave the one they were given
+alone. Adding, removing and moving are announced to screen readers, and the
+focus stays where the work is. `Validate` lists what is wrong with a saved
+filter, and `StilFilterJson` reads and writes filters and sorts as JSON.
+
 ### Forms
 
 Each field renders a label, the control, an optional hint and its validation

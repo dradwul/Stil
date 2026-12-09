@@ -37,6 +37,7 @@ const layers = [
         'components/media.css',
         'components/tree.css',
         'components/files.css',
+        'components/filters.css',
         'components/calendar.css',
         'components/extras.css',
         generateIcons,

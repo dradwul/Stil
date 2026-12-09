@@ -1,0 +1,27 @@
+/* Filter and sort builders (layer stil.components), as StilFilterBuilder and StilSortBuilder render
+   them: a stil-filter-summary in words, then a stil-filter-group fieldset with the AND/OR choice,
+   one stil-filter-rule (a stil-cluster of small selects and inputs) per rule, groups inside
+   (stil-filter-group-nested, with a line at the start) and the add buttons. The sort builder is a
+   fieldset with a stil-sort-list of rows. */
+:is(.stil-filter-builder, .stil-sort-builder, .stil-filter-group, .stil-sort-list) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stil-space-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.stil-sort-list { list-style: none; }
+
+.stil-filter-group-nested {
+    padding-inline-start: var(--stil-space-3);
+    border-inline-start: 2px solid var(--stil-color-border-strong);
+}
+
+:is(.stil-filter-summary, .stil-filter-text) {
+    margin: 0;
+    color: var(--stil-color-text-muted);
+    font-size: var(--stil-font-size-sm);
+}

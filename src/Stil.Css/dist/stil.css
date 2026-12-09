@@ -4861,6 +4861,31 @@
     }
   }
 
+  :is(.stil-filter-builder, .stil-sort-builder, .stil-filter-group, .stil-sort-list) {
+    gap: var(--stil-space-2);
+    border: 0;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+  }
+
+  .stil-sort-list {
+    list-style: none;
+  }
+
+  .stil-filter-group-nested {
+    border-inline-start: 2px solid var(--stil-color-border-strong);
+    padding-inline-start: var(--stil-space-3);
+  }
+
+  :is(.stil-filter-summary, .stil-filter-text) {
+    color: var(--stil-color-text-muted);
+    font-size: var(--stil-font-size-sm);
+    margin: 0;
+  }
+
   .stil-event, .stil-calendar-dot {
     --_bg: var(--stil-event-color, var(--stil-color-primary));
   }
