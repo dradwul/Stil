@@ -38,6 +38,11 @@ version could contain breaking changes; they are marked **Breaking**.
   and buttons to move a sort up or down. Changes are announced, the focus
   follows the work, and the texts are built in for the five languages.
   The demo's orders page has a "Find orders" filter.
+- **Docs**: a "Filter and sort builder" page in the Data section: a list of
+  orders with both builders, the filter in words, the rows they give and
+  the filter and sorts as JSON, which runs in the browser; then the fields,
+  running a filter in the database, saving it as JSON with `Validate`, and
+  the API.
 - **Docs**: search. A search field in the navbar (an icon beside the menu
   button on small screens) and a large one on the home page open Stil's
   command palette with every docs page, grouped by section, with the

@@ -90,6 +90,9 @@ link to check each point, and when it may not be the right choice.
       tree view, a file manager (with sources in memory and in a folder on
       the server) and KPI cards. A grid's clickable rows are one tab stop,
       with the arrow keys between them.
+    - Filters and sorts as data (`StilFilter`, `StilSort`), run as
+      expression trees on `IQueryable` and saved as JSON, with a filter
+      builder and a sort builder to make them (not yet released).
   - `IStilDialogService` and `IStilToastService`.
   - Theming with `AddStil()`, `StilTheme`, `StilHead` and
     `StilThemeProvider`.
@@ -111,7 +114,7 @@ link to check each point, and when it may not be the right choice.
     (`StilPageJson`, `StilPage`, a generated `StilBlockEditor`, a site's
     theme and languages); and SEO (`StilSeo`, structured data, a sitemap and
     robots.txt).
-  - 1052 bUnit tests in `Stil.Blazor.Tests`, and a public API baseline that
+  - 1167 bUnit tests in `Stil.Blazor.Tests`, and a public API baseline that
     the build guards.
 - **Stil.Charts:** SVG line, area, bar (also with a line and a second value
   axis), donut, scatter, bubble and sparkline charts, heat maps and gauges
@@ -124,7 +127,9 @@ link to check each point, and when it may not be the right choice.
   and `dotnet new stil-site`, a website whose pages are JSON in a SQLite
   database, with a sitemap and robots.txt.
 - **Docs:** `docs/Stil.Docs`, a documentation site with live examples, API
-  tables and a theme builder.
+  tables and a theme builder. Its search (Ctrl+K or "/") finds every page
+  and the sections of each, and a list of all pages works without
+  JavaScript.
 - **Samples:**
   - `samples/Stil.Html/index.html` shows every CSS class.
   - `samples/Stil.Html/admin.html` is a dashboard built only with Stil CSS.
@@ -2469,14 +2474,21 @@ the docs site deploys from `main`.
   exported site itself was not served here, as that needs a server on a
   new port; the dev server serves the file the same way.
 
-### Detour D3: The builders on the docs site
+### Detour D3: The builders on the docs site ✅ Done
 
-- [ ] A first "Filter and sort builder" page in the Data section (Blazor
-  only): a list of orders with the filter builder, the summary in words, the
-  sort builder, the rows they give, and the filter as JSON. Tried in the
+- [x] A first "Filter and sort builder" page in the Data section (Blazor
+  only), after the data grid: a list of orders with the filter builder, the
+  summary in words, the sort builder, the rows they give, and the filter and
+  sorts as JSON; then sections on the fields, running it in the database,
+  saving it as JSON with `Validate`, and the two API tables. Tried in the
   docs dev server, so the filters run in WebAssembly (expression trees
-  compiled in the browser). 23.5 completes the page with the data grid.
-- [ ] CHANGELOG under Unreleased (the docs site), and "Where we are".
+  compiled in the browser): "is one of" shows the statuses as checkboxes,
+  and the rows, the words and the JSON follow each change; no sideways
+  scroll at 375 px. The export has the page, its Markdown copy and its seven
+  sections in the search (54 pages). 23.5 completes the page with the data
+  grid.
+- [x] CHANGELOG under Unreleased (the docs site), and "Where we are" (the
+  filters, the docs search and the test count).
 
 ---
 
