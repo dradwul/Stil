@@ -2388,6 +2388,74 @@ the home page and the README, it passes axe in light and dark mode, and
 
 ---
 
+## Detour: search on the docs site
+
+A small change outside the phase plan, done between 23.2 and 23.3. The docs
+site has 60 pages and no search: to reach the charts you scroll the sidebar.
+Stil already has the tool for it, `StilCommandPalette` (Ctrl+K, recent
+choices, keywords), and the docs site does not use it. The same detour puts
+the filter and sort builders on the docs site, so they can be tried there
+before the data grid takes them in 23.3.
+
+The rules:
+- No new package and no search service: nothing leaves the reader's
+  browser, it costs nothing, and it works on GitHub Pages and offline.
+- It is the docs site's own feature, built from Stil's components; Stil's
+  packages change only if the work finds something missing in the palette,
+  and then that is a change of its own, with tests.
+- The keyboard, a screen reader and a narrow screen work as well as the
+  mouse.
+
+**Done when:** a key and a few letters reach any page of the docs site, and
+any section once the headings are in; the builders can be tried on the docs
+site; checked in the docs dev server and in the exported site. No release:
+the docs site deploys from `main`.
+
+### Detour D1: Search the pages
+
+- [ ] A search button in the docs navbar that looks like a search field on
+  large screens ("Search the docs…" and the shortcut) and is an icon button
+  on small ones. It opens `StilCommandPalette` with every page in
+  `DocsPages`, grouped by section, with the recent ones first. Ctrl+K
+  (Cmd+K on a Mac) and "/" open it from anywhere.
+- [ ] Keywords on the pages (`DocsPage.Keywords`): the words people search
+  for that are not in the title, so "table", "grid" and "sort" find the
+  data grid, "chart" finds every chart, and "modal" finds dialogs. The
+  palette's own text match is used; nothing is fuzzy unless it is needed.
+- [ ] A large search field on the home page, under the two ways in, that
+  opens the same palette.
+- [ ] The first click works before WebAssembly has started (the pages are
+  prerendered, and WebAssembly starts on the first interaction): the
+  palette opens when it is ready, and the keys typed meanwhile are kept.
+  Without JavaScript the button is a link to a new prerendered page that
+  lists every page, which search engines can read too.
+- [ ] A test that every page in `DocsPages` is in the palette and that no
+  two pages share a title. Tried in the docs dev server with the mouse, the
+  keyboard and at 375 px.
+
+### Detour D2: Search the headings
+
+- [ ] The docs export writes `search-index.json`: each page's h2 and h3
+  headings with their anchors, read from the prerendered HTML (the export
+  already reads it for the Markdown copies). The palette loads it when it
+  first opens and shows "Data grid › Virtualization", which goes to the
+  anchor. In the dev server, where there is no export, it searches the
+  pages only.
+- [ ] The export fails when a heading has no id, so the index cannot point
+  nowhere. Checked in the exported site: "aria-sort" and "virtualization"
+  find their sections.
+
+### Detour D3: The builders on the docs site
+
+- [ ] A first "Filter and sort builder" page in the Data section (Blazor
+  only): a list of orders with the filter builder, the summary in words, the
+  sort builder, the rows they give, and the filter as JSON. Tried in the
+  docs dev server, so the filters run in WebAssembly (expression trees
+  compiled in the browser). 23.5 completes the page with the data grid.
+- [ ] CHANGELOG under Unreleased (the docs site), and "Where we are".
+
+---
+
 ## Phase 23: Filter and sort builder
 
 Goal: users build their own filters, such as "status is Open and the amount
@@ -2456,7 +2524,7 @@ nothing renamed).
   uses source-generated serialization, so it works trimmed in WebAssembly.
   81 tests: 1133 in `Stil.Blazor.Tests`.
 
-### Phase 23.2: The builder
+### Phase 23.2: The builder ✅ Done
 
 - [x] `StilFilterBuilder`: one row per rule (field, operator, value), with
   the input that fits the type (text box, number, date picker, select,
@@ -2495,8 +2563,9 @@ nothing renamed).
 
 ### Phase 23.5: Docs and release
 
-- [ ] A docs page "Filter and sort builder" in the Data section ("Blazor
-  only"), a page in the demo app, README, CHANGELOG and "Where we are".
+- [ ] The docs page "Filter and sort builder" (from Detour D3) with the
+  data grid, saved views and links; a page in the demo app, README,
+  CHANGELOG and "Where we are".
 - [ ] Released as `1.5.0`; the owner pushes the tag.
 
 ---
