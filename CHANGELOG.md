@@ -24,6 +24,20 @@ version could contain breaking changes; they are marked **Breaking**.
   offer, a value of the wrong type) before anything runs, and
   `StilFilterJson` saves filters and sorts as short JSON. The data grid's
   use of them follows.
+- **Stil for Blazor**: the data grid sorts on several columns and takes a
+  filter of rules and groups. Shift and a click on a header (or Shift and
+  Enter) adds the column to the sort, and the headers show each column's
+  place. `@bind-Sorts` holds every step and `@bind-Filter` a `StilFilter`,
+  applied with the column filters; their fields are the columns, or
+  `FilterFields`. `ShowFilterBuilder` adds a "Filter and sort" button that
+  opens the filter builder and the sort builder in a drawer, with a count of
+  the rules in use. `StilDataGridRequest` carries `Sorts` and `Filter`, and
+  `ApplyFiltersAndSorting` applies them, so an `ItemsProvider` on EF Core
+  filters and sorts in the database. `StilDataGridLayout` saves both
+  (`Sorts`, `Filter`); a layout saved before keeps working. The tree grid
+  takes them too. The demo's orders page uses it. Nothing changes for a grid
+  that does not: a click sorts by one column, `SortBy` and `SortDirection`
+  are the first step.
 - **Stil for Blazor**: `StilCommand.SearchOnly`, for a command the command
   palette lists only when a search finds it, such as the many sections of
   a site's pages that would bury the pages in the full list. A recent

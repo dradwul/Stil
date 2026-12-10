@@ -2582,14 +2582,33 @@ nothing renamed).
   orders page has a "Find orders" filter (the sort builder joins it with
   the data grid in 23.3). 33 tests: 1166 in `Stil.Blazor.Tests`.
 
-### Phase 23.3: In the data grid
+### Phase 23.3: In the data grid ✅ Done
 
-- [ ] `Filter` and `Sorts` on `StilDataGrid` (two-way), and a toolbar
+- [x] `Filter` and `Sorts` on `StilDataGrid` (two-way), and a toolbar
   button that opens the builders in a popover or drawer. Shift and a click
   on a header adds a column to the sort; the headers show the order.
-- [ ] `StilDataGridRequest` carries the filter and the sorts, and
+  `ShowFilterBuilder` opens both builders in a drawer (a popover is too
+  narrow for a rule's row), with a count of the rules in use; the changes
+  apply as they are made, and "Clear filter and sort" and "Done" close it.
+  Shift and Enter or Space work as Shift and a click. Only the first
+  column's header has `aria-sort` (the pattern allows one); every sorted
+  header shows its place, and its button says it ("sort 2, descending").
+  The fields are the columns bound to a comparable property (the filter
+  leaves out `Filterable="false"`, the sort the unsortable ones), or
+  `FilterFields`, which may name properties that are not columns. A bound
+  `Sorts` wins over `InitialSort`, and an `InitialSort` is reported to it.
+- [x] `StilDataGridRequest` carries the filter and the sorts, and
   `ApplyFiltersAndSorting` applies them with the column filters (AND).
-  `StilDataGridLayout` saves them.
+  `StilDataGridLayout` saves them. `Sorts` and `Filter` are init
+  properties of the layout, so its constructor and a layout saved before
+  keep working; `SortBy` and `SortDirection` are the first step. A grid
+  whose filter needs the columns' fields waits for them before its first
+  load, so an `ItemsProvider` never gets a request without the filter, and
+  an error in such a load (a filter naming an unknown field) reaches the
+  renderer instead of vanishing. The tree grid filters and sorts each level
+  with them. The demo's orders page has the button instead of its own
+  "Find orders" filter, and keeps both in its saved layout. 10 tests: 1177
+  in `Stil.Blazor.Tests`; `stil.min.css` 24.2 of 25 KiB.
 
 ### Phase 23.4: Saved filters and links
 
