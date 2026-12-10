@@ -2442,17 +2442,32 @@ the docs site deploys from `main`.
   the mouse, the keyboard and at 375 px, in light and dark mode, and the
   export run here (53 pages).
 
-### Detour D2: Search the headings
+### Detour D2: Search the headings ✅ Done
 
-- [ ] The docs export writes `search-index.json`: each page's h2 and h3
-  headings with their anchors, read from the prerendered HTML (the export
-  already reads it for the Markdown copies). The palette loads it when it
-  first opens and shows "Data grid › Virtualization", which goes to the
-  anchor. In the dev server, where there is no export, it searches the
+- [x] The docs export writes `search-index.json`: each sidebar page's h2
+  and h3 headings with their anchors (403 headings, 6 kB gzipped), read
+  from the prerendered HTML in `<main>`, without the examples' live
+  previews, the theme preview, the pager and the start cards. The search
+  loads it when WebAssembly has started and lists a section under its page
+  ("Data grid › Virtualization") only when a search finds it, so an empty
+  search still shows the pages: `StilCommand.SearchOnly`, new in Stil for
+  Blazor. In the dev server, where there is no export, it searches the
   pages only.
-- [ ] The export fails when a heading has no id, so the index cannot point
-  nowhere. Checked in the exported site: "aria-sort" and "virtualization"
-  find their sections.
+- [x] The export fails when a heading has no id or two headings on a page
+  share one, so the index cannot point nowhere. The examples' titles got
+  ids (`example-row-editing`), and so did the From Bootstrap guide's
+  sections and the theme builder's "Use the theme". "virtual" and "tokens"
+  find their sections. "aria-sort" finds nothing: it is in the data grid's
+  text, not in a heading, and the index has headings only.
+- [x] Found on the way: the top bar had stopped sticking (D1 gave its
+  wrapper `position: relative`, which overrode `stil-sticky-top`), and a
+  section a link goes to was hidden under it. Both fixed, and between 992
+  and 1200 px the navbar's search is an icon, as the wide field broke the
+  bar into two rows. Tried in the docs dev server with the index copied in
+  for the test (Enter goes to the section, below the bar) and without it,
+  at 375, 1024, 1100 and 1280 px, and the export run here (53 pages). The
+  exported site itself was not served here, as that needs a server on a
+  new port; the dev server serves the file the same way.
 
 ### Detour D3: The builders on the docs site
 

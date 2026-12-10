@@ -24,6 +24,10 @@ version could contain breaking changes; they are marked **Breaking**.
   offer, a value of the wrong type) before anything runs, and
   `StilFilterJson` saves filters and sorts as short JSON. The data grid's
   use of them follows.
+- **Stil for Blazor**: `StilCommand.SearchOnly`, for a command the command
+  palette lists only when a search finds it, such as the many sections of
+  a site's pages that would bury the pages in the full list. A recent
+  choice is still listed first.
 - **Stil for Blazor**: `StilFilterBuilder` and `StilSortBuilder`, to make
   those filters and sorts. The filter builder has a row per rule (a field,
   a comparison that fits its type, and the input for its value: text,
@@ -42,6 +46,12 @@ version could contain breaking changes; they are marked **Breaking**.
   click before WebAssembly has started opens it once it has, with what was
   typed meanwhile. Without JavaScript the search links go to a new "All
   pages" list, and the docs export fails if two pages share a title.
+  The search also finds the sections of each page ("virtual" finds Data
+  grid › Virtualization and goes there): the docs export writes their h2
+  and h3 headings to `search-index.json` and fails if one has no id. The
+  top bar stays at the top as you scroll again, a section a link goes to
+  stops below it, and between 992 and 1200 px the navbar's search is an
+  icon so the bar keeps one row.
 - **Docs**: a "Why Stil?" page, linked from the home page and the READMEs:
   what Stil does differently, each point with a link to where it can be
   checked, and when Stil may not be the right choice.
