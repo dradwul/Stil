@@ -8,7 +8,9 @@
 //     collection WebAssembly starts from), so the static copy starts like the real one;
 //   - for AI assistants (https://llmstxt.org/): every page as Markdown beside its HTML
 //     (components/buttons.md, and index.html.md for the home page), llms.txt, which links to them
-//     in the order of the sidebar with their descriptions, and llms-full.txt, every page in one file.
+//     in the order of the sidebar with their descriptions, and llms-full.txt, every page in one file;
+//   - search-index.json, the h2 and h3 headings of the sidebar's pages with their anchors, which the
+//     docs search (DocsSearch) lists when a search finds them.
 // The pages are rendered at http://localhost, so their addresses (canonical, og:url) are rewritten
 // to the site's public address, and <base href> to its path.
 //
@@ -56,6 +58,7 @@ try {
     }
 
     const llms = writeLlmsFiles(routes, pages);
+    const headings = writeSearchIndex(routes, pages);
 
     const notFound = await fetch(`${origin}/this-address-has-no-page`);
     if (notFound.status !== 404) {
@@ -67,6 +70,7 @@ try {
     const collections = await writeResourceCollections(pages);
     console.log(`Exported ${pages.length} pages, 404.html, sitemap.xml, robots.txt, ${aliases} alias files and ${collections} resource collection(s) for ${siteUrl}.`);
     console.log(`For AI assistants: ${pages.length} Markdown pages, llms.txt (${kilobytes(llms.index)}) and llms-full.txt (${kilobytes(llms.full)}).`);
+    console.log(`For the docs search: search-index.json, ${headings.count} headings (${kilobytes(headings.json)}).`);
 } finally {
     server.kill();
 }
@@ -251,6 +255,61 @@ function checkSearch(sections, allPages) {
             throw new Error(`The all-pages page does not link to ${route || 'the home page'}.`);
         }
     }
+}
+
+// The headings the docs search finds: each sidebar page's h2 and h3, without the live previews of
+// the examples (whose headings are the example's own) and the page's frame. Every one needs an id,
+// unique on its page, or the search would point nowhere: the export fails instead.
+function writeSearchIndex(routes, htmls) {
+    // Also the start cards (docs-paths) that end some pages: links on, not sections.
+    const skipped = ['docs-example-preview', 'docs-preview-frame', 'docs-theme-controls', 'docs-pager', 'docs-paths'];
+    const classes = node => (node.attrs?.class ?? '').split(/\s+/);
+    const textOf = node => node.text ?? (node.children ?? []).map(textOf).join('');
+    const problems = [];
+    const entries = [];
+    const sections = navSections(htmls[routes.indexOf('')]);
+    for (const { route, title: page } of sections.flatMap(section => section.links)) {
+        // The home page's headings are its two ways in, not sections to jump to.
+        if (route === '') {
+            continue;
+        }
+
+        const ids = new Set();
+        const visit = node => {
+            if (['nav', 'aside', 'dialog', 'template'].includes(node.tag) || classes(node).some(name => skipped.includes(name))) {
+                return;
+            }
+
+            if (node.tag === 'h2' || node.tag === 'h3') {
+                const title = textOf(node).replace(/\s+/g, ' ').trim();
+                const id = node.attrs.id;
+                if (!id) {
+                    problems.push(`${route}: the ${node.tag} "${title}" has no id.`);
+                } else if (ids.has(id)) {
+                    problems.push(`${route}: two headings have the id "${id}".`);
+                } else {
+                    ids.add(id);
+                    entries.push({ page, title, href: `${route}#${id}` });
+                }
+
+                return;
+            }
+
+            node.children?.forEach(visit);
+        };
+        const main = (function find(node) {
+            return node.tag === 'main' ? node : (node.children ?? []).map(find).find(Boolean);
+        })(parse(htmls[routes.indexOf(route)]));
+        main?.children.forEach(visit);
+    }
+
+    if (problems.length) {
+        throw new Error(`The docs search needs an id on every heading:\n${problems.join('\n')}`);
+    }
+
+    const json = JSON.stringify(entries);
+    write(join(wwwroot, 'search-index.json'), json);
+    return { count: entries.length, json };
 }
 
 // The sidebar's groups and the routes they link to, read from a rendered page.

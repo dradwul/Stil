@@ -200,7 +200,9 @@
 /* The docs search (DocsSearchLink): a link that looks like a search field and opens the command
    palette. Wide in the navbar on large screens, an icon beside the menu button on small ones (the
    navbar's end is folded away there), and large on the home page. */
-.docs-top { position: relative; }
+/* The top bar sticks (stil-sticky-top), which also places the icon. A section the search or a link
+   goes to stops below it. */
+:root { scroll-padding-block-start: 5rem; }
 
 .docs-search {
     display: inline-flex;
@@ -253,6 +255,22 @@
     .docs-search-wide { display: inline-flex; }
 
     .docs-search-icon { display: none; }
+}
+
+/* Between 992 and 1200 px the navbar has room for an icon only: its text stays for screen readers. */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .docs-search-wide { min-width: 0; padding: var(--stil-space-2); }
+
+    .docs-search-wide kbd { display: none; }
+
+    .docs-search-wide .docs-search-text {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
 }
 
 .docs-search-large {

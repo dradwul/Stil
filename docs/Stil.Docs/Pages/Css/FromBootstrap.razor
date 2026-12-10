@@ -3,11 +3,21 @@
 <DocsHeader Title="From Bootstrap" Eyebrow="Stil CSS"
             Description="Stil follows Bootstrap's names where it can, with a stil- prefix: what maps one to one, what differs, and what is not in Stil." />
 
-@* The guide is src/Stil.Css/MIGRATING-FROM-BOOTSTRAP.md, embedded, so GitHub and this page show the same text. *@
-<StilMarkdown Value="@Guide" />
+@* The guide is src/Stil.Css/MIGRATING-FROM-BOOTSTRAP.md, embedded, so GitHub and this page show the same text.
+   It is rendered as StilMarkdown renders it, with an id on each h2 (as GitHub makes them), so the
+   docs search and links can go to a section. *@
+<div class="stil-prose stil-markdown">@((MarkupString)Html)</div>
 
 @code {
-    private static readonly string Guide = Load();
+    private static readonly string Html = WithHeadingIds(StilMarkdownRenderer.ToHtml(Load()));
+
+    private static string WithHeadingIds(string html) =>
+        System.Text.RegularExpressions.Regex.Replace(html, "<h2>(.*?)</h2>", heading =>
+        {
+            var text = System.Text.RegularExpressions.Regex.Replace(heading.Groups[1].Value, "<[^>]+>", "");
+            var id = System.Text.RegularExpressions.Regex.Replace(System.Net.WebUtility.HtmlDecode(text).ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
+            return $"<h2 id=\"{id}\">{heading.Groups[1].Value}</h2>";
+        });
 
     private static string Load()
     {

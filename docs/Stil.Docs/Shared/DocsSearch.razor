@@ -15,7 +15,7 @@
     private DotNetObjectReference<DocsSearch>? _reference;
 
     /// <summary>Every docs page, in the order of the sidebar, grouped by its section.</summary>
-    internal static readonly IReadOnlyList<StilCommand> Commands =
+    internal static readonly IReadOnlyList<StilCommand> Pages =
     [
         .. DocsPages.Sections.SelectMany(section => section.Pages.Select(page => new StilCommand(page.Title, section.Title)
         {
@@ -25,17 +25,45 @@
         })),
     ];
 
+    // The pages, and once search-index.json has loaded, the sections of each page.
+    private IReadOnlyList<StilCommand> Commands { get; set; } = Pages;
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
             _reference = DotNetObjectReference.Create(this);
             // The text typed while waiting, or null when nobody asked for the search yet.
-            if (await JS.InvokeAsync<string?>("stilDocsSearch.connect", _reference) is { } typed)
+            var typed = await JS.InvokeAsync<string?>("stilDocsSearch.connect", _reference);
+            await LoadSectionsAsync();
+            if (typed is not null)
             {
                 await Open(typed);
             }
         }
+    }
+
+    // The docs export writes search-index.json: each page's h2 and h3 as [page, heading, address].
+    // They are listed only when a search finds them, under their page. The dev server has no
+    // export, so there the search has the pages only.
+    private async Task LoadSectionsAsync()
+    {
+        if (await JS.InvokeAsync<string[][]?>("stilDocsSearch.index") is not { Length: > 0 } index)
+        {
+            return;
+        }
+
+        Commands =
+        [
+            .. Pages,
+            .. index.Where(entry => entry.Length == 3).Select(entry => new StilCommand(entry[1], entry[0])
+            {
+                Href = entry[2],
+                Icon = StilIcons.ChevronRight,
+                SearchOnly = true,
+            }),
+        ];
+        StateHasChanged();
     }
 
     /// <summary>Opens the palette, with the given text already searched. Called by App.razor's script.</summary>

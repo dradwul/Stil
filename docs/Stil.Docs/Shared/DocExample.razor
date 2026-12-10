@@ -11,7 +11,7 @@
 <section class="docs-example" aria-label="@(Title ?? "Example")" data-example="@ExampleHtml.NameOf(Type)">
     @if (Title is not null)
     {
-        <h3 class="docs-example-title">@Title</h3>
+        <h3 id="@TitleId" class="docs-example-title">@Title</h3>
     }
     @if (ChildContent is not null)
     {
@@ -66,6 +66,10 @@
     /// <summary>A description above the example.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    // The title's anchor, such as example-row-editing, so the docs search can go to the example.
+    private string TitleId =>
+        "example-" + System.Text.RegularExpressions.Regex.Replace((Title ?? "").ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
 
     private string? Note => !_hasHtml || _failed
         ? "This example needs Stil for Blazor, so here is its Razor."

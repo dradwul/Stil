@@ -153,6 +153,18 @@
                     stopWaiting();
                     return asked;
                 },
+                // The headings the docs export indexed (search-index.json), as [page, heading, address]
+                // lists; null where there is none, as in the dev server.
+                async index() {
+                    try {
+                        const response = await fetch('search-index.json');
+                        if (!response.ok) return null;
+                        const entries = await response.json();
+                        return entries.map(entry => [entry.page, entry.title, entry.href]);
+                    } catch {
+                        return null;
+                    }
+                },
                 disconnect() {
                     dotnet = null;
                 },
