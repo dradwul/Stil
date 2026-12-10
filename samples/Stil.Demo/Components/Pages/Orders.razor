@@ -45,17 +45,13 @@
     </div>
 </div>
 
-@* Find orders: a filter built as data and applied to the grid's items as an expression tree. *@
-<details class="stil-card stil-card-body stil-mb-4">
-    <summary class="stil-fw-bold">Find orders</summary>
-    <StilFilterBuilder TItem="Order" Fields="_findFields" @bind-Filter="_find" Label="Show orders where" class="stil-mt-3" />
-</details>
-
-<StilDataGrid @ref="_grid" TItem="Order" Items="Found" EditMode="StilDataGridEditMode.Row" OnRowSave="SaveRowAsync" Filterable PageSize="10" PageSizeOptions="[10, 25, 50]"
+@* "Filter and sort" opens the filter and sort builders on the grid's columns; Shift and a click on a
+   header sorts by several columns. The layout saved below keeps both. *@
+<StilDataGrid @ref="_grid" TItem="Order" Items="_orders" EditMode="StilDataGridEditMode.Row" OnRowSave="SaveRowAsync" Filterable PageSize="10" PageSizeOptions="[10, 25, 50]"
               SelectionMode="StilSelectionMode.Multiple" @bind-SelectedItems="_selected" ItemKey="o => o.Id"
               RowClass="@(o => o.Status == OrderStatus.Cancelled ? "stil-text-muted" : null)" Caption="Orders, newest first"
               ShowExport ExportFileName="orders.csv" ResizableColumns ReorderableColumns ShowColumnChooser
-              Layout="_layout" LayoutChanged="SaveLayoutAsync" ShowGroupChooser @bind-GroupBy="_groupBy">
+              Layout="_layout" LayoutChanged="SaveLayoutAsync" ShowGroupChooser @bind-GroupBy="_groupBy" ShowFilterBuilder>
     <Toolbar>
         <span class="stil-text-muted">@(_selected.Count == 0 ? "Select orders to act on several at once." : $"{_selected.Count} selected")</span>
         @if (_selected.Count > 0)
@@ -156,20 +152,6 @@
 
 @code {
     private IReadOnlyList<Order> _orders = [];
-    private StilFilter? _find;
-
-    private static readonly StilFilterField<Order>[] _findFields =
-    [
-        StilFilterField<Order>.For("customer", "Customer", o => o.Customer),
-        StilFilterField<Order>.For("amount", "Amount", o => o.Amount),
-        StilFilterField<Order>.For("status", "Status", o => o.Status),
-        StilFilterField<Order>.For("date", "Order date", o => o.OrderDate),
-        StilFilterField<Order>.For("express", "Express", o => o.Express),
-    ];
-
-    private IReadOnlyList<Order> Found =>
-        _find is null ? _orders : [.. _find.ApplyTo(_orders.AsQueryable(), _findFields)];
-
     private IReadOnlyCollection<Order> _selected = [];
     private bool _editing;
     private Order _draft = new();
