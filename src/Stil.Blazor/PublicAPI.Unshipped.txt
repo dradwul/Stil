@@ -154,3 +154,23 @@ override Stil.Blazor.Components.StilSortBuilder<TItem>.OnParametersSet() -> void
 ~override Stil.Blazor.Components.StilSortBuilder<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 Stil.Blazor.Components.StilCommand.SearchOnly.get -> bool
 Stil.Blazor.Components.StilCommand.SearchOnly.init -> void
+Stil.Blazor.Components.StilDataGrid<TItem>.Filter.get -> Stil.Blazor.Components.StilFilter?
+Stil.Blazor.Components.StilDataGrid<TItem>.Filter.set -> void
+Stil.Blazor.Components.StilDataGrid<TItem>.FilterBuilderText.get -> string?
+Stil.Blazor.Components.StilDataGrid<TItem>.FilterBuilderText.set -> void
+Stil.Blazor.Components.StilDataGrid<TItem>.FilterChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Stil.Blazor.Components.StilFilter?>
+Stil.Blazor.Components.StilDataGrid<TItem>.FilterChanged.set -> void
+Stil.Blazor.Components.StilDataGrid<TItem>.FilterFields.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterField<TItem>!>?
+Stil.Blazor.Components.StilDataGrid<TItem>.FilterFields.set -> void
+Stil.Blazor.Components.StilDataGrid<TItem>.ShowFilterBuilder.get -> bool
+Stil.Blazor.Components.StilDataGrid<TItem>.ShowFilterBuilder.set -> void
+Stil.Blazor.Components.StilDataGrid<TItem>.Sorts.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilSort!>?
+Stil.Blazor.Components.StilDataGrid<TItem>.Sorts.set -> void
+Stil.Blazor.Components.StilDataGrid<TItem>.SortsChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilSort!>!>
+Stil.Blazor.Components.StilDataGrid<TItem>.SortsChanged.set -> void
+Stil.Blazor.Components.StilDataGridLayout.Filter.get -> Stil.Blazor.Components.StilFilter?
+Stil.Blazor.Components.StilDataGridLayout.Filter.init -> void
+Stil.Blazor.Components.StilDataGridLayout.Sorts.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilSort!>?
+Stil.Blazor.Components.StilDataGridLayout.Sorts.init -> void
+Stil.Blazor.Components.StilDataGridRequest<TItem>.Filter.get -> Stil.Blazor.Components.StilFilter?
+Stil.Blazor.Components.StilDataGridRequest<TItem>.Sorts.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilSort!>!

@@ -122,6 +122,21 @@ public class StilTreeGridTests
     }
 
     [Fact]
+    public void AFilterAndASortOfSeveralStepsWorkOnEachLevel()
+    {
+        using var context = new BunitContext();
+        var cut = Render(context, p => p
+            .Add(host => host.ExpandedLevels, 3)
+            .Add(host => host.Filter, new StilFilter { Rules = [new StilFilterRule { Field = "Name", Operator = StilFilterOperator.StartsWith, Value = "S" }] })
+            .Add(host => host.Sorts, [new StilSort("Amount", StilSortDirection.Descending), new StilSort("Name")]));
+
+        // Sales matches with all its rows; Servers keeps the rows above it. Each level is sorted by
+        // its own amount, largest first, then by name (Operations and Sales have none of their own).
+        cut.WaitForAssertion(() => Assert.Equal(
+            ["Operations 120", "IT 120", "Servers 120", "Sales 350", "Export 250", "Nordic 100"], Rows(cut)));
+    }
+
+    [Fact]
     public void ArrowKeysMoveBetweenRowsAndExpandThem()
     {
         using var context = new BunitContext();

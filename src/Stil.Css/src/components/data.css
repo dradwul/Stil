@@ -69,7 +69,13 @@
 
 .stil-data-grid-sort:hover > .stil-icon { opacity: 0.7; }
 
-th:is([aria-sort="ascending"], [aria-sort="descending"]) > .stil-data-grid-sort > .stil-icon { opacity: 1; }
+th:is([aria-sort="ascending"], [aria-sort="descending"], [data-stil-sorted]) > .stil-data-grid-sort > .stil-icon { opacity: 1; }
+
+/* A column's place in a sort of several columns. */
+.stil-data-grid-sort-order {
+    font-size: 0.75em;
+    font-weight: var(--stil-font-weight-bold);
+}
 
 .stil-text-end > .stil-data-grid-sort { flex-direction: row-reverse; }
 

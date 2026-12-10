@@ -173,7 +173,13 @@
     "Blank": "(Blank)",
     "Edit": "Edit",
     "Save": "Save",
-    "Cancel": "Cancel"
+    "Cancel": "Cancel",
+    "FilterAndSort": "Filter and sort",
+    "RulesInUseFormat": "{0} rules in use",
+    "SortAscendingFormat": "sort {0}, ascending",
+    "SortDescendingFormat": "sort {0}, descending",
+    "ClearFilterAndSort": "Clear filter and sort",
+    "Done": "Done"
   },
   "DateRange": {
     "Start": "From",

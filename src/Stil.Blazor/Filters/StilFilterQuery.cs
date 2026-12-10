@@ -241,14 +241,19 @@ internal static class StilFilterQuery
         var first = true;
         foreach (var sort in sorts.Where(sort => sort.Direction != StilSortDirection.None))
         {
-            var property = fields[sort.Field].Property;
-            var method = (first ? "OrderBy" : "ThenBy") + (sort.Direction == StilSortDirection.Descending ? "Descending" : "");
-            query = query.Provider.CreateQuery<TItem>(Expression.Call(
-                typeof(Queryable), method, [typeof(TItem), property.ReturnType], query.Expression, Expression.Quote(property)));
+            query = SortBy(query, fields[sort.Field], sort.Direction == StilSortDirection.Descending, thenBy: !first);
             first = false;
         }
 
         return query;
+    }
+
+    // One step of a sort: OrderBy, or ThenBy after an earlier step.
+    public static IQueryable<TItem> SortBy<TItem>(IQueryable<TItem> query, StilFilterField<TItem> field, bool descending, bool thenBy)
+    {
+        var method = (thenBy ? "ThenBy" : "OrderBy") + (descending ? "Descending" : "");
+        return query.Provider.CreateQuery<TItem>(Expression.Call(
+            typeof(Queryable), method, [typeof(TItem), field.Property.ReturnType], query.Expression, Expression.Quote(field.Property)));
     }
 
     private sealed class Rebinder(ParameterExpression parameter, Expression replacement) : ExpressionVisitor

@@ -44,7 +44,9 @@ public sealed class StilDataGridRequest<TItem>
         Func<IQueryable<TItem>, IReadOnlyDictionary<string, object?>>? aggregate = null,
         IReadOnlyList<string>? groupBy = null,
         Func<IQueryable<TItem>, IReadOnlyList<StilDataGridGroup>>? group = null,
-        bool includeGroups = false)
+        bool includeGroups = false,
+        StilFilter? filter = null,
+        IReadOnlyList<StilSort>? sorts = null)
     {
         StartIndex = startIndex;
         Count = count;
@@ -58,6 +60,8 @@ public sealed class StilDataGridRequest<TItem>
         GroupBy = groupBy ?? [];
         _group = group ?? (_ => []);
         _includeGroups = includeGroups;
+        Filter = filter;
+        Sorts = sorts ?? (sortBy is null || sortDirection == StilSortDirection.None ? [] : [new StilSort(sortBy, sortDirection)]);
     }
 
     /// <summary>The index of the first row to return.</summary>
@@ -66,10 +70,22 @@ public sealed class StilDataGridRequest<TItem>
     /// <summary>The number of rows to return, or null for all remaining rows.</summary>
     public int? Count { get; }
 
-    /// <summary>The Key of the sorted column, or null when the grid is not sorted.</summary>
+    /// <summary>The Key of the sorted column (the first of Sorts), or null when the grid is not sorted.</summary>
     public string? SortBy { get; }
 
     public StilSortDirection SortDirection { get; }
+
+    /// <summary>
+    /// Every step of the sort, the first step first: SortBy and SortDirection are the first.
+    /// ApplyFiltersAndSorting applies them all.
+    /// </summary>
+    public IReadOnlyList<StilSort> Sorts { get; }
+
+    /// <summary>
+    /// The grid's filter of rules and groups (StilDataGrid.Filter), or null when it has none.
+    /// ApplyFiltersAndSorting applies it with the column filters.
+    /// </summary>
+    public StilFilter? Filter { get; }
 
     /// <summary>The filter text per column Key, for columns that have a filter.</summary>
     public IReadOnlyDictionary<string, string> Filters { get; }
@@ -175,12 +191,22 @@ public enum StilFrozen
 
 /// <summary>
 /// A data grid's column layout as the user left it: the order of the columns (by Key), their widths
-/// (CSS lengths), the hidden columns and the sort. Save it (it serializes to JSON) and give it back
-/// with @bind-Layout to restore it.
+/// (CSS lengths), the hidden columns, the sort and the filter. Save it (it serializes to JSON) and
+/// give it back with @bind-Layout to restore it.
 /// </summary>
 public sealed record StilDataGridLayout(
     IReadOnlyList<string> Order,
     IReadOnlyDictionary<string, string> Widths,
     IReadOnlyList<string> Hidden,
     string? SortBy = null,
-    StilSortDirection SortDirection = StilSortDirection.None);
+    StilSortDirection SortDirection = StilSortDirection.None)
+{
+    /// <summary>
+    /// Every step of the sort; SortBy and SortDirection are the first. Null in a layout saved
+    /// before there were several steps, which then restores SortBy alone.
+    /// </summary>
+    public IReadOnlyList<StilSort>? Sorts { get; init; }
+
+    /// <summary>The filter of rules and groups (StilDataGrid.Filter), or null to leave the grid's filter as it is.</summary>
+    public StilFilter? Filter { get; init; }
+}

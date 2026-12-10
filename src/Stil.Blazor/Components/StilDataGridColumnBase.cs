@@ -123,6 +123,12 @@ public abstract class StilDataGridColumnBase<TItem> : ComponentBase, IDisposable
 
     internal virtual StilSortDirection InitialSortDirection => StilSortDirection.None;
 
+    /// <summary>The column as a field for a StilFilter and a StilSort, or null when its property cannot be compared.</summary>
+    internal virtual StilFilterField<TItem>? FilterField => null;
+
+    /// <summary>The filter builder offers the column.</summary>
+    internal virtual bool InFilterBuilder => false;
+
     internal virtual bool CanGroup => false;
 
     /// <summary>The column has an editor for a row being edited (EditMode).</summary>

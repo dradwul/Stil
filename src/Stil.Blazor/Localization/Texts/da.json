@@ -173,7 +173,13 @@
     "Blank": "(Tom)",
     "Edit": "Rediger",
     "Save": "Gem",
-    "Cancel": "Annuller"
+    "Cancel": "Annuller",
+    "FilterAndSort": "Filtrer og sortér",
+    "RulesInUseFormat": "{0} betingelser i brug",
+    "SortAscendingFormat": "sortering {0}, stigende",
+    "SortDescendingFormat": "sortering {0}, faldende",
+    "ClearFilterAndSort": "Ryd filter og sortering",
+    "Done": "Færdig"
   },
   "DateRange": {
     "Start": "Fra",

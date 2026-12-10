@@ -173,7 +173,13 @@
     "Blank": "(Tyhjä)",
     "Edit": "Muokkaa",
     "Save": "Tallenna",
-    "Cancel": "Peruuta"
+    "Cancel": "Peruuta",
+    "FilterAndSort": "Suodata ja lajittele",
+    "RulesInUseFormat": "{0} ehtoa käytössä",
+    "SortAscendingFormat": "lajittelu {0}, nouseva",
+    "SortDescendingFormat": "lajittelu {0}, laskeva",
+    "ClearFilterAndSort": "Tyhjennä suodatus ja lajittelu",
+    "Done": "Valmis"
   },
   "DateRange": {
     "Start": "Alkupäivä",

@@ -173,7 +173,13 @@
     "Blank": "(Tomt)",
     "Edit": "Redigera",
     "Save": "Spara",
-    "Cancel": "Avbryt"
+    "Cancel": "Avbryt",
+    "FilterAndSort": "Filtrera och sortera",
+    "RulesInUseFormat": "{0} villkor används",
+    "SortAscendingFormat": "sortering {0}, stigande",
+    "SortDescendingFormat": "sortering {0}, fallande",
+    "ClearFilterAndSort": "Rensa filter och sortering",
+    "Done": "Klar"
   },
   "DateRange": {
     "Start": "Från",

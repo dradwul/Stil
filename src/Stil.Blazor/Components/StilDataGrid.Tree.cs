@@ -72,9 +72,7 @@ public partial class StilDataGrid<TItem>
     private List<TItem> SortSiblings(IEnumerable<TItem>? items)
     {
         var list = items?.ToList() ?? [];
-        return _sortColumn is not null && _sortDirection != StilSortDirection.None
-            ? _sortColumn.ApplySort(list.AsQueryable(), _sortDirection == StilSortDirection.Descending).ToList()
-            : list;
+        return _sorts.Count == 0 ? list : ApplySorts(list.AsQueryable(), thenBy: false, []).ToList();
     }
 
     // Builds the tree, keeping the rows that match the filters with all rows below them, and the
@@ -82,7 +80,7 @@ public partial class StilDataGrid<TItem>
     private void BuildTree()
     {
         HashSet<object>? matches = null;
-        if (_filters.Any(f => !string.IsNullOrWhiteSpace(f.Value)))
+        if (HasFilters)
         {
             var all = new List<TItem>();
             Collect(Items, 0);

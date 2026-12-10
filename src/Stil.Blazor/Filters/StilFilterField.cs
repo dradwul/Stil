@@ -85,6 +85,14 @@ public sealed class StilFilterField<TItem>
         return new StilFilterField<TItem>(key, label, property, valueType, allowsEmpty, type, options);
     }
 
+    // True for the types For accepts without options: text, a number, a date, a bool or an enum.
+    internal static bool CanCompare(Type type)
+    {
+        var valueType = Nullable.GetUnderlyingType(type) ?? type;
+        return valueType == typeof(string) || valueType.IsEnum || valueType == typeof(bool) || NumberTypes.Contains(valueType)
+            || valueType == typeof(DateOnly) || valueType == typeof(DateTime) || valueType == typeof(DateTimeOffset);
+    }
+
     /// <summary>The name that rules and sorts use for the field, such as <c>amount</c>.</summary>
     public string Key { get; }
 

@@ -11,10 +11,22 @@
 </CascadingValue>
 
 <div @attributes="RootAttributes" class="@Classes("stil-data-grid", IsTree ? "stil-tree-grid" : null)" aria-busy="@StilCssClasses.AriaBool(_loading)">
-    @if (Toolbar is not null || ShowExport || ShowColumnChooser || (ShowGroupChooser && !IsTree) || Grouped)
+    @if (Toolbar is not null || ShowExport || ShowColumnChooser || (ShowGroupChooser && !IsTree) || Grouped || ShowFilterBuilder)
     {
         <div class="stil-data-grid-toolbar">
             @Toolbar
+            @if (ShowFilterBuilder)
+            {
+                <StilButton Variant="StilVariant.Secondary" Appearance="StilButtonAppearance.Outline" Size="StilSize.Small"
+                            class="stil-data-grid-filter" aria-haspopup="dialog" OnClick="OpenBuilders">
+                    <StilIcon Name="@StilIcons.Filter" /> @FilterBuilderLabel
+                    @if (RuleCount(ActiveFilter) is > 0 and var rules)
+                    {
+                        <StilBadge Variant="StilVariant.Primary" aria-hidden="true">@rules</StilBadge>
+                        <span class="stil-visually-hidden">@Format("DataGrid.RulesInUseFormat", rules)</span>
+                    }
+                </StilButton>
+            }
             @if (ShowGroupChooser && !IsTree)
             {
                 <StilPopover Text="@Localize(GroupByText, "DataGrid.GroupBy")" Title="@Localize(GroupByText, "DataGrid.GroupBy")" Size="StilSize.Small"
@@ -90,6 +102,22 @@
         </div>
     }
 
+    @if (ShowFilterBuilder)
+    {
+        @* The builders work on copies and raise new objects, which the grid applies as they come. *@
+        <StilDrawer @bind-Open="_buildersOpen" Position="StilDrawerPosition.End" Width="34rem" Title="@FilterBuilderLabel" class="stil-data-grid-builders">
+            <ChildContent>
+                <StilFilterBuilder TItem="TItem" Fields="FilterFieldList" Filter="_filter" FilterChanged="OnBuilderFilterAsync" />
+                <StilSortBuilder TItem="TItem" Fields="SortFieldList" Sorts="_sorts" SortsChanged="OnBuilderSortsAsync" class="stil-mt-4" />
+            </ChildContent>
+            <Footer>
+                <StilButton Variant="StilVariant.Secondary" Appearance="StilButtonAppearance.Outline" Disabled="@(_filter is null && _sorts.Count == 0)"
+                            OnClick="ClearFilterAndSortsAsync">@Localize(null, "DataGrid.ClearFilterAndSort")</StilButton>
+                <StilButton OnClick="() => _buildersOpen = false">@Localize(null, "DataGrid.Done")</StilButton>
+            </Footer>
+        </StilDrawer>
+    }
+
     <div class="@ScrollClass" style="@ScrollStyle" tabindex="@(Height is null ? null : 0)"
          role="@(Height is null ? null : "region")" aria-label="@(Height is null ? null : Caption ?? "Table")">
         <table class="@TableClass" role="@(IsTree ? "treegrid" : null)" @ref="_table">
@@ -109,14 +137,20 @@
                     @foreach (var column in _visible)
                     {
                         <th @key="column.ColumnKey" scope="col" class="@column.AlignClass" style="@WidthOf(column)" aria-sort="@AriaSort(column)"
-                            data-stil-column="@column.ColumnKey" data-stil-frozen="@column.FrozenValue"
+                            data-stil-sorted="@(SortIndex(column) >= 0 ? "" : null)" data-stil-column="@column.ColumnKey" data-stil-frozen="@column.FrozenValue"
                             data-stil-reorder="@(IsReorderable(column) ? "" : null)"
                             data-stil-min="@(IsResizable(column) ? column.MinWidth : null)" data-stil-max="@(IsResizable(column) ? column.MaxWidth : null)">
                             @if (column.CanSort)
                             {
-                                <button type="button" class="stil-data-grid-sort" @onclick="() => SortAsync(column)">
+                                @* A click sorts by the column alone; Shift and a click adds it to the sort. *@
+                                <button type="button" class="stil-data-grid-sort" @onclick="args => SortAsync(column, args.ShiftKey)">
                                     @column.DisplayTitle
                                     <StilIcon Name="@SortIcon(column)" />
+                                    @if (_sorts.Count > 1 && SortIndex(column) is >= 0 and var index)
+                                    {
+                                        <span class="stil-data-grid-sort-order" aria-hidden="true">@(index + 1)</span>
+                                        <span class="stil-visually-hidden">@SortOrderText(index)</span>
+                                    }
                                 </button>
                             }
                             else
@@ -250,7 +284,6 @@
     private readonly Dictionary<string, string> _widths = [];
     private readonly HashSet<string> _hidden = [];
     private StilDataGridLayout? _appliedLayout;
-    private string? _layoutSortKey;
     private ElementReference _table;
     private IJSObjectReference? _module;
     private readonly Dictionary<StilDataGridColumnBase<TItem>, string> _filters = [];
@@ -272,8 +305,17 @@
     private object? _editSnapshot;
     private bool _focusEditor;
     private readonly object _newRowKey = new();
-    private StilDataGridColumnBase<TItem>? _sortColumn;
-    private StilSortDirection _sortDirection;
+    // The sort, first step first, by column Key (or a FilterFields key); no step is None.
+    private IReadOnlyList<StilSort> _sorts = [];
+    private IReadOnlyList<StilSort>? _appliedSorts;
+    // The filter from the Filter parameter, the layout or the builder, applied with the column filters.
+    private StilFilter? _filter;
+    private StilFilter? _appliedFilter;
+    // The columns have registered, so the fields taken from them are all there (see AddColumn).
+    private bool _fieldsReady;
+    private bool _buildersOpen;
+    private IReadOnlyList<StilFilterField<TItem>> _columnFilterFields = [];
+    private IReadOnlyList<StilFilterField<TItem>> _columnSortFields = [];
     private int _pageNumber = 1;
     private int _pageSize;
     private int _total;
@@ -342,6 +384,47 @@
 
     [Parameter]
     public EventCallback<IReadOnlyList<string>> GroupByChanged { get; set; }
+
+    /// <summary>
+    /// A filter of rules and groups (StilFilter), applied with the column filters: a row must
+    /// match both. Supports two-way binding (@bind-Filter). Its rules name the columns' Keys, or
+    /// FilterFields. A filter that names an unknown field throws a StilFilterException, so check a
+    /// saved one with Validate before giving it to the grid.
+    /// </summary>
+    [Parameter]
+    public StilFilter? Filter { get; set; }
+
+    [Parameter]
+    public EventCallback<StilFilter?> FilterChanged { get; set; }
+
+    /// <summary>
+    /// The sort, one step per column Key, the first step first. Supports two-way binding
+    /// (@bind-Sorts). A click on a header sorts by that column alone; Shift and a click adds the
+    /// column to the sort, turns it around, or takes it out. When it is empty at the start, the
+    /// columns' InitialSort is used.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<StilSort>? Sorts { get; set; }
+
+    [Parameter]
+    public EventCallback<IReadOnlyList<StilSort>> SortsChanged { get; set; }
+
+    /// <summary>
+    /// The fields that Filter and Sorts can name, and that the builders offer. The default is the
+    /// columns bound to a property of text, a number, a date, a bool or an enum, with their Keys and
+    /// titles: for the filter those without Filterable="false", for the sort the sortable ones.
+    /// Give your own to filter or sort on properties that are not columns.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<StilFilterField<TItem>>? FilterFields { get; set; }
+
+    /// <summary>A button in the toolbar that opens the filter builder and the sort builder in a drawer.</summary>
+    [Parameter]
+    public bool ShowFilterBuilder { get; set; }
+
+    /// <summary>That button's text and the drawer's title. The default is the localized "Filter and sort".</summary>
+    [Parameter]
+    public string? FilterBuilderText { get; set; }
 
     /// <summary>Shows a Group by button in the toolbar that groups the rows by the columns the user picks.</summary>
     [Parameter]
@@ -563,37 +646,56 @@
             return;
         }
 
+        var sortsWaited = SortsWait;
         _columns.Add(column);
         UpdateVisible();
-        if (_layoutSortKey is not null && column.ColumnKey == _layoutSortKey)
+        if (sortsWaited && !SortsWait && !FilterWaits)
         {
-            // The saved layout's sort, now that its column is here.
-            _layoutSortKey = null;
-            _sortColumn = column;
-            _ = InvokeAsync(RefreshAsync);
+            // The sort's columns are all here now (as with a saved layout's sort): load the rows.
+            _ = InvokeAsync(() => ReloadAsync());
         }
-        else if (!_initialSortApplied && _sortColumn is null && column.InitialSortDirection != StilSortDirection.None)
+        else if (!_initialSortApplied && _sorts.Count == 0 && column.InitialSortDirection != StilSortDirection.None)
         {
             _initialSortApplied = true;
-            _sortColumn = column;
-            _sortDirection = column.InitialSortDirection;
-            _ = InvokeAsync(RefreshAsync);
+            _sorts = [new StilSort(column.ColumnKey, column.InitialSortDirection)];
+            _ = InvokeAsync(() => ReloadAsync(reportSorts: true));
         }
-        else if ((column.HasAggregate || _groupBy.Contains(column.ColumnKey)) && !_reloadQueued && !IsTree)
+        else if (!_reloadQueued && ((!IsTree && (column.HasAggregate || _groupBy.Contains(column.ColumnKey))) || WaitsForColumns))
         {
-            // The columns register after the first load, which therefore had no totals to compute
-            // and no columns to group by. Reload once all of them are in: after the current render.
-            // (A tree grid computes its totals when it renders them.)
+            // The columns register after the first load, which therefore had no totals to compute,
+            // no columns to group by, and no fields for the filter and the sort. Reload once all of
+            // them are in: after the current render. (A tree grid computes its totals when it
+            // renders them.)
             _reloadQueued = true;
-            _ = InvokeAsync(async () =>
-            {
-                await Task.Yield();
-                await RefreshAsync();
-            });
+            _ = InvokeAsync(() => ReloadAsync(afterRender: true));
         }
         else
         {
             StateHasChanged();
+        }
+    }
+
+    // A reload that nothing awaits: its errors, such as a filter naming an unknown field, go to
+    // the renderer as a lifecycle method's would, rather than nowhere.
+    private async Task ReloadAsync(bool afterRender = false, bool reportSorts = false)
+    {
+        try
+        {
+            if (afterRender)
+            {
+                await Task.Yield();
+                _fieldsReady = true;
+            }
+
+            await RefreshAsync();
+            if (reportSorts)
+            {
+                await SortsChanged.InvokeAsync(_sorts);
+            }
+        }
+        catch (Exception exception)
+        {
+            await DispatchExceptionAsync(exception);
         }
     }
 
@@ -606,12 +708,6 @@
 
         _filters.Remove(column);
         UpdateVisible();
-        if (ReferenceEquals(_sortColumn, column))
-        {
-            _sortColumn = null;
-            _sortDirection = StilSortDirection.None;
-        }
-
         StateHasChanged();
     }
 
@@ -624,17 +720,43 @@
             throw new InvalidOperationException("A StilTreeGrid takes its top-level rows from Items; load children with LoadChildren.");
         }
 
+        var reload = false;
+        var (layoutFilter, layoutSorts) = (false, false);
         if (Layout is not null && !ReferenceEquals(Layout, _appliedLayout))
         {
-            ApplyLayout(Layout);
+            (layoutFilter, layoutSorts) = ApplyLayout(Layout);
+            reload = layoutFilter || layoutSorts;
+        }
+
+        // The filter and the sort follow their parameters when those change, not on every render.
+        if (!ReferenceEquals(Filter, _appliedFilter))
+        {
+            _appliedFilter = Filter;
+            if (!ReferenceEquals(Filter, _filter))
+            {
+                _filter = Filter;
+                _pageNumber = 1;
+                reload = true;
+                layoutFilter = false;
+            }
+        }
+
+        if (Sorts is not null && !ReferenceEquals(Sorts, _appliedSorts))
+        {
+            _appliedSorts = Sorts;
+            if (!Sorts.SequenceEqual(_sorts))
+            {
+                _sorts = [.. Sorts.Where(sort => sort.Direction != StilSortDirection.None)];
+                _pageNumber = 1;
+                reload = true;
+                layoutSorts = false;
+            }
         }
 
         if (_pageSize == 0 || (PageSizeOptions is null && _pageSize != PageSize))
         {
             _pageSize = PageSize;
         }
-
-        var reload = false;
         if (GroupBy is not null && !ReferenceEquals(GroupBy, _appliedGroupBy))
         {
             _appliedGroupBy = GroupBy;
@@ -657,9 +779,43 @@
 
         if (reload)
         {
-            await RefreshAsync();
+            // The filter or the sort names columns that have not registered yet: they register
+            // during this render and then load the rows (AddColumn), so the rows are not loaded
+            // twice, the first time without the filter.
+            if (WaitsForColumns && _columns.Count == 0 && !IsTree)
+            {
+                _loading = true;
+            }
+            else
+            {
+                await RefreshAsync();
+            }
+        }
+
+        if (layoutFilter)
+        {
+            await FilterChanged.InvokeAsync(_filter);
+        }
+
+        if (layoutSorts)
+        {
+            await SortsChanged.InvokeAsync(_sorts);
         }
     }
+
+    // Before the columns have registered, a filter on their fields cannot be applied yet, and a
+    // sort may name a column that is not there yet.
+    private bool WaitsForColumns => SortsWait || FilterWaits;
+
+    private bool SortsWait => !_fieldsReady
+        && _sorts.Any(sort => !_columns.Any(c => c.ColumnKey == sort.Field) && FilterFields?.Any(f => f.Key == sort.Field) != true);
+
+    // A filter on the columns' fields waits for all of them, which AddColumn reloads after.
+    private bool FilterWaits => !_fieldsReady && FilterFields is null && _filter is { IsEmpty: false };
+
+    // The filter applied to the rows: none while it is empty or its fields are not all there yet.
+    private StilFilter? ActiveFilter =>
+        _filter is { IsEmpty: false } && (_fieldsReady || FilterFields is not null) ? _filter : null;
 
     /// <summary>Loads the rows again, for example after the data has changed.</summary>
     public Task RefreshAsync() => RefreshAsync(keepGroups: false);
@@ -746,8 +902,8 @@
         var request = new StilDataGridRequest<TItem>(
             startIndex,
             count,
-            _sortColumn?.ColumnKey,
-            _sortColumn is null ? StilSortDirection.None : _sortDirection,
+            _sorts.Count == 0 ? null : _sorts[0].Field,
+            _sorts.Count == 0 ? StilSortDirection.None : _sorts[0].Direction,
             _filters.Where(f => !string.IsNullOrWhiteSpace(f.Value)).ToDictionary(f => f.Key.ColumnKey, f => f.Value),
             ApplyFiltersAndSorting,
             cancellationToken,
@@ -755,7 +911,9 @@
             ComputeAggregates,
             GroupColumns.Select(c => c.ColumnKey).ToList(),
             query => ComputeGroups(query, custom: false),
-            withGroups);
+            withGroups,
+            ActiveFilter,
+            _sorts);
 
         if (ItemsProvider is not null)
         {
@@ -845,7 +1003,58 @@
             query = column.ApplyFilter(query, value);
         }
 
+        return ActiveFilter is { } filter ? filter.ApplyTo(query, FilterFieldList) : query;
+    }
+
+    private bool HasFilters => ActiveFilter is not null || _filters.Any(f => !string.IsNullOrWhiteSpace(f.Value));
+
+    // The sort's steps after the first ones (thenBy), leaving out the grouped columns, which the
+    // rows are sorted by already. A step names a sortable column, or one of FilterFields.
+    private IQueryable<TItem> ApplySorts(IQueryable<TItem> query, bool thenBy, IReadOnlyCollection<StilDataGridColumnBase<TItem>> grouped)
+    {
+        foreach (var sort in _sorts)
+        {
+            var descending = sort.Direction == StilSortDirection.Descending;
+            if (_columns.FirstOrDefault(c => c.ColumnKey == sort.Field && c.CanSort) is { } column)
+            {
+                if (grouped.Contains(column))
+                {
+                    continue;
+                }
+
+                query = column.ApplySort(query, descending, thenBy);
+            }
+            else if (FilterFields?.FirstOrDefault(f => f.Key == sort.Field) is { } field)
+            {
+                query = StilFilterQuery.SortBy(query, field, descending, thenBy);
+            }
+            else
+            {
+                continue;
+            }
+
+            thenBy = true;
+        }
+
         return query;
+    }
+
+    private IReadOnlyList<StilFilterField<TItem>> FilterFieldList =>
+        FilterFields ?? Reuse(ref _columnFilterFields, Ordered.Where(c => c.InFilterBuilder).Select(c => c.FilterField));
+
+    private IReadOnlyList<StilFilterField<TItem>> SortFieldList =>
+        FilterFields ?? Reuse(ref _columnSortFields, Ordered.Where(c => c.CanSort).Select(c => c.FilterField));
+
+    // The same list as before when the fields are the same, so the builders keep their state.
+    private static IReadOnlyList<StilFilterField<TItem>> Reuse(ref IReadOnlyList<StilFilterField<TItem>> cache, IEnumerable<StilFilterField<TItem>?> fields)
+    {
+        List<StilFilterField<TItem>> list = [.. fields.OfType<StilFilterField<TItem>>()];
+        if (!list.SequenceEqual(cache))
+        {
+            cache = list;
+        }
+
+        return cache;
     }
 
     private IQueryable<TItem> ApplyFiltersAndSorting(IQueryable<TItem> query)
@@ -859,12 +1068,7 @@
             query = groups[i].ApplySort(query, GroupDescending(groups[i]), thenBy: i > 0);
         }
 
-        if (_sortColumn is not null && _sortDirection != StilSortDirection.None && !groups.Contains(_sortColumn))
-        {
-            query = _sortColumn.ApplySort(query, _sortDirection == StilSortDirection.Descending, thenBy: groups.Count > 0);
-        }
-
-        return query;
+        return ApplySorts(query, thenBy: groups.Count > 0, groups);
     }
 
     private async ValueTask<ItemsProviderResult<Entry>> ProvideVirtualizedAsync(ItemsProviderRequest request)
@@ -909,49 +1113,103 @@
 
     // ----- Sorting, filtering and paging ------------------------------------------------------
 
-    private async Task SortAsync(StilDataGridColumnBase<TItem> column)
+    // Ascending, then descending, then unsorted. Without add, the column becomes the only step;
+    // with add (Shift), it is added at the end, or its step turns around or goes.
+    private async Task SortAsync(StilDataGridColumnBase<TItem> column, bool add)
     {
-        // Ascending, then descending, then unsorted.
-        if (ReferenceEquals(_sortColumn, column))
+        var index = SortIndex(column);
+        List<StilSort> sorts = add || (_sorts.Count == 1 && index == 0) ? [.. _sorts] : [];
+        index = sorts.FindIndex(sort => sort.Field == column.ColumnKey);
+        if (index < 0)
         {
-            _sortDirection = _sortDirection switch
-            {
-                StilSortDirection.Ascending => StilSortDirection.Descending,
-                StilSortDirection.Descending => StilSortDirection.None,
-                _ => StilSortDirection.Ascending
-            };
-            if (_sortDirection == StilSortDirection.None)
-            {
-                _sortColumn = null;
-            }
+            sorts.Add(new StilSort(column.ColumnKey));
+        }
+        else if (sorts[index].Direction == StilSortDirection.Ascending)
+        {
+            sorts[index] = sorts[index] with { Direction = StilSortDirection.Descending };
         }
         else
         {
-            _sortColumn = column;
-            _sortDirection = StilSortDirection.Ascending;
+            sorts.RemoveAt(index);
         }
 
+        await SetSortsAsync(sorts);
+    }
+
+    private async Task SetSortsAsync(IReadOnlyList<StilSort> sorts)
+    {
+        _sorts = sorts;
+        _initialSortApplied = true;
         _pageNumber = 1;
         await RefreshAsync();
+        await SortsChanged.InvokeAsync(_sorts);
         await NotifyLayoutAsync();
     }
 
-    private string? AriaSort(StilDataGridColumnBase<TItem> column)
+    private int SortIndex(StilDataGridColumnBase<TItem> column)
     {
-        if (!column.CanSort)
+        for (var i = 0; i < _sorts.Count; i++)
         {
-            return null;
+            if (_sorts[i].Field == column.ColumnKey)
+            {
+                return i;
+            }
         }
 
-        return ReferenceEquals(_sortColumn, column) && _sortDirection != StilSortDirection.None
-            ? (_sortDirection == StilSortDirection.Ascending ? "ascending" : "descending")
-            : "none";
+        return -1;
     }
 
+    private bool SortsDescending(StilDataGridColumnBase<TItem> column) =>
+        SortIndex(column) is >= 0 and var index && _sorts[index].Direction == StilSortDirection.Descending;
+
+    // Only the first step's column has aria-sort (the pattern allows one); the others say their
+    // place in the sort in their buttons.
+    private string? AriaSort(StilDataGridColumnBase<TItem> column) => !column.CanSort
+        ? null
+        : SortIndex(column) == 0 ? (SortsDescending(column) ? "descending" : "ascending") : "none";
+
     private string SortIcon(StilDataGridColumnBase<TItem> column) =>
-        ReferenceEquals(_sortColumn, column) && _sortDirection == StilSortDirection.Descending
-            ? StilIcons.ChevronDown
-            : StilIcons.ChevronUp;
+        SortsDescending(column) ? StilIcons.ChevronDown : StilIcons.ChevronUp;
+
+    private string SortOrderText(int index) => Format(
+        _sorts[index].Direction == StilSortDirection.Descending ? "DataGrid.SortDescendingFormat" : "DataGrid.SortAscendingFormat", index + 1);
+
+    private string Format(string key, object value) =>
+        string.Format(System.Globalization.CultureInfo.CurrentCulture, Localize(null, key), value);
+
+    // ----- The filter and sort builders ----------------------------------------------------------
+
+    private string FilterBuilderLabel => Localize(FilterBuilderText, "DataGrid.FilterAndSort");
+
+    private void OpenBuilders()
+    {
+        // The rows' filter may name columns the grid has had since its first render.
+        _fieldsReady = true;
+        _buildersOpen = true;
+    }
+
+    private static int RuleCount(StilFilter? filter) => filter is null
+        ? 0
+        : (filter.Rules ?? []).Count(rule => rule.IsComplete) + (filter.Groups ?? []).Sum(RuleCount);
+
+    private async Task OnBuilderFilterAsync(StilFilter filter)
+    {
+        _filter = filter;
+        _pageNumber = 1;
+        await RefreshAsync();
+        await FilterChanged.InvokeAsync(_filter);
+        await NotifyLayoutAsync();
+    }
+
+    private Task OnBuilderSortsAsync(IReadOnlyList<StilSort> sorts) =>
+        SetSortsAsync([.. sorts.Where(sort => sort.Direction != StilSortDirection.None)]);
+
+    private async Task ClearFilterAndSortsAsync()
+    {
+        _filter = null;
+        await FilterChanged.InvokeAsync(null);
+        await SetSortsAsync([]);
+    }
 
     private string FilterValue(StilDataGridColumnBase<TItem> column) =>
         _filters.TryGetValue(column, out var value) ? value : "";
@@ -1344,8 +1602,7 @@
         .ToList();
 
     // Groups follow the sort direction when the grid is sorted by their column.
-    private bool GroupDescending(StilDataGridColumnBase<TItem> column) =>
-        ReferenceEquals(_sortColumn, column) && _sortDirection == StilSortDirection.Descending;
+    private bool GroupDescending(StilDataGridColumnBase<TItem> column) => SortsDescending(column);
 
     // The columns a group header's text spans: those before the first column with a total.
     private int GroupSpan
@@ -1847,10 +2104,15 @@
         Ordered.Select(c => c.ColumnKey).ToList(),
         new Dictionary<string, string>(_widths),
         _hidden.ToList(),
-        _sortColumn?.ColumnKey,
-        _sortColumn is null ? StilSortDirection.None : _sortDirection);
+        _sorts.Count == 0 ? null : _sorts[0].Field,
+        _sorts.Count == 0 ? StilSortDirection.None : _sorts[0].Direction)
+    {
+        Sorts = [.. _sorts],
+        Filter = _filter?.Clone(),
+    };
 
-    private void ApplyLayout(StilDataGridLayout layout)
+    // Whether the layout changed the filter and the sort.
+    private (bool Filter, bool Sorts) ApplyLayout(StilDataGridLayout layout)
     {
         _appliedLayout = layout;
         _order = layout.Order.ToList();
@@ -1864,14 +2126,24 @@
         _hidden.UnionWith(layout.Hidden);
         UpdateVisible();
 
-        if (layout.SortBy is { } sortBy && layout.SortDirection != StilSortDirection.None)
+        // A layout saved before Sorts has only SortBy; one without a filter leaves the filter alone.
+        IReadOnlyList<StilSort>? sorts = layout.Sorts is { } steps
+            ? [.. steps.Where(sort => sort.Direction != StilSortDirection.None)]
+            : layout.SortBy is { } sortBy && layout.SortDirection != StilSortDirection.None ? [new StilSort(sortBy, layout.SortDirection)] : null;
+        var sortsChanged = sorts is not null && !sorts.SequenceEqual(_sorts);
+        if (sorts is not null)
         {
             _initialSortApplied = true;
-            _sortDirection = layout.SortDirection;
-            var column = _columns.FirstOrDefault(c => c.ColumnKey == sortBy);
-            _sortColumn = column;
-            _layoutSortKey = column is null ? sortBy : null;
+            _sorts = sorts;
         }
+
+        var filterChanged = layout.Filter is not null && !ReferenceEquals(layout.Filter, _filter);
+        if (filterChanged)
+        {
+            _filter = layout.Filter;
+        }
+
+        return (filterChanged, sortsChanged);
     }
 
     private async Task NotifyLayoutAsync()
@@ -1950,6 +2222,11 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+        {
+            _fieldsReady = true;
+        }
+
         if (_focusRowPending)
         {
             _focusRowPending = false;

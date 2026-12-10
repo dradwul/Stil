@@ -252,12 +252,22 @@ such as an EF Core `DbSet`.
 
 | Component | Parameters |
 | --- | --- |
-| `StilDataGrid<TItem>` | `Items` or `ItemsProvider`, `Columns`, `Toolbar`, `ResizableColumns`, `ReorderableColumns`, `ShowColumnChooser`, `@bind-Layout` (`StilDataGridLayout`: order, widths, hidden columns, sort; save it to keep the user's layout), `EditMode` (Row or Cell, with `StilDataGridEditColumn`, `OnRowSave` returning false to keep editing, `OnRowCancel`, `AddRowAsync()`; columns have `Editable` and `EditTemplate`), `@bind-GroupBy` and `ShowGroupChooser` (group headers with counts and totals that collapse and expand; `ExpandAllGroupsAsync()`, `CollapseAllGroupsAsync()`), `ShowExport`/`ExportFileName` (a CSV download of the filtered rows; `ExportCsvAsync()` returns the text), `TotalText`, `PageSize` (default 10; 0 shows every row), `PageSizeOptions`, `Filterable`, `SelectionMode` (None, Single, Multiple) with `@bind-SelectedItem` or `@bind-SelectedItems`, `ItemKey`, `OnRowClick`, `RowClass`, `Virtualize` with `Height` and `ItemSize`, `Caption`, `Striped`, `Compact`, `Bordered`, `EmptyContent`, and texts for translation (`EmptyText`, `LoadingText`, `SummaryFormat`, `FilterPlaceholder`, …). `RefreshAsync()` reloads the rows. |
+| `StilDataGrid<TItem>` | `Items` or `ItemsProvider`, `Columns`, `Toolbar`, `ResizableColumns`, `ReorderableColumns`, `ShowColumnChooser`, `@bind-Layout` (`StilDataGridLayout`: order, widths, hidden columns, sort and filter; save it to keep the user's layout), `@bind-Filter` (a `StilFilter`, with the column filters), `@bind-Sorts` (every step of the sort), `FilterFields` (default: the columns), `ShowFilterBuilder` (a "Filter and sort" button that opens both builders in a drawer), `EditMode` (Row or Cell, with `StilDataGridEditColumn`, `OnRowSave` returning false to keep editing, `OnRowCancel`, `AddRowAsync()`; columns have `Editable` and `EditTemplate`), `@bind-GroupBy` and `ShowGroupChooser` (group headers with counts and totals that collapse and expand; `ExpandAllGroupsAsync()`, `CollapseAllGroupsAsync()`), `ShowExport`/`ExportFileName` (a CSV download of the filtered rows; `ExportCsvAsync()` returns the text), `TotalText`, `PageSize` (default 10; 0 shows every row), `PageSizeOptions`, `Filterable`, `SelectionMode` (None, Single, Multiple) with `@bind-SelectedItem` or `@bind-SelectedItems`, `ItemKey`, `OnRowClick`, `RowClass`, `Virtualize` with `Height` and `ItemSize`, `Caption`, `Striped`, `Compact`, `Bordered`, `EmptyContent`, and texts for translation (`EmptyText`, `LoadingText`, `SummaryFormat`, `FilterPlaceholder`, …). `RefreshAsync()` reloads the rows. |
 | `StilDataGridColumn<TItem, TValue>` | `Property`, `Title` (default: the property name), `Format`, `Aggregate` (Sum, Average, Count, Min, Max in a totals row), `Frozen` (Start, End), `Resizable`, `Reorderable`, `Hideable`, `MinWidth`, `MaxWidth`, `AggregateValue`, `AggregateFormat`, `ExportValue`, `Exportable`, `Template`, `Sortable` (default true), `Filterable` (default: the grid's), `InitialSort`, `Align`, `Width`, `Class`, `Key`, `TrueText`/`FalseText` |
 | `StilDataGridTemplateColumn<TItem>` | Custom content (`context` is the row), `Title`, `Align`, `Width`, `AggregateValue`, `ExportValue` (exported only when set). Not sortable or filterable. |
 
-- **Sorting:** clicking a header sorts ascending, then descending, then not at
-  all. The header has `aria-sort`.
+- **Sorting:** clicking a header sorts by that column alone: ascending, then
+  descending, then not at all. Shift and a click (or Shift and Enter) adds the
+  column to the sort, turns it around, or takes it out, and each sorted header
+  shows its place. The first column's header has `aria-sort`; the others say
+  their place in their buttons ("sort 2, descending").
+- **Filter and sort builders:** `@bind-Filter` takes a `StilFilter` of rules
+  and groups (see [Filters and sorting](#filters-and-sorting)) on the columns'
+  Keys, applied with the column filters, and `@bind-Sorts` every step of the
+  sort. `ShowFilterBuilder` adds a "Filter and sort" button that opens both
+  builders in a drawer, with the columns as their fields; `FilterFields`
+  gives other ones. A filter naming a field the grid does not have throws a
+  `StilFilterException`: check a saved one with `Validate` first.
 - **Filters:** text columns get a case-insensitive "contains" filter that waits
   for typing to pause. Enum and bool columns get a choice. Other types cannot be
   filtered.
@@ -266,8 +276,9 @@ such as an EF Core `DbSet`.
   selects every row on the page. Set `ItemKey` when rows are new objects on
   every load, so the selection is kept.
 - **Server-side data:** `ItemsProvider` receives a `StilDataGridRequest` with
-  `StartIndex`, `Count`, `SortBy`, `SortDirection`, `Filters` and a
-  `CancellationToken`. For an `IQueryable`, let the grid build the query:
+  `StartIndex`, `Count`, `SortBy`, `SortDirection`, `Sorts`, `Filters`,
+  `Filter` and a `CancellationToken`. For an `IQueryable`, let the grid build
+  the query; `ApplyFiltersAndSorting` applies all of them:
 
 ```csharp
 private async Task<StilDataGridResult<Order>> LoadOrders(StilDataGridRequest<Order> request)

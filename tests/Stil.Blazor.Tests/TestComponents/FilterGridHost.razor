@@ -1,0 +1,43 @@
+@* A data grid of orders with a bound filter, sort and layout, and the builders in the toolbar. *@
+<StilDataGrid @ref="Grid" TItem="GridOrder" Items="Items" ItemsProvider="ItemsProvider" PageSize="50" Filterable="Filterable"
+              @bind-Filter="Filter" @bind-Sorts="Sorts" @bind-Layout="Layout" FilterFields="FilterFields" ShowFilterBuilder="true">
+    <Columns>
+        <StilDataGridColumn Property="o => o.Id" Title="Order" Format="#0" InitialSort="InitialSort" />
+        <StilDataGridColumn Property="o => o.Customer" />
+        <StilDataGridColumn Property="o => o.Status" />
+        <StilDataGridColumn Property="o => o.Paid" Sortable="false" />
+        <StilDataGridColumn Property="o => o.Amount" Align="StilTextAlign.End" Format="0.00" Filterable="false" />
+        <StilDataGridTemplateColumn Title="Actions">
+            <button type="button">Edit @context.Id</button>
+        </StilDataGridTemplateColumn>
+    </Columns>
+</StilDataGrid>
+
+@code {
+    public StilDataGrid<GridOrder> Grid { get; private set; } = default!;
+
+    [Parameter]
+    public IEnumerable<GridOrder>? Items { get; set; }
+
+    [Parameter]
+    public Func<StilDataGridRequest<GridOrder>, Task<StilDataGridResult<GridOrder>>>? ItemsProvider { get; set; }
+
+    [Parameter]
+    public bool Filterable { get; set; }
+
+    [Parameter]
+    public StilSortDirection InitialSort { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<StilFilterField<GridOrder>>? FilterFields { get; set; }
+
+    [Parameter]
+    public StilFilter? Filter { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<StilSort>? Sorts { get; set; }
+
+    [Parameter]
+    public StilDataGridLayout? Layout { get; set; }
+
+}

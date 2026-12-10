@@ -87,6 +87,32 @@ public sealed class StilDataGridColumn<TItem, TValue> : StilDataGridColumnBase<T
 
     internal override StilSortDirection InitialSortDirection => InitialSort;
 
+    private StilFilterField<TItem>? _field;
+    private (object? Property, string Key, string Label) _fieldFor;
+
+    // Made again only when the property, the Key or the title changes, so the builders keep their fields.
+    internal override StilFilterField<TItem>? FilterField
+    {
+        get
+        {
+            if (Property is null || ColumnKey.Length == 0 || !StilFilterField<TItem>.CanCompare(typeof(TValue)))
+            {
+                return null;
+            }
+
+            var current = ((object?)Property, ColumnKey, DisplayTitle);
+            if (_field is null || !_fieldFor.Equals(current))
+            {
+                _field = StilFilterField<TItem>.For(ColumnKey, DisplayTitle, Property);
+                _fieldFor = current;
+            }
+
+            return _field;
+        }
+    }
+
+    internal override bool InFilterBuilder => Filterable != false && FilterField is not null;
+
     internal override bool CanGroup => Groupable;
 
     private static bool IsNumber => ValueType == typeof(int) || ValueType == typeof(long) || ValueType == typeof(short)

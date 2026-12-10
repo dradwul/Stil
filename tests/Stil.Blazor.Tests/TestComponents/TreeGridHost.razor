@@ -1,6 +1,6 @@
 @* A tree grid of budget lines: divisions with departments, rolled up into totals. *@
 <StilTreeGrid @ref="Grid" TItem="BudgetLine" Items="Items" Children="Children" LoadChildren="LoadChildren"
-              ExpandedLevels="ExpandedLevels" Filterable="Filterable" ItemKey="l => l.Name" Caption="Budget">
+              ExpandedLevels="ExpandedLevels" Filterable="Filterable" Filter="Filter" Sorts="Sorts" ItemKey="l => l.Name" Caption="Budget">
     <Columns>
         <StilDataGridColumn Property="l => l.Name" Title="Cost centre" />
         <StilDataGridColumn Property="l => l.Amount" Format="N0" Aggregate="StilAggregate.Sum" Align="StilTextAlign.End" />
@@ -9,6 +9,12 @@
 
 @code {
     public StilTreeGrid<BudgetLine> Grid { get; private set; } = default!;
+
+    [Parameter]
+    public StilFilter? Filter { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<StilSort>? Sorts { get; set; }
 
     [Parameter]
     public List<BudgetLine> Items { get; set; } = [];

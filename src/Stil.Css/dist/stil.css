@@ -2664,8 +2664,13 @@
     opacity: .7;
   }
 
-  th:is([aria-sort="ascending"], [aria-sort="descending"]) > .stil-data-grid-sort > .stil-icon {
+  th:is([aria-sort="ascending"], [aria-sort="descending"], [data-stil-sorted]) > .stil-data-grid-sort > .stil-icon {
     opacity: 1;
+  }
+
+  .stil-data-grid-sort-order {
+    font-size: .75em;
+    font-weight: var(--stil-font-weight-bold);
   }
 
   .stil-text-end > .stil-data-grid-sort {
