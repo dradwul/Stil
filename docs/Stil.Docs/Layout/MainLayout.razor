@@ -6,28 +6,35 @@
 @* The color mode is on <html>: App.razor's script sets it from storage before the page shows. *@
 <StilThemeProvider class="docs-shell">
     <a class="stil-visually-hidden-focusable docs-skip" href="#main">Skip to content</a>
-    <StilNavbar Sticky CollapseBelow="StilBreakpoint.Large">
-        @* The navbar makes the brand its home link; the logo is named "Stil". *@
-        <Brand>
-            <BrandLogo Width="58" Height="28" />
-        </Brand>
-        <ChildContent>
-            <StilNav Label="Main">
-                <StilNavLink Href="" Match="NavLinkMatch.All">Docs</StilNavLink>
-                <StilNavLink Href="components/buttons">Components</StilNavLink>
-                <StilNavLink Href="new-app">New app</StilNavLink>
-                <StilNavLink Href="theme-builder">Theme builder</StilNavLink>
-                <StilNavLink Href="https://github.com/dradwul/Stil" Icon="@StilIcons.External">GitHub</StilNavLink>
-            </StilNav>
-            <div class="docs-mobile-nav">
-                <DocsNav />
-            </div>
-        </ChildContent>
-        <End>
-            <StilLanguageSelector Cultures="Languages" Size="StilSize.Small" AlignEnd />
-            <StilSelect TValue="StilThemeMode" Value="_mode" ValueChanged="SetModeAsync" Size="StilSize.Small" aria-label="Color mode" />
-        </End>
-    </StilNavbar>
+    @* The top bar sticks as a whole, so the search icon beside the menu button (small screens only,
+       where the navbar's own end is folded away) stays with it. *@
+    <div class="docs-top stil-sticky-top">
+        <StilNavbar CollapseBelow="StilBreakpoint.Large">
+            @* The navbar makes the brand its home link; the logo is named "Stil". *@
+            <Brand>
+                <BrandLogo Width="58" Height="28" />
+            </Brand>
+            <ChildContent>
+                <StilNav Label="Main">
+                    <StilNavLink Href="" Match="NavLinkMatch.All">Docs</StilNavLink>
+                    <StilNavLink Href="components/buttons">Components</StilNavLink>
+                    <StilNavLink Href="new-app">New app</StilNavLink>
+                    <StilNavLink Href="theme-builder">Theme builder</StilNavLink>
+                    <StilNavLink Href="https://github.com/dradwul/Stil" Icon="@StilIcons.External">GitHub</StilNavLink>
+                </StilNav>
+                <div class="docs-mobile-nav">
+                    <DocsNav />
+                </div>
+            </ChildContent>
+            <End>
+                <DocsSearchLink />
+                <StilLanguageSelector Cultures="Languages" Size="StilSize.Small" AlignEnd />
+                <StilSelect TValue="StilThemeMode" Value="_mode" ValueChanged="SetModeAsync" Size="StilSize.Small" aria-label="Color mode" />
+            </End>
+        </StilNavbar>
+        <DocsSearchLink Kind="DocsSearchKind.Icon" />
+    </div>
+    <DocsSearch />
 
     <div class="docs-body">
         <aside class="docs-sidebar" aria-label="Documentation">

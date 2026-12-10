@@ -1,0 +1,27 @@
+@page "/all-pages"
+
+@* Every docs page by section, from DocsPages like the sidebar. The search links (DocsSearchLink)
+   come here when there is no JavaScript to open the search, or WebAssembly is slow to start. *@
+<DocsHeader Title="All pages"
+            Description="Every page of the Stil docs, by section: the guides, Stil CSS, and the components." />
+
+<p>
+    To jump straight to a page, press <kbd>Ctrl</kbd> <kbd>K</kbd> (<kbd>⌘</kbd> <kbd>K</kbd> on a Mac) or
+    <kbd>/</kbd> and type a few letters of what you are looking for.
+</p>
+
+@foreach (var section in DocsPages.Sections)
+{
+    <h2 id="@Anchor(section.Title)">@section.Title</h2>
+    <ul class="docs-all-pages">
+        @foreach (var link in section.Pages)
+        {
+            <li><a href="@(link.Href.Length == 0 ? "./" : link.Href)">@link.Title</a></li>
+        }
+    </ul>
+}
+
+@code {
+    private static string Anchor(string title) =>
+        string.Join('-', title.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries)).Replace("?", "");
+}

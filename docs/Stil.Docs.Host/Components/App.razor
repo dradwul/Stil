@@ -45,11 +45,17 @@
         // then, links load the next page's HTML like any static site.
         (() => {
             const events = ['pointermove', 'pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll', 'focusin'];
+            let started = false;
             const start = () => {
+                if (started) return;
+                started = true;
                 events.forEach(name => removeEventListener(name, start, true));
                 Blazor.start();
             };
             events.forEach(name => addEventListener(name, start, { capture: true, passive: true }));
+            // For the docs search, whose link can be clicked with no pointer or key first (a
+            // screen reader's click).
+            window.stilDocsStart = start;
 
             // WebAssembly renders the examples again, with their code closed. So the code panels the
             // visitor opened before that are noted here, and DocExample opens them again
@@ -65,6 +71,113 @@
             window.stilDocsCodeOpened = name => {
                 taken.add(name);
                 return opened.delete(name);
+            };
+        })();
+
+        // The docs search (DocsSearch). Its links (data-docs-search) go to the list of all pages, so
+        // they work without JavaScript; here a click on one, Ctrl+K (Cmd+K) or "/" opens the search
+        // instead. Before WebAssembly has started, the wish is kept, with the keys typed after it,
+        // and DocsSearch opens the search with them when it connects; if that takes too long, the
+        // list of all pages opens.
+        (() => {
+            let dotnet = null;
+            let waiting = false;
+            let typed = '';
+            let timer = 0;
+            // The link that asked while waiting. WebAssembly renders the page again when it starts
+            // and moves the focus to the heading, so the closed search would leave it there: the
+            // same link (found again by its kind) gets it back instead.
+            let returnTo = null;
+            const links = () => document.querySelectorAll('[data-docs-search]');
+            const busy = on => links().forEach(link => on ? link.setAttribute('aria-busy', 'true') : link.removeAttribute('aria-busy'));
+            const stopWaiting = () => {
+                waiting = false;
+                typed = '';
+                clearTimeout(timer);
+                busy(false);
+            };
+            const open = link => {
+                if (dotnet) {
+                    dotnet.invokeMethodAsync('Open', '');
+                } else if (!waiting) {
+                    waiting = true;
+                    returnTo = link ? [...link.classList].find(name => name.startsWith('docs-search-')) : null;
+                    window.stilDocsStart?.();
+                    busy(true);
+                    timer = setTimeout(() => {
+                        const href = document.querySelector('[data-docs-search]')?.href;
+                        stopWaiting();
+                        if (href) location.href = href;
+                    }, 8000);
+                }
+            };
+
+            addEventListener('click', event => {
+                const link = event.target.closest?.('[data-docs-search]');
+                if (link && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+                    event.preventDefault();
+                    open(link);
+                }
+            }, true);
+
+            addEventListener('keydown', event => {
+                if (waiting) {
+                    if (event.key === 'Escape') {
+                        stopWaiting();
+                    } else if (event.key === 'Backspace') {
+                        typed = typed.slice(0, -1);
+                    } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                        typed += event.key;
+                    } else {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    return;
+                }
+
+                const inField = event.target.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+                const commandK = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
+                // Once DocsSearch has connected, the palette has its own Ctrl+K.
+                if ((commandK && !dotnet) || (event.key === '/' && !inField && !event.ctrlKey && !event.metaKey && !event.altKey)) {
+                    event.preventDefault();
+                    open();
+                }
+            }, true);
+
+            window.stilDocsSearch = {
+                // Returns the text typed while waiting, or null when nobody asked for the search.
+                connect(reference) {
+                    dotnet = reference;
+                    const asked = waiting ? typed : null;
+                    stopWaiting();
+                    return asked;
+                },
+                disconnect() {
+                    dotnet = null;
+                },
+                // Puts the text in the open palette's search field; false while it is not open yet.
+                fill(text) {
+                    const input = document.querySelector('dialog[open] .stil-command-input');
+                    if (!input) return false;
+                    if (returnTo) {
+                        const kind = returnTo;
+                        returnTo = null;
+                        const page = location.href;
+                        // Only when the search was closed, not when it went to another page, whose
+                        // heading has the focus by then.
+                        input.closest('dialog').addEventListener('close', () => setTimeout(() => {
+                            if (location.href === page) document.querySelector(`[data-docs-search].${kind}`)?.focus();
+                        }, 300), { once: true });
+                    }
+
+                    if (text) {
+                        input.value = text;
+                        input.dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+
+                    return true;
+                },
             };
         })();
     </script>

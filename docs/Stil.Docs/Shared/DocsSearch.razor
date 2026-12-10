@@ -1,0 +1,78 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@* The docs search: every page in DocsPages, with its section and keywords, in Stil's own command
+   palette. It opens with Ctrl+K (Cmd+K), "/" or a DocsSearchLink (in the navbar, beside the menu
+   button on small screens, and on the home page). App.razor's script turns those keys and clicks
+   into opening it, and keeps one that comes before WebAssembly has started (with the keys typed
+   after it) until this component connects. It sits outside the navbar, whose collapsed part is
+   hidden on small screens and would hide the dialog with it. *@
+<StilCommandPalette @ref="_palette" Commands="Commands" ShowButton="false" RecentKey="stil-docs-recent"
+                    Label="Search the docs" Placeholder="Search pages and components" />
+
+@code {
+    private StilCommandPalette? _palette;
+    private DotNetObjectReference<DocsSearch>? _reference;
+
+    /// <summary>Every docs page, in the order of the sidebar, grouped by its section.</summary>
+    internal static readonly IReadOnlyList<StilCommand> Commands =
+    [
+        .. DocsPages.Sections.SelectMany(section => section.Pages.Select(page => new StilCommand(page.Title, section.Title)
+        {
+            Href = page.Href,
+            Keywords = page.Keywords,
+            Icon = section.Icon,
+        })),
+    ];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _reference = DotNetObjectReference.Create(this);
+            // The text typed while waiting, or null when nobody asked for the search yet.
+            if (await JS.InvokeAsync<string?>("stilDocsSearch.connect", _reference) is { } typed)
+            {
+                await Open(typed);
+            }
+        }
+    }
+
+    /// <summary>Opens the palette, with the given text already searched. Called by App.razor's script.</summary>
+    [JSInvokable]
+    public async Task Open(string? typed)
+    {
+        // The palette loads stil.js after its first render and opens only once it has, so the first
+        // call can come too early: try again for a few seconds, until the search field is there.
+        for (var attempt = 0; attempt < 60 && _palette is not null; attempt++)
+        {
+            await _palette.OpenAsync();
+            if (await JS.InvokeAsync<bool>("stilDocsSearch.fill", typed ?? ""))
+            {
+                return;
+            }
+
+            await Task.Delay(50);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        // Only a connected search has anything to undo: when the page was only prerendered there is
+        // no browser to call, and trying would fail the response (the export's 404 page did).
+        if (_reference is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await JS.InvokeVoidAsync("stilDocsSearch.disconnect");
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+
+        _reference.Dispose();
+    }
+}

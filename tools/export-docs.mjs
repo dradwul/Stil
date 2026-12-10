@@ -188,6 +188,7 @@ function writeLlmsFiles(routes, htmls) {
             return { ...byRoute.get(route), title };
         }),
     }));
+    checkSearch(sections, byRoute.get('all-pages'));
     const listed = new Set(sections.flatMap(section => section.pages.map(page => page.route)));
     const others = pages.filter(page => !listed.has(page.route));
     if (others.length) {
@@ -227,6 +228,29 @@ function writeLlmsFiles(routes, htmls) {
     write(join(wwwroot, 'llms.txt'), index);
     write(join(wwwroot, 'llms-full.txt'), full);
     return { index, full };
+}
+
+// The docs search lists the sidebar's pages by title, and its links fall back to the list of all
+// pages: so no two pages may share a title, and that list must link to every page.
+function checkSearch(sections, allPages) {
+    const titles = new Map();
+    for (const page of sections.flatMap(section => section.pages)) {
+        if (titles.has(page.title)) {
+            throw new Error(`Two pages are called "${page.title}" (${titles.get(page.title) || 'the home page'} and ${page.route || 'the home page'}), so the search cannot tell them apart.`);
+        }
+
+        titles.set(page.title, page.route);
+    }
+
+    if (!allPages) {
+        throw new Error('There is no all-pages page for the search links to fall back to.');
+    }
+
+    for (const route of titles.values()) {
+        if (!allPages.markdown.includes(`](${siteUrl}${route})`)) {
+            throw new Error(`The all-pages page does not link to ${route || 'the home page'}.`);
+        }
+    }
 }
 
 // The sidebar's groups and the routes they link to, read from a rendered page.

@@ -1,0 +1,19 @@
+@* A way into the docs search (DocsSearch): a link to the list of all pages, which App.razor's
+   script turns into opening the search. Wide (the navbar on large screens), Icon (beside the menu
+   button on small screens) or Large (the home page). *@
+<a href="all-pages" class="docs-search docs-search-@Kind.ToString().ToLowerInvariant()" data-docs-search
+   aria-haspopup="dialog" aria-keyshortcuts="Control+K /">
+    <StilIcon Name="@StilIcons.Search" />
+    <span class="@(Kind == DocsSearchKind.Icon ? "stil-visually-hidden" : "docs-search-text")">@Text</span>
+    @if (Kind != DocsSearchKind.Icon)
+    {
+        <kbd class="stil-command-kbd" aria-hidden="true">Ctrl K</kbd>
+    }
+</a>
+
+@code {
+    [Parameter]
+    public DocsSearchKind Kind { get; set; } = DocsSearchKind.Wide;
+
+    private string Text => Kind == DocsSearchKind.Large ? "Search components, classes and guides…" : "Search the docs…";
+}

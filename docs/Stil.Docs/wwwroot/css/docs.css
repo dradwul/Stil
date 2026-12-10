@@ -197,6 +197,79 @@
 
 .docs-pager-next { grid-column: -2; text-align: end; }
 
+/* The docs search (DocsSearchLink): a link that looks like a search field and opens the command
+   palette. Wide in the navbar on large screens, an icon beside the menu button on small ones (the
+   navbar's end is folded away there), and large on the home page. */
+.docs-top { position: relative; }
+
+.docs-search {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--stil-space-2);
+    border: 1px solid var(--stil-color-border-strong);
+    border-radius: var(--stil-radius-md);
+    background-color: var(--stil-color-surface);
+    color: var(--stil-color-text-muted);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.docs-search:hover { border-color: var(--stil-color-text-muted); color: var(--stil-color-text); }
+
+.docs-search:focus-visible {
+    outline: var(--stil-focus-ring-width) solid var(--stil-color-primary);
+    outline-offset: var(--stil-focus-ring-offset);
+}
+
+/* Waiting for WebAssembly after a click: the search opens as soon as it has started. */
+.docs-search[aria-busy="true"] { cursor: progress; opacity: 0.7; }
+
+.docs-search-text { flex: 1 1 auto; }
+
+.docs-search-wide {
+    display: none;
+    min-width: 14rem;
+    padding: var(--stil-space-1) var(--stil-space-2);
+    font-size: var(--stil-font-size-sm);
+}
+
+/* The same size as the menu button beside it, which moves over to make room. */
+.docs-search-icon {
+    position: absolute;
+    inset-block-start: var(--stil-space-2);
+    inset-inline-end: var(--stil-space-4);
+    padding: var(--stil-space-2);
+    border-color: color-mix(in srgb, currentColor 35%, transparent);
+    color: var(--stil-color-text);
+    font-size: var(--stil-font-size-lg);
+    line-height: 1;
+}
+
+.docs-top .stil-navbar-toggle {
+    margin-inline-end: calc(var(--stil-font-size-lg) + 3 * var(--stil-space-2) + 2px);
+}
+
+@media (min-width: 992px) {
+    .docs-search-wide { display: inline-flex; }
+
+    .docs-search-icon { display: none; }
+}
+
+.docs-search-large {
+    display: flex;
+    width: 100%;
+    max-width: 36rem;
+    margin-block-start: var(--stil-space-4);
+    padding: var(--stil-space-3) var(--stil-space-4);
+    box-shadow: var(--stil-shadow-sm);
+    font-size: var(--stil-font-size-lg);
+}
+
+/* All pages: the lists in two or three columns on wide screens. */
+.docs-all-pages { columns: 15rem 3; column-gap: var(--stil-space-6); }
+
+.docs-all-pages > li { break-inside: avoid; }
+
 /* Home page */
 .docs-hero {
     padding-block: var(--stil-space-6) var(--stil-space-5);

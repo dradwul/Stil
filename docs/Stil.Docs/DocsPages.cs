@@ -13,7 +13,8 @@ public enum DocsAudience
 }
 
 /// <summary>A page in the docs navigation.</summary>
-public sealed record DocsPage(string Title, string Href, string? Icon = null, DocsAudience? Audience = null);
+/// <param name="Keywords">Words that find the page in the docs search but are not in its title, such as "modal" for dialogs.</param>
+public sealed record DocsPage(string Title, string Href, string? Icon = null, DocsAudience? Audience = null, string? Keywords = null);
 
 /// <summary>A titled group of pages in the docs navigation.</summary>
 public sealed record DocsSection(string Title, string Icon, IReadOnlyList<DocsPage> Pages);
@@ -25,79 +26,79 @@ public static class DocsPages
     [
         new("Get started", StilIcons.Home,
         [
-            new("Introduction", ""),
-            new("Why Stil?", "why-stil"),
-            new("Install CSS", "get-started/css"),
-            new("Install for Blazor", "get-started"),
-            new("New app", "new-app"),
-            new("Theming", "theming"),
-            new("Localization", "localization"),
-            new("Theme builder", "theme-builder"),
-            new("AI assistants", "ai-assistants"),
+            new("Introduction", "", Keywords: "home start overview"),
+            new("Why Stil?", "why-stil", Keywords: "reasons compare choose benefits"),
+            new("Install CSS", "get-started/css", Keywords: "npm cdn setup stylesheet"),
+            new("Install for Blazor", "get-started", Keywords: "nuget package setup AddStil"),
+            new("New app", "new-app", Keywords: "template dotnet new wizard starter project"),
+            new("Theming", "theming", Keywords: "tokens colors brand dark mode light mode fonts variables custom properties"),
+            new("Localization", "localization", Keywords: "languages translation culture i18n swedish norwegian danish finnish"),
+            new("Theme builder", "theme-builder", Keywords: "colors palette brand generator"),
+            new("AI assistants", "ai-assistants", Keywords: "llms.txt mcp ai assistant agent"),
         ]),
         new("Stil CSS", StilIcons.File,
         [
-            new("Utilities", "css/utilities"),
-            new("stil.js", "css/javascript"),
-            new("From Bootstrap", "css/from-bootstrap"),
+            new("Utilities", "css/utilities", Keywords: "spacing margin padding flex display text color helpers classes"),
+            new("stil.js", "css/javascript", Keywords: "script static html dropdown toggle"),
+            new("From Bootstrap", "css/from-bootstrap", Keywords: "migrate migration"),
         ]),
         new("Components", StilIcons.Menu,
         [
-            new("Buttons and badges", "components/buttons", Audience: DocsAudience.CssAndBlazor),
-            new("Icons", "components/icons", Audience: DocsAudience.CssAndBlazor),
-            new("Layout", "components/layout", Audience: DocsAudience.CssAndBlazor),
-            new("Cards and alerts", "components/cards", Audience: DocsAudience.CssAndBlazor),
-            new("Lists", "components/lists", Audience: DocsAudience.CssAndBlazor),
-            new("Tables", "components/tables", Audience: DocsAudience.CssAndBlazor),
-            new("Forms", "components/forms", Audience: DocsAudience.CssAndBlazor),
-            new("Pickers and uploads", "components/pickers", Audience: DocsAudience.BlazorOnly),
-            new("More inputs", "components/inputs", Audience: DocsAudience.CssAndBlazor),
-            new("Navigation", "components/navigation", Audience: DocsAudience.CssAndBlazor),
-            new("Tabs, dropdowns and tooltips", "components/menus", Audience: DocsAudience.CssAndBlazor),
-            new("Dialogs, drawers and toasts", "components/dialogs", Audience: DocsAudience.CssAndBlazor),
-            new("Layout and media", "components/media", Audience: DocsAudience.CssAndBlazor),
-            new("Progress and spinners", "components/progress", Audience: DocsAudience.CssAndBlazor),
+            new("Buttons and badges", "components/buttons", Audience: DocsAudience.CssAndBlazor, Keywords: "button badge pill chip link"),
+            new("Icons", "components/icons", Audience: DocsAudience.CssAndBlazor, Keywords: "svg icon"),
+            new("Layout", "components/layout", Audience: DocsAudience.CssAndBlazor, Keywords: "grid columns container stack cluster row responsive breakpoints"),
+            new("Cards and alerts", "components/cards", Audience: DocsAudience.CssAndBlazor, Keywords: "card alert callout notice message panel"),
+            new("Lists", "components/lists", Audience: DocsAudience.CssAndBlazor, Keywords: "list group items"),
+            new("Tables", "components/tables", Audience: DocsAudience.CssAndBlazor, Keywords: "table striped rows"),
+            new("Forms", "components/forms", Audience: DocsAudience.CssAndBlazor, Keywords: "input text box textbox field validation checkbox radio select switch label"),
+            new("Pickers and uploads", "components/pickers", Audience: DocsAudience.BlazorOnly, Keywords: "date picker time datepicker date range file upload combobox autocomplete dropzone"),
+            new("More inputs", "components/inputs", Audience: DocsAudience.CssAndBlazor, Keywords: "slider range rating color numeric number mask tags"),
+            new("Navigation", "components/navigation", Audience: DocsAudience.CssAndBlazor, Keywords: "navbar menu breadcrumbs pagination sidebar links"),
+            new("Tabs, dropdowns and tooltips", "components/menus", Audience: DocsAudience.CssAndBlazor, Keywords: "tab dropdown menu tooltip popover accordion"),
+            new("Dialogs, drawers and toasts", "components/dialogs", Audience: DocsAudience.CssAndBlazor, Keywords: "modal dialog drawer offcanvas toast notification snackbar confirm"),
+            new("Layout and media", "components/media", Audience: DocsAudience.CssAndBlazor, Keywords: "skeleton splitter carousel image cropper pdf viewer avatar video"),
+            new("Progress and spinners", "components/progress", Audience: DocsAudience.CssAndBlazor, Keywords: "progress bar spinner loading loader"),
         ]),
         new("Data", StilIcons.Folder,
         [
-            new("Data grid", "components/data-grid", Audience: DocsAudience.BlazorOnly),
-            new("Tree grid", "components/tree-grid", Audience: DocsAudience.BlazorOnly),
-            new("Tree view", "components/tree-view", Audience: DocsAudience.BlazorOnly),
-            new("File manager", "components/file-manager", Audience: DocsAudience.BlazorOnly),
-            new("Calendar and planner", "components/calendar", Audience: DocsAudience.BlazorOnly),
-            new("Stat cards", "components/stat-cards", Audience: DocsAudience.CssAndBlazor),
-            new("Charts", "components/charts", Audience: DocsAudience.BlazorOnly),
+            new("Data grid", "components/data-grid", Audience: DocsAudience.BlazorOnly, Keywords: "table grid sort sorting filter paging pagination edit export csv group virtualization columns"),
+            new("Tree grid", "components/tree-grid", Audience: DocsAudience.BlazorOnly, Keywords: "hierarchy nested rows table"),
+            new("Tree view", "components/tree-view", Audience: DocsAudience.BlazorOnly, Keywords: "tree hierarchy folders nested"),
+            new("File manager", "components/file-manager", Audience: DocsAudience.BlazorOnly, Keywords: "files folders explorer upload"),
+            new("Calendar and planner", "components/calendar", Audience: DocsAudience.BlazorOnly, Keywords: "calendar week planner agenda schedule scheduler events appointments recurring"),
+            new("Stat cards", "components/stat-cards", Audience: DocsAudience.CssAndBlazor, Keywords: "kpi metrics dashboard statistics numbers"),
+            new("Charts", "components/charts", Audience: DocsAudience.BlazorOnly, Keywords: "chart graph bar line pie donut area scatter gauge heat map sparkline plot"),
         ]),
         new("Capture", StilIcons.Camera,
         [
-            new("QR codes and barcodes", "components/codes", Audience: DocsAudience.BlazorOnly),
-            new("Scanning", "components/scanning", Audience: DocsAudience.BlazorOnly),
-            new("Signature", "components/signature", Audience: DocsAudience.BlazorOnly),
-            new("Activity log and timeline", "components/activity-log", Audience: DocsAudience.CssAndBlazor),
-            new("Chat and comments", "components/chat", Audience: DocsAudience.BlazorOnly),
+            new("QR codes and barcodes", "components/codes", Audience: DocsAudience.BlazorOnly, Keywords: "qr barcode generator"),
+            new("Scanning", "components/scanning", Audience: DocsAudience.BlazorOnly, Keywords: "camera scanner scan qr barcode"),
+            new("Signature", "components/signature", Audience: DocsAudience.BlazorOnly, Keywords: "sign draw signature pad"),
+            new("Activity log and timeline", "components/activity-log", Audience: DocsAudience.CssAndBlazor, Keywords: "activity history feed audit events log"),
+            new("Chat and comments", "components/chat", Audience: DocsAudience.BlazorOnly, Keywords: "chat messages comments thread conversation"),
         ]),
         new("Writing", StilIcons.Pencil,
         [
-            new("Markdown", "components/markdown", Audience: DocsAudience.BlazorOnly),
-            new("Rich text", "components/rich-text", Audience: DocsAudience.BlazorOnly),
+            new("Markdown", "components/markdown", Audience: DocsAudience.BlazorOnly, Keywords: "markdown editor preview md"),
+            new("Rich text", "components/rich-text", Audience: DocsAudience.BlazorOnly, Keywords: "wysiwyg editor html formatting"),
         ]),
         new("Website", StilIcons.Globe,
         [
-            new("Sections and heroes", "blocks/sections", Audience: DocsAudience.CssAndBlazor),
-            new("Pricing, testimonials and FAQ", "blocks/selling", Audience: DocsAudience.CssAndBlazor),
-            new("Header, footer and contact", "blocks/frame", Audience: DocsAudience.CssAndBlazor),
-            new("Blog", "blocks/blog", Audience: DocsAudience.CssAndBlazor),
-            new("Pages as data", "blocks/pages-as-data", Audience: DocsAudience.BlazorOnly),
-            new("Block editor", "blocks/block-editor", Audience: DocsAudience.BlazorOnly),
-            new("SEO and sharing", "blocks/seo", Audience: DocsAudience.BlazorOnly),
-            new("Themes and languages", "blocks/themes-and-languages", Audience: DocsAudience.BlazorOnly),
+            new("Sections and heroes", "blocks/sections", Audience: DocsAudience.CssAndBlazor, Keywords: "landing page hero section website blocks features"),
+            new("Pricing, testimonials and FAQ", "blocks/selling", Audience: DocsAudience.CssAndBlazor, Keywords: "pricing plans testimonials faq questions quotes"),
+            new("Header, footer and contact", "blocks/frame", Audience: DocsAudience.CssAndBlazor, Keywords: "header footer contact form website"),
+            new("Blog", "blocks/blog", Audience: DocsAudience.CssAndBlazor, Keywords: "posts articles"),
+            new("Pages as data", "blocks/pages-as-data", Audience: DocsAudience.BlazorOnly, Keywords: "json pages cms content"),
+            new("Block editor", "blocks/block-editor", Audience: DocsAudience.BlazorOnly, Keywords: "editor cms blocks content"),
+            new("SEO and sharing", "blocks/seo", Audience: DocsAudience.BlazorOnly, Keywords: "seo meta tags open graph sitemap robots structured data"),
+            new("Themes and languages", "blocks/themes-and-languages", Audience: DocsAudience.BlazorOnly, Keywords: "site theme languages multilingual"),
         ]),
         new("Boards", StilIcons.Menu,
         [
-            new("Kanban board", "components/kanban", Audience: DocsAudience.BlazorOnly),
-            new("Command palette", "components/command-palette", Audience: DocsAudience.BlazorOnly),
-            new("Notification center", "components/notifications", Audience: DocsAudience.BlazorOnly),
-            new("Gantt chart", "components/gantt", Audience: DocsAudience.BlazorOnly),
+            new("Kanban board", "components/kanban", Audience: DocsAudience.BlazorOnly, Keywords: "kanban board cards drag tasks columns"),
+            new("Command palette", "components/command-palette", Audience: DocsAudience.BlazorOnly, Keywords: "search ctrl k command quick open"),
+            new("Notification center", "components/notifications", Audience: DocsAudience.BlazorOnly, Keywords: "notifications bell alerts inbox"),
+            new("Gantt chart", "components/gantt", Audience: DocsAudience.BlazorOnly, Keywords: "gantt timeline project schedule tasks dependencies"),
         ]),
     ];
 
@@ -115,4 +116,17 @@ public static class DocsPages
             ? (null, null)
             : (index > 0 ? pages[index - 1] : null, index < pages.Count - 1 ? pages[index + 1] : null);
     }
+}
+
+/// <summary>The looks of a DocsSearchLink.</summary>
+public enum DocsSearchKind
+{
+    /// <summary>A field-like link with its shortcut, for the navbar on large screens.</summary>
+    Wide,
+
+    /// <summary>An icon button, beside the menu button on small screens.</summary>
+    Icon,
+
+    /// <summary>A large field-like link, for the home page.</summary>
+    Large,
 }
