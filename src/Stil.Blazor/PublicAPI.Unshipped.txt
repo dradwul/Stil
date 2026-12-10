@@ -152,3 +152,5 @@ override Stil.Blazor.Components.StilSortBuilder<TItem>.OnAfterRenderAsync(bool f
 override Stil.Blazor.Components.StilSortBuilder<TItem>.OnParametersSet() -> void
 ~override Stil.Blazor.Components.StilFilterBuilder<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilSortBuilder<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+Stil.Blazor.Components.StilCommand.SearchOnly.get -> bool
+Stil.Blazor.Components.StilCommand.SearchOnly.init -> void

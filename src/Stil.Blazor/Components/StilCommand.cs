@@ -23,6 +23,12 @@ public sealed record StilCommand(string Title, string? Group = null)
     /// <summary>A keyboard shortcut to show next to it, for example "Ctrl+N". The palette does not bind it.</summary>
     public string? Shortcut { get; init; }
 
+    /// <summary>
+    /// Listed only when a search finds it, not in the full list of an empty search: for the many small
+    /// things that would bury the pages, such as the sections of every page. The default is false.
+    /// </summary>
+    public bool SearchOnly { get; init; }
+
     /// <summary>A key that identifies it among the recent choices. The default is the group and title.</summary>
     public string Id { get; init; } = $"{Group}/{Title}";
 }

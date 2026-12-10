@@ -48,6 +48,29 @@ public class StilCommandPaletteTests
     }
 
     [Fact]
+    public void SearchOnlyCommandsWaitForASearch()
+    {
+        using var context = new BunitContext();
+        var module = context.JSInterop.SetupModule(ModulePath);
+        module.Mode = JSRuntimeMode.Loose;
+        module.Setup<string?>("readStorage", _ => true).SetResult("Orders/Totals");
+        var cut = context.Render<StilCommandPalette>(parameters => parameters.Add(component => component.Commands,
+        [
+            new StilCommand("Orders", "Pages") { Href = "/orders" },
+            new StilCommand("Totals", "Orders") { Href = "/orders#totals", SearchOnly = true },
+            new StilCommand("Filters", "Orders") { Href = "/orders#filters", SearchOnly = true },
+        ]));
+
+        cut.Find(".stil-command-button").Click();
+        // A recent choice is listed even when it waits for a search; the rest of them are not.
+        Assert.Equal(["Totals", "Orders"], Options(cut));
+
+        cut.Find("[role=combobox]").Input("filt");
+        Assert.Equal(["Filters"], Options(cut));
+        Assert.Equal(["Orders"], cut.FindAll(".stil-command-group").Select(g => g.TextContent));
+    }
+
+    [Fact]
     public void SearchRanksTitleMatchesFirst()
     {
         using var context = new BunitContext();

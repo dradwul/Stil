@@ -204,7 +204,7 @@
         {
             var recentHeading = Localize(null, "CommandPalette.Recent");
             var recent = _recent.Select(id => commands.FirstOrDefault(c => c.Id == id)).OfType<StilCommand>().Take(RecentCount);
-            _results = [.. recent.Select(c => (recentHeading, c)), .. commands.Select(c => (c.Group ?? "", c))];
+            _results = [.. recent.Select(c => (recentHeading, c)), .. commands.Where(c => !c.SearchOnly).Select(c => (c.Group ?? "", c))];
             return;
         }
 
