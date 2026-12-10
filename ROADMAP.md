@@ -2411,27 +2411,36 @@ any section once the headings are in; the builders can be tried on the docs
 site; checked in the docs dev server and in the exported site. No release:
 the docs site deploys from `main`.
 
-### Detour D1: Search the pages
+### Detour D1: Search the pages ✅ Done
 
-- [ ] A search button in the docs navbar that looks like a search field on
+- [x] A search button in the docs navbar that looks like a search field on
   large screens ("Search the docs…" and the shortcut) and is an icon button
   on small ones. It opens `StilCommandPalette` with every page in
   `DocsPages`, grouped by section, with the recent ones first. Ctrl+K
-  (Cmd+K on a Mac) and "/" open it from anywhere.
-- [ ] Keywords on the pages (`DocsPage.Keywords`): the words people search
+  (Cmd+K on a Mac) and "/" open it from anywhere. The palette (`DocsSearch`)
+  sits outside the navbar, whose folded part would hide the dialog on small
+  screens, and the icon (`DocsSearchLink`) sits beside the menu button, the
+  same size, in a top bar that sticks as a whole.
+- [x] Keywords on the pages (`DocsPage.Keywords`): the words people search
   for that are not in the title, so "table", "grid" and "sort" find the
   data grid, "chart" finds every chart, and "modal" finds dialogs. The
   palette's own text match is used; nothing is fuzzy unless it is needed.
-- [ ] A large search field on the home page, under the two ways in, that
-  opens the same palette.
-- [ ] The first click works before WebAssembly has started (the pages are
+- [x] A large search field on the home page that opens the same palette:
+  in the hero, above the two ways in, where it is seen first.
+- [x] The first click works before WebAssembly has started (the pages are
   prerendered, and WebAssembly starts on the first interaction): the
   palette opens when it is ready, and the keys typed meanwhile are kept.
   Without JavaScript the button is a link to a new prerendered page that
-  lists every page, which search engines can read too.
-- [ ] A test that every page in `DocsPages` is in the palette and that no
-  two pages share a title. Tried in the docs dev server with the mouse, the
-  keyboard and at 375 px.
+  lists every page, which search engines can read too. A click with no
+  pointer or key before it (a screen reader's) starts WebAssembly itself;
+  if that takes over eight seconds, the list of all pages opens; and the
+  focus goes back to the link when the search is closed.
+- [x] No two pages share a title, and the all-pages list links to every
+  page: the docs export checks both and fails otherwise, so CI checks them
+  on every push (the docs have no test project; the palette is built from
+  `DocsPages`, so every page is in it). Tried in the docs dev server with
+  the mouse, the keyboard and at 375 px, in light and dark mode, and the
+  export run here (53 pages).
 
 ### Detour D2: Search the headings
 
