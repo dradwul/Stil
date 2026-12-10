@@ -62,6 +62,7 @@ public static class DocsPages
         new("Data", StilIcons.Folder,
         [
             new("Data grid", "components/data-grid", Audience: DocsAudience.BlazorOnly, Keywords: "table grid sort sorting filter paging pagination edit export csv group virtualization columns"),
+            new("Filter and sort builder", "components/filter-builder", Audience: DocsAudience.BlazorOnly, Keywords: "filter sort query search conditions rules and or builder saved views json"),
             new("Tree grid", "components/tree-grid", Audience: DocsAudience.BlazorOnly, Keywords: "hierarchy nested rows table"),
             new("Tree view", "components/tree-view", Audience: DocsAudience.BlazorOnly, Keywords: "tree hierarchy folders nested"),
             new("File manager", "components/file-manager", Audience: DocsAudience.BlazorOnly, Keywords: "files folders explorer upload"),

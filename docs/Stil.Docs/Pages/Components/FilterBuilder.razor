@@ -1,0 +1,93 @@
+@page "/components/filter-builder"
+@using Stil.Docs.Examples.FilterBuilder
+
+<DocsHeader Title="Filter and sort builder" Eyebrow="Data"
+            Description="Let people build their own filters and sorts, such as &quot;status is not Cancelled and (the amount is at least 5000 or it is express)&quot;, and run them in the database." />
+
+<p>
+    A filter in Stil is data: a <code>StilFilter</code> holds rules and groups joined by AND or OR, over fields you
+    describe once. <code>StilFilterBuilder</code> and <code>StilSortBuilder</code> let people make them, and
+    <code>ApplyTo</code> turns them into an expression tree on <code>IQueryable</code>, so EF Core runs them in the
+    database. A filter can be saved as short JSON and checked before it runs. The <a href="components/data-grid">data
+    grid</a> has its own column filters; these builders are for the questions those cannot ask.
+</p>
+
+<h2 id="build">Build a filter and a sort</h2>
+<DocExample Type="typeof(OrderFinder)">
+    <p>
+        Each rule is a row: a field, a comparison that fits its type, and the input for its value. A text field gets a
+        text box, a number a number box, a date a date field, a bool yes or no, and an enum or a list of options a
+        choice, with checkboxes for "is one of".
+        Groups are fieldsets with a legend and an AND/OR choice, and nest up to <code>MaxDepth</code> (3). The filter in
+        words is above the rows, and the sort builder lists the sorts in order, with the direction in words such as
+        "A to Z" or "Newest first". Adding, removing and moving are announced to screen readers, and the focus stays
+        where the work is.
+    </p>
+</DocExample>
+
+<h2 id="fields">Fields</h2>
+<p>
+    <code>StilFilterField&lt;TItem&gt;.For</code> names a field with a key, a label and a property. The key is what a
+    saved filter stores, so a label can change or be translated without breaking it. The property's type chooses the
+    field's type (<code>Text</code>, <code>Number</code>, <code>Date</code>, <code>Boolean</code> or
+    <code>Choice</code>) and the comparisons it offers, 15 in all. A <code>string</code> can be a choice too: give it
+    <code>StilFilterOption</code>s.
+</p>
+<CodeBlock Code="@Fields" />
+
+<h2 id="database">Run it in the database</h2>
+<p>
+    <code>ApplyTo</code> adds the filter as a <code>Where</code> and <code>StilSort.ApplyTo</code> adds the sorts as
+    <code>OrderBy</code> and <code>ThenBy</code>, so a query on a <code>DbContext</code> filters and sorts in SQL.
+    Only the fields you describe can be filtered or sorted on, and values are parsed to the field's type, never pasted
+    into the query. <code>ToExpression</code> gives the filter as an <code>Expression&lt;Func&lt;TItem, bool&gt;&gt;</code>
+    to use elsewhere.
+</p>
+<CodeBlock Code="@Database" Language="csharp" />
+
+<h2 id="json">Save it as JSON</h2>
+<p>
+    <code>StilFilterJson</code> writes a filter and sorts as short JSON and reads them back, for a saved view, a link
+    or a user's settings. A saved filter can outlive the fields: <code>Validate</code> lists what is wrong (an unknown
+    field, a comparison the field does not offer, a value of the wrong type) before anything runs.
+</p>
+<CodeBlock Code="@Json" Language="csharp" />
+
+<h2 id="api">API</h2>
+<p>
+    Both builders raise a new object on every change and leave the one they were given alone. The texts are built in
+    for the five languages; see <a href="localization">Localization</a>.
+</p>
+<ApiTable Type="typeof(StilFilterBuilder<>)" />
+<ApiTable Type="typeof(StilSortBuilder<>)" />
+
+@code {
+    private const string Fields = """
+        private static readonly StilFilterField<Order>[] fields =
+        [
+            StilFilterField<Order>.For("customer", "Customer", o => o.Customer),
+            StilFilterField<Order>.For("amount", "Amount", o => o.Amount),
+            StilFilterField<Order>.For("status", "Status", o => o.Status),
+            StilFilterField<Order>.For("region", "Region", o => o.Region,
+                [new("north", "North"), new("south", "South")]),
+        ];
+        """;
+
+    private const string Database = """
+        var orders = db.Orders.AsQueryable();
+        orders = (filter ?? new StilFilter()).ApplyTo(orders, fields);
+        orders = StilSort.ApplyTo(orders, sorts, fields);
+        var page = await orders.Take(50).ToListAsync();
+        """;
+
+    private const string Json = """
+        string saved = StilFilterJson.Serialize(filter);
+        StilFilter filter = StilFilterJson.Deserialize(saved);
+
+        if (filter.Validate(fields) is { Count: > 0 } issues)
+        {
+            // For example: "Region" is no longer a field.
+            logger.LogWarning("The saved filter has {Count} problems.", issues.Count);
+        }
+        """;
+}

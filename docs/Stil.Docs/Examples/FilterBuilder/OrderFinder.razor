@@ -1,0 +1,74 @@
+@* People build their own filter and sort; the rows follow, and the filter is data that can be saved as JSON. *@
+<StilFilterBuilder TItem="Order" Fields="Fields" @bind-Filter="_filter" Label="Show orders where" />
+<StilSortBuilder TItem="Order" Fields="Fields" @bind-Sorts="_sorts" Label="Sort by" class="stil-mt-3" />
+
+<StilTable Items="Found" Caption="@($"{Found.Count} of {Orders.Length} orders")" Compact class="stil-mt-3">
+    <Columns>
+        <StilTableColumn Title="Order" Value="@(o => $"#{o.Id}")" />
+        <StilTableColumn Title="Customer" Value="@(o => o.Customer)" />
+        <StilTableColumn Title="Amount (€)" Value="@(o => o.Amount)" Format="N0" Align="StilTextAlign.End" />
+        <StilTableColumn Title="Status" Value="@(o => o.Status)" />
+        <StilTableColumn Title="Date" Value="@(o => o.Date)" Format="d MMM yyyy" />
+        <StilTableColumn Title="Express" Value="@(o => o.Express ? "Yes" : "No")" />
+    </Columns>
+    <EmptyContent>No orders match the filter.</EmptyContent>
+</StilTable>
+
+<details class="stil-mt-3">
+    <summary>The filter and sorts as JSON</summary>
+    <pre><code>@StilFilterJson.Serialize(_filter ?? new(), indented: true)</code></pre>
+    <pre><code>@StilFilterJson.SerializeSorts(_sorts, indented: true)</code></pre>
+</details>
+
+@code {
+    private static readonly StilFilterField<Order>[] Fields =
+    [
+        StilFilterField<Order>.For("customer", "Customer", o => o.Customer),
+        StilFilterField<Order>.For("amount", "Amount", o => o.Amount),
+        StilFilterField<Order>.For("status", "Status", o => o.Status),
+        StilFilterField<Order>.For("date", "Order date", o => o.Date),
+        StilFilterField<Order>.For("express", "Express", o => o.Express),
+    ];
+
+    // To start with: orders that are not cancelled and are either large or express.
+    private StilFilter? _filter = new()
+    {
+        Rules = [new() { Field = "status", Operator = StilFilterOperator.IsNot, Value = "Cancelled" }],
+        Groups =
+        [
+            new()
+            {
+                Logic = StilFilterLogic.Or,
+                Rules =
+                [
+                    new() { Field = "amount", Operator = StilFilterOperator.AtLeast, Value = "5000" },
+                    new() { Field = "express", Operator = StilFilterOperator.Is, Value = "true" },
+                ],
+            },
+        ],
+    };
+
+    private IReadOnlyList<StilSort> _sorts = [new("amount", StilSortDirection.Descending)];
+
+    // The filter and sorts become an expression tree: on a database query, EF Core runs them there.
+    private List<Order> Found =>
+        [.. StilSort.ApplyTo((_filter ?? new()).ApplyTo(Orders.AsQueryable(), Fields), _sorts, Fields)];
+
+    private enum OrderStatus { Pending, Shipped, Delivered, Cancelled }
+
+    private sealed record Order(int Id, string Customer, decimal Amount, OrderStatus Status, DateOnly Date, bool Express);
+
+    private static readonly Order[] Orders =
+    [
+        new(1052, "Fjällbacka Café", 1240, OrderStatus.Pending, new(2026, 11, 14), true),
+        new(1051, "Hallberg & Söner AB", 8895, OrderStatus.Shipped, new(2026, 11, 13), false),
+        new(1050, "Lindqvist Bygg", 612, OrderStatus.Delivered, new(2026, 11, 12), false),
+        new(1049, "Østerby Marine", 12120, OrderStatus.Pending, new(2026, 11, 12), true),
+        new(1048, "Aalto Design", 3450, OrderStatus.Cancelled, new(2026, 11, 10), true),
+        new(1047, "Berg & Co", 5400, OrderStatus.Delivered, new(2026, 11, 9), false),
+        new(1046, "Kafé Kanel", 320, OrderStatus.Shipped, new(2026, 11, 8), true),
+        new(1045, "Nordljus AB", 7300, OrderStatus.Cancelled, new(2026, 11, 7), false),
+        new(1044, "Söderhamn Hotell", 2250, OrderStatus.Delivered, new(2026, 11, 5), false),
+        new(1043, "Ahlgren Ateljé", 980, OrderStatus.Pending, new(2026, 11, 3), false),
+    ];
+}
