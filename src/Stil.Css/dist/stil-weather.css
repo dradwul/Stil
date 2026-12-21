@@ -1,4 +1,4 @@
-/*! Stil CSS weather v1.4.1 | MIT License | https://github.com/dradwul/Stil */
+/*! Stil CSS weather v1.5.0 | MIT License | https://github.com/dradwul/Stil */
 @layer stil.components {
   .stil-icon-cloud {
     --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 19a4 4 0 0 1-.6-7.95A6 6 0 0 1 17.7 10.1 4.5 4.5 0 0 1 17 19z'/%3E%3C/svg%3E");

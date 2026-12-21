@@ -31,8 +31,8 @@ something usable.
 | 19 | Two ways in: a home page and docs that separate Stil CSS from Stil for Blazor, with every example as Razor or HTML | ✅ Done (on the docs site from `main`; the READMEs reach npm and nuget.org with the next release) |
 | 20 | A file manager: `StilFileManager`, folders and files from a source you choose, on top of the tree view and the data grid | ✅ Done (released in `1.4.0`) |
 | 21 | Keyboard and load polish: arrow keys between data grid rows, and docs code panels that stay open when WebAssembly starts | ✅ Done (released in `1.4.1`) |
-| 22 | Why Stil?: a docs page on what Stil does differently, with proof for every claim, and when it is not the right choice | ✅ Done (on the docs site from `main`; the READMEs reach npm and nuget.org with the next release) |
-| 23 | Filter and sort builder: filters with AND and OR groups and sorting on several columns, in the data grid, saved and shared as links | In progress (23.1 and 23.2 done) |
+| 22 | Why Stil?: a docs page on what Stil does differently, with proof for every claim, and when it is not the right choice | ✅ Done (in the READMEs from `1.5.0`) |
+| 23 | Filter and sort builder: filters with AND and OR groups and sorting on several columns, in the data grid, saved and shared as links | ✅ Done (released in `1.5.0`, with the weather detour) |
 | 24 | Maps without a map service: regions colored by data, points and bubbles, in a new package `Stil.Maps` | Planned (`1.6.0`) |
 | 25 | Drawing and image annotation: a drawing pad, and arrows, boxes and text on a photo or screenshot | Planned |
 | 26 | Forms from JSON: forms as data, validated on both sides, with a generated editor | Planned |
@@ -48,11 +48,11 @@ A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
 end, so they never keep a phase open.
 
-## Where we are (1.4.1, Phases 0–17 and 19–22, V2.1 and V2.2 done, 18 in part)
+## Where we are (1.5.0, Phases 0–17 and 19–23, V2.1 and V2.2 done, 18 in part)
 
 Every package is published: `Stil`, `Stil.Charts`, `Stil.Markdown`,
 `Stil.RichText`, `Stil.Mcp` and `Stil.Templates` on nuget.org, and
-`stil-css` on npm, at `1.4.1`. The docs site is hosted at
+`stil-css` on npm, at `1.5.0` once its tag is pushed. The docs site is hosted at
 <https://dradwul.github.io/Stil/> as static pages rendered by
 `docs/Stil.Docs.Host`, with a sitemap, and as Markdown for AI assistants
 (`llms.txt`). Its "AI assistants" page shows how to use that and `Stil.Mcp`,
@@ -94,11 +94,11 @@ link to check each point, and when it may not be the right choice.
     - Weather: `StilWeather` in a line and `StilWeatherForecast` for days
       or hours, with weather icons, texts in the five languages and
       `StilWeatherCodes` for SMHI, WMO (Open-Meteo) and MET Norway codes,
-      in the opt-in `stil-weather.css` (not yet released).
+      in the opt-in `stil-weather.css`.
     - Filters and sorts as data (`StilFilter`, `StilSort`), run as
       expression trees on `IQueryable`, saved as JSON and shared in a link
       (`StilFilterLink`), with a filter builder and a sort builder to make
-      them (not yet released).
+      them, also in the data grid. The demo has an "Order views" page.
   - `IStilDialogService` and `IStilToastService`.
   - Theming with `AddStil()`, `StilTheme`, `StilHead` and
     `StilThemeProvider`.
@@ -120,7 +120,7 @@ link to check each point, and when it may not be the right choice.
     (`StilPageJson`, `StilPage`, a generated `StilBlockEditor`, a site's
     theme and languages); and SEO (`StilSeo`, structured data, a sitemap and
     robots.txt).
-  - 1308 bUnit tests in `Stil.Blazor.Tests`, and a public API baseline that
+  - 1309 bUnit tests in `Stil.Blazor.Tests`, and a public API baseline that
     the build guards.
 - **Stil.Charts:** SVG line, area, bar (also with a line and a second value
   axis), donut, scatter, bubble and sparkline charts, heat maps and gauges
@@ -2400,7 +2400,7 @@ the home page and the README, it passes axe in light and dark mode, and
 
 ---
 
-## Detour: search on the docs site
+## Detour: search on the docs site ✅ Done
 
 A small change outside the phase plan, done between 23.2 and 23.3. The docs
 site has 60 pages and no search: to reach the charts you scroll the sidebar.
@@ -2619,7 +2619,7 @@ orders page needs updating (`npm run test:update`, run locally).
 
 ---
 
-## Phase 23: Filter and sort builder
+## Phase 23: Filter and sort builder ✅ Done
 
 Goal: users build their own filters, such as "status is Open and the amount
 is over 1000, or the customer starts with A", and sort on several columns,
@@ -2759,12 +2759,32 @@ links" on the Filter and sort builder page), with a link that opens the
 same view and a saved view in place of a link that cannot be read. 23
 tests: 1308 in `Stil.Blazor.Tests`.
 
-### Phase 23.5: Docs and release
+### Phase 23.5: Docs and release ✅ Done
 
-- [ ] The docs page "Filter and sort builder" (from Detour D3) with the
+- [x] The docs page "Filter and sort builder" (from Detour D3) with the
   data grid, saved views and links; a page in the demo app, README,
   CHANGELOG and "Where we are".
-- [ ] Released as `1.5.0`; the owner pushes the tag.
+- [x] Released as `1.5.0`; the owner pushes the tag.
+
+Done: the docs page has "In the data grid" (a grid with `ShowFilterBuilder`
+and both bound, and an `ItemsProvider` on EF Core), and the Data grid page
+links to it and names Shift and a click. The demo's "Order views" page
+(`/views`) has built-in views and the user's own, kept in `localStorage`
+and checked with `Validate` when read; the address follows the view
+(`NavigateTo` with `replace`), "Copy link" copies it, and a link that cannot
+be read shows a warning and the open orders. Its columns have the fields'
+keys, so a header click and a link name the same sort. axe checks it in CI.
+`GetUriWithQueryParameters` writes the comma between sorts as `%2C`; the
+docs say so. The version is `1.5.0` everywhere, the 288 lines of public API
+added since `1.4.1` moved to `PublicAPI.Shipped.txt`, and the changelog has
+its `1.5.0` section, with the weather detour. The tag is among the owner
+tasks. The packages need `Microsoft.AspNetCore.Components.Web` 10.0.16, and
+the docs 10.0.16 too, for CVE-2026-136568 in `Microsoft.Extensions.Validation`
+(under Security in the changelog).
+A new test loads a grid's `Items` with a filter and a sort on its columns
+(1309 in `Stil.Blazor.Tests`). Known: a grid whose bound filter uses the
+columns' fields shows "Loading…" when prerendered or in static SSR, until
+it is interactive; `FilterFields` avoids the wait.
 
 ---
 
@@ -3245,6 +3265,11 @@ These need the repository or package owner.
 - [x] Push the `v1.4.1` tag (2026-12-04): `release.yml` published the six
   NuGet packages and `npm.yml` published `stil-css` `1.4.1`, after CI passed
   on `main` with the Playwright docs tests from 21.2, which run only there.
+- [ ] Push the `v1.5.0` tag, after CI passes on `main` (the MCP tests and
+  the axe checks of the new demo page run only there). Update the visual
+  baseline of the demo's orders page first (`npm run test:update` in
+  `tests/Stil.Visual`): it shows the delivery weather, and the menu has
+  "Order views".
 
 ## CSS backlog (no phase yet)
 

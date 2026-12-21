@@ -11,6 +11,17 @@ version could contain breaking changes; they are marked **Breaking**.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-21
+
+Filters and sorts that users build themselves, and the weather. A
+`StilFilter` holds rules and groups joined by AND or OR and runs as an
+expression tree, so EF Core runs it in the database; the filter builder and
+the sort builder make them, the data grid has both behind one button, and a
+view can be saved as JSON or shared in a link. `StilWeather` and
+`StilWeatherForecast` show a forecast your app fetches, with weather icons
+in a new opt-in stylesheet. The docs site has search. Nothing is renamed or
+removed: `1.4` apps update without changes.
+
 ### Added
 
 - **Stil for Blazor**: filters and sorts as data. A `StilFilter` is a group
@@ -61,9 +72,11 @@ version could contain breaking changes; they are marked **Breaking**.
   The demo's orders page has a "Find orders" filter.
 - **Docs**: a "Filter and sort builder" page in the Data section: a list of
   orders with both builders, the filter in words, the rows they give and
-  the filter and sorts as JSON, which runs in the browser; then the fields,
-  running a filter in the database, saving it as JSON with `Validate`, and
-  the API.
+  the filter and sorts as JSON, which runs in the browser; the builders in
+  the data grid; the fields; running a filter in the database; saving it as
+  JSON with `Validate`; saved views and links; and the API. The demo has an
+  "Order views" page: saved views kept in the browser, and an address that
+  follows the view.
 - **Stil CSS** and **Stil for Blazor**: weather icons, drawn like the
   others: `cloud`, `cloud-sun` and `cloud-moon` (partly cloudy by day and by
   night), `fog`, `drizzle`, `rain`, `sleet`, `snow`, `thunder`, `wind` and
@@ -113,6 +126,14 @@ version could contain breaking changes; they are marked **Breaking**.
 - **Docs**: a "Why Stil?" page, linked from the home page and the READMEs:
   what Stil does differently, each point with a link to where it can be
   checked, and when Stil may not be the right choice.
+
+### Security
+
+- `Stil`, `Stil.Charts`, `Stil.Markdown` and `Stil.RichText` need
+  `Microsoft.AspNetCore.Components.Web` 10.0.16 (was 10.0.12), which brings
+  `Microsoft.Extensions.Validation` 10.0.16, fixed for CVE-2026-136568 (a
+  denial of service in ASP.NET Core validation). Apps on an older 10.0
+  runtime should update it too.
 
 ## [1.4.1] - 2026-12-04
 
@@ -861,7 +882,8 @@ Tagged but not published: the release failed. These changes ship in
 - A documentation site with live examples, API tables and a theme builder.
 - A guide for migrating from Bootstrap.
 
-[Unreleased]: https://github.com/dradwul/Stil/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/dradwul/Stil/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/dradwul/Stil/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/dradwul/Stil/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/dradwul/Stil/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/dradwul/Stil/compare/v1.2.0...v1.3.0

@@ -1078,6 +1078,8 @@ Stil.Blazor.Components.StilCommand.Id.get -> string!
 Stil.Blazor.Components.StilCommand.Id.init -> void
 Stil.Blazor.Components.StilCommand.Keywords.get -> string?
 Stil.Blazor.Components.StilCommand.Keywords.init -> void
+Stil.Blazor.Components.StilCommand.SearchOnly.get -> bool
+Stil.Blazor.Components.StilCommand.SearchOnly.init -> void
 Stil.Blazor.Components.StilCommand.Shortcut.get -> string?
 Stil.Blazor.Components.StilCommand.Shortcut.init -> void
 Stil.Blazor.Components.StilCommand.StilCommand(string! Title, string? Group = null) -> void
@@ -1163,6 +1165,14 @@ Stil.Blazor.Components.StilDataGrid<TItem>.ExportFileName.get -> string!
 Stil.Blazor.Components.StilDataGrid<TItem>.ExportFileName.set -> void
 Stil.Blazor.Components.StilDataGrid<TItem>.ExportText.get -> string?
 Stil.Blazor.Components.StilDataGrid<TItem>.ExportText.set -> void
+Stil.Blazor.Components.StilDataGrid<TItem>.Filter.get -> Stil.Blazor.Components.StilFilter?
+Stil.Blazor.Components.StilDataGrid<TItem>.Filter.set -> void
+Stil.Blazor.Components.StilDataGrid<TItem>.FilterBuilderText.get -> string?
+Stil.Blazor.Components.StilDataGrid<TItem>.FilterBuilderText.set -> void
+Stil.Blazor.Components.StilDataGrid<TItem>.FilterChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Stil.Blazor.Components.StilFilter?>
+Stil.Blazor.Components.StilDataGrid<TItem>.FilterChanged.set -> void
+Stil.Blazor.Components.StilDataGrid<TItem>.FilterFields.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterField<TItem>!>?
+Stil.Blazor.Components.StilDataGrid<TItem>.FilterFields.set -> void
 Stil.Blazor.Components.StilDataGrid<TItem>.FilterLabelFormat.get -> string?
 Stil.Blazor.Components.StilDataGrid<TItem>.FilterLabelFormat.set -> void
 Stil.Blazor.Components.StilDataGrid<TItem>.FilterPlaceholder.get -> string?
@@ -1232,8 +1242,14 @@ Stil.Blazor.Components.StilDataGrid<TItem>.ShowColumnChooser.get -> bool
 Stil.Blazor.Components.StilDataGrid<TItem>.ShowColumnChooser.set -> void
 Stil.Blazor.Components.StilDataGrid<TItem>.ShowExport.get -> bool
 Stil.Blazor.Components.StilDataGrid<TItem>.ShowExport.set -> void
+Stil.Blazor.Components.StilDataGrid<TItem>.ShowFilterBuilder.get -> bool
+Stil.Blazor.Components.StilDataGrid<TItem>.ShowFilterBuilder.set -> void
 Stil.Blazor.Components.StilDataGrid<TItem>.ShowGroupChooser.get -> bool
 Stil.Blazor.Components.StilDataGrid<TItem>.ShowGroupChooser.set -> void
+Stil.Blazor.Components.StilDataGrid<TItem>.Sorts.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilSort!>?
+Stil.Blazor.Components.StilDataGrid<TItem>.Sorts.set -> void
+Stil.Blazor.Components.StilDataGrid<TItem>.SortsChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilSort!>!>
+Stil.Blazor.Components.StilDataGrid<TItem>.SortsChanged.set -> void
 Stil.Blazor.Components.StilDataGrid<TItem>.StilDataGrid() -> void
 Stil.Blazor.Components.StilDataGrid<TItem>.Striped.get -> bool
 Stil.Blazor.Components.StilDataGrid<TItem>.Striped.set -> void
@@ -1339,6 +1355,8 @@ Stil.Blazor.Components.StilDataGridLayout
 Stil.Blazor.Components.StilDataGridLayout.<Clone>$() -> Stil.Blazor.Components.StilDataGridLayout!
 Stil.Blazor.Components.StilDataGridLayout.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Order, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Widths, out System.Collections.Generic.IReadOnlyList<string!>! Hidden, out string? SortBy, out Stil.Blazor.Components.StilSortDirection SortDirection) -> void
 Stil.Blazor.Components.StilDataGridLayout.Equals(Stil.Blazor.Components.StilDataGridLayout? other) -> bool
+Stil.Blazor.Components.StilDataGridLayout.Filter.get -> Stil.Blazor.Components.StilFilter?
+Stil.Blazor.Components.StilDataGridLayout.Filter.init -> void
 Stil.Blazor.Components.StilDataGridLayout.Hidden.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Stil.Blazor.Components.StilDataGridLayout.Hidden.init -> void
 Stil.Blazor.Components.StilDataGridLayout.Order.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -1347,6 +1365,8 @@ Stil.Blazor.Components.StilDataGridLayout.SortBy.get -> string?
 Stil.Blazor.Components.StilDataGridLayout.SortBy.init -> void
 Stil.Blazor.Components.StilDataGridLayout.SortDirection.get -> Stil.Blazor.Components.StilSortDirection
 Stil.Blazor.Components.StilDataGridLayout.SortDirection.init -> void
+Stil.Blazor.Components.StilDataGridLayout.Sorts.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilSort!>?
+Stil.Blazor.Components.StilDataGridLayout.Sorts.init -> void
 Stil.Blazor.Components.StilDataGridLayout.StilDataGridLayout(System.Collections.Generic.IReadOnlyList<string!>! Order, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Widths, System.Collections.Generic.IReadOnlyList<string!>! Hidden, string? SortBy = null, Stil.Blazor.Components.StilSortDirection SortDirection = Stil.Blazor.Components.StilSortDirection.None) -> void
 Stil.Blazor.Components.StilDataGridLayout.Widths.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
 Stil.Blazor.Components.StilDataGridLayout.Widths.init -> void
@@ -1358,10 +1378,12 @@ Stil.Blazor.Components.StilDataGridRequest<TItem>.CancellationToken.get -> Syste
 Stil.Blazor.Components.StilDataGridRequest<TItem>.ComputeAggregates(System.Linq.IQueryable<TItem>! query) -> System.Collections.Generic.IReadOnlyDictionary<string!, object?>!
 Stil.Blazor.Components.StilDataGridRequest<TItem>.ComputeGroups(System.Linq.IQueryable<TItem>! query) -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilDataGridGroup!>!
 Stil.Blazor.Components.StilDataGridRequest<TItem>.Count.get -> int?
+Stil.Blazor.Components.StilDataGridRequest<TItem>.Filter.get -> Stil.Blazor.Components.StilFilter?
 Stil.Blazor.Components.StilDataGridRequest<TItem>.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
 Stil.Blazor.Components.StilDataGridRequest<TItem>.GroupBy.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Stil.Blazor.Components.StilDataGridRequest<TItem>.SortBy.get -> string?
 Stil.Blazor.Components.StilDataGridRequest<TItem>.SortDirection.get -> Stil.Blazor.Components.StilSortDirection
+Stil.Blazor.Components.StilDataGridRequest<TItem>.Sorts.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilSort!>!
 Stil.Blazor.Components.StilDataGridRequest<TItem>.StartIndex.get -> int
 Stil.Blazor.Components.StilDataGridResult<TItem>
 Stil.Blazor.Components.StilDataGridResult<TItem>.<Clone>$() -> Stil.Blazor.Components.StilDataGridResult<TItem>!
@@ -1622,6 +1644,137 @@ Stil.Blazor.Components.StilFileUpload.WrongTypeText.set -> void
 Stil.Blazor.Components.StilFileView
 Stil.Blazor.Components.StilFileView.List = 0 -> Stil.Blazor.Components.StilFileView
 Stil.Blazor.Components.StilFileView.Tiles = 1 -> Stil.Blazor.Components.StilFileView
+Stil.Blazor.Components.StilFilter
+Stil.Blazor.Components.StilFilter.ApplyTo<TItem>(System.Linq.IQueryable<TItem>! query, System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilFilterField<TItem>!>! fields) -> System.Linq.IQueryable<TItem>!
+Stil.Blazor.Components.StilFilter.Clone() -> Stil.Blazor.Components.StilFilter!
+Stil.Blazor.Components.StilFilter.Groups.get -> System.Collections.Generic.List<Stil.Blazor.Components.StilFilter!>!
+Stil.Blazor.Components.StilFilter.Groups.set -> void
+Stil.Blazor.Components.StilFilter.IsEmpty.get -> bool
+Stil.Blazor.Components.StilFilter.Logic.get -> Stil.Blazor.Components.StilFilterLogic
+Stil.Blazor.Components.StilFilter.Logic.set -> void
+Stil.Blazor.Components.StilFilter.Rules.get -> System.Collections.Generic.List<Stil.Blazor.Components.StilFilterRule!>!
+Stil.Blazor.Components.StilFilter.Rules.set -> void
+Stil.Blazor.Components.StilFilter.StilFilter() -> void
+Stil.Blazor.Components.StilFilter.ToExpression<TItem>(System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilFilterField<TItem>!>! fields) -> System.Linq.Expressions.Expression<System.Func<TItem, bool>!>?
+Stil.Blazor.Components.StilFilter.Validate<TItem>(System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilFilterField<TItem>!>! fields) -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterIssue!>!
+Stil.Blazor.Components.StilFilterBuilder<TItem>
+Stil.Blazor.Components.StilFilterBuilder<TItem>.Fields.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterField<TItem>!>!
+Stil.Blazor.Components.StilFilterBuilder<TItem>.Fields.set -> void
+Stil.Blazor.Components.StilFilterBuilder<TItem>.Filter.get -> Stil.Blazor.Components.StilFilter?
+Stil.Blazor.Components.StilFilterBuilder<TItem>.Filter.set -> void
+Stil.Blazor.Components.StilFilterBuilder<TItem>.FilterChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Stil.Blazor.Components.StilFilter!>
+Stil.Blazor.Components.StilFilterBuilder<TItem>.FilterChanged.set -> void
+Stil.Blazor.Components.StilFilterBuilder<TItem>.Label.get -> string?
+Stil.Blazor.Components.StilFilterBuilder<TItem>.Label.set -> void
+Stil.Blazor.Components.StilFilterBuilder<TItem>.MaxDepth.get -> int
+Stil.Blazor.Components.StilFilterBuilder<TItem>.MaxDepth.set -> void
+Stil.Blazor.Components.StilFilterBuilder<TItem>.ShowSummary.get -> bool
+Stil.Blazor.Components.StilFilterBuilder<TItem>.ShowSummary.set -> void
+Stil.Blazor.Components.StilFilterBuilder<TItem>.StilFilterBuilder() -> void
+Stil.Blazor.Components.StilFilterBuilder<TItem>.Summary.get -> string!
+Stil.Blazor.Components.StilFilterException
+Stil.Blazor.Components.StilFilterException.Issues.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterIssue!>!
+Stil.Blazor.Components.StilFilterException.StilFilterException(System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterIssue!>! issues) -> void
+Stil.Blazor.Components.StilFilterField<TItem>
+Stil.Blazor.Components.StilFilterField<TItem>.AllowsEmpty.get -> bool
+Stil.Blazor.Components.StilFilterField<TItem>.Key.get -> string!
+Stil.Blazor.Components.StilFilterField<TItem>.Label.get -> string!
+Stil.Blazor.Components.StilFilterField<TItem>.Operators.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterOperator>!
+Stil.Blazor.Components.StilFilterField<TItem>.Options.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterOption!>?
+Stil.Blazor.Components.StilFilterField<TItem>.Property.get -> System.Linq.Expressions.LambdaExpression!
+Stil.Blazor.Components.StilFilterField<TItem>.Type.get -> Stil.Blazor.Components.StilFilterType
+Stil.Blazor.Components.StilFilterField<TItem>.ValueType.get -> System.Type!
+Stil.Blazor.Components.StilFilterIssue
+Stil.Blazor.Components.StilFilterIssue.<Clone>$() -> Stil.Blazor.Components.StilFilterIssue!
+Stil.Blazor.Components.StilFilterIssue.Deconstruct(out Stil.Blazor.Components.StilFilterIssueKind Kind, out string! Field, out string! Message, out Stil.Blazor.Components.StilFilterRule? Rule) -> void
+Stil.Blazor.Components.StilFilterIssue.Equals(Stil.Blazor.Components.StilFilterIssue? other) -> bool
+Stil.Blazor.Components.StilFilterIssue.Field.get -> string!
+Stil.Blazor.Components.StilFilterIssue.Field.init -> void
+Stil.Blazor.Components.StilFilterIssue.Kind.get -> Stil.Blazor.Components.StilFilterIssueKind
+Stil.Blazor.Components.StilFilterIssue.Kind.init -> void
+Stil.Blazor.Components.StilFilterIssue.Message.get -> string!
+Stil.Blazor.Components.StilFilterIssue.Message.init -> void
+Stil.Blazor.Components.StilFilterIssue.Rule.get -> Stil.Blazor.Components.StilFilterRule?
+Stil.Blazor.Components.StilFilterIssue.Rule.init -> void
+Stil.Blazor.Components.StilFilterIssue.StilFilterIssue(Stil.Blazor.Components.StilFilterIssueKind Kind, string! Field, string! Message, Stil.Blazor.Components.StilFilterRule? Rule = null) -> void
+Stil.Blazor.Components.StilFilterIssueKind
+Stil.Blazor.Components.StilFilterIssueKind.InvalidValue = 2 -> Stil.Blazor.Components.StilFilterIssueKind
+Stil.Blazor.Components.StilFilterIssueKind.OperatorNotAllowed = 1 -> Stil.Blazor.Components.StilFilterIssueKind
+Stil.Blazor.Components.StilFilterIssueKind.UnknownField = 0 -> Stil.Blazor.Components.StilFilterIssueKind
+Stil.Blazor.Components.StilFilterJson
+Stil.Blazor.Components.StilFilterLink
+Stil.Blazor.Components.StilFilterLogic
+Stil.Blazor.Components.StilFilterLogic.And = 0 -> Stil.Blazor.Components.StilFilterLogic
+Stil.Blazor.Components.StilFilterLogic.Or = 1 -> Stil.Blazor.Components.StilFilterLogic
+Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.AtLeast = 7 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.AtMost = 9 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.Between = 10 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.Contains = 2 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.DoesNotContain = 3 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.EndsWith = 5 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.GreaterThan = 6 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.Is = 0 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.IsEmpty = 11 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.IsNot = 1 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.IsNotEmpty = 12 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.IsNotOneOf = 14 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.IsOneOf = 13 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.LessThan = 8 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOperator.StartsWith = 4 -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterOption
+Stil.Blazor.Components.StilFilterOption.<Clone>$() -> Stil.Blazor.Components.StilFilterOption!
+Stil.Blazor.Components.StilFilterOption.Deconstruct(out string! Value, out string! Text) -> void
+Stil.Blazor.Components.StilFilterOption.Equals(Stil.Blazor.Components.StilFilterOption? other) -> bool
+Stil.Blazor.Components.StilFilterOption.StilFilterOption(string! Value, string! Text) -> void
+Stil.Blazor.Components.StilFilterOption.Text.get -> string!
+Stil.Blazor.Components.StilFilterOption.Text.init -> void
+Stil.Blazor.Components.StilFilterOption.Value.get -> string!
+Stil.Blazor.Components.StilFilterOption.Value.init -> void
+Stil.Blazor.Components.StilFilterRule
+Stil.Blazor.Components.StilFilterRule.Clone() -> Stil.Blazor.Components.StilFilterRule!
+Stil.Blazor.Components.StilFilterRule.Field.get -> string!
+Stil.Blazor.Components.StilFilterRule.Field.set -> void
+Stil.Blazor.Components.StilFilterRule.IsComplete.get -> bool
+Stil.Blazor.Components.StilFilterRule.Operator.get -> Stil.Blazor.Components.StilFilterOperator
+Stil.Blazor.Components.StilFilterRule.Operator.set -> void
+Stil.Blazor.Components.StilFilterRule.StilFilterRule() -> void
+Stil.Blazor.Components.StilFilterRule.Value.get -> string?
+Stil.Blazor.Components.StilFilterRule.Value.set -> void
+Stil.Blazor.Components.StilFilterRule.Value2.get -> string?
+Stil.Blazor.Components.StilFilterRule.Value2.set -> void
+Stil.Blazor.Components.StilFilterRule.Values.get -> System.Collections.Generic.List<string!>!
+Stil.Blazor.Components.StilFilterRule.Values.set -> void
+Stil.Blazor.Components.StilFilterType
+Stil.Blazor.Components.StilFilterType.Boolean = 3 -> Stil.Blazor.Components.StilFilterType
+Stil.Blazor.Components.StilFilterType.Choice = 4 -> Stil.Blazor.Components.StilFilterType
+Stil.Blazor.Components.StilFilterType.Date = 2 -> Stil.Blazor.Components.StilFilterType
+Stil.Blazor.Components.StilFilterType.Number = 1 -> Stil.Blazor.Components.StilFilterType
+Stil.Blazor.Components.StilFilterType.Text = 0 -> Stil.Blazor.Components.StilFilterType
+Stil.Blazor.Components.StilForecastItem
+Stil.Blazor.Components.StilForecastItem.<Clone>$() -> Stil.Blazor.Components.StilForecastItem!
+Stil.Blazor.Components.StilForecastItem.Condition.get -> Stil.Blazor.Components.StilWeatherCondition?
+Stil.Blazor.Components.StilForecastItem.Condition.init -> void
+Stil.Blazor.Components.StilForecastItem.Deconstruct(out System.DateTime Time, out Stil.Blazor.Components.StilWeatherCondition? Condition, out double? Temperature) -> void
+Stil.Blazor.Components.StilForecastItem.Equals(Stil.Blazor.Components.StilForecastItem? other) -> bool
+Stil.Blazor.Components.StilForecastItem.Label.get -> string?
+Stil.Blazor.Components.StilForecastItem.Label.init -> void
+Stil.Blazor.Components.StilForecastItem.Low.get -> double?
+Stil.Blazor.Components.StilForecastItem.Low.init -> void
+Stil.Blazor.Components.StilForecastItem.Night.get -> bool
+Stil.Blazor.Components.StilForecastItem.Night.init -> void
+Stil.Blazor.Components.StilForecastItem.Rain.get -> double?
+Stil.Blazor.Components.StilForecastItem.Rain.init -> void
+Stil.Blazor.Components.StilForecastItem.StilForecastItem(System.DateTime Time, Stil.Blazor.Components.StilWeatherCondition? Condition, double? Temperature) -> void
+Stil.Blazor.Components.StilForecastItem.Temperature.get -> double?
+Stil.Blazor.Components.StilForecastItem.Temperature.init -> void
+Stil.Blazor.Components.StilForecastItem.Time.get -> System.DateTime
+Stil.Blazor.Components.StilForecastItem.Time.init -> void
+Stil.Blazor.Components.StilForecastItem.Wind.get -> double?
+Stil.Blazor.Components.StilForecastItem.Wind.init -> void
+Stil.Blazor.Components.StilForecastLayout
+Stil.Blazor.Components.StilForecastLayout.List = 1 -> Stil.Blazor.Components.StilForecastLayout
+Stil.Blazor.Components.StilForecastLayout.Row = 0 -> Stil.Blazor.Components.StilForecastLayout
 Stil.Blazor.Components.StilFrequency
 Stil.Blazor.Components.StilFrequency.Daily = 0 -> Stil.Blazor.Components.StilFrequency
 Stil.Blazor.Components.StilFrequency.Monthly = 2 -> Stil.Blazor.Components.StilFrequency
@@ -1681,6 +1834,8 @@ Stil.Blazor.Components.StilHead.Minified.set -> void
 Stil.Blazor.Components.StilHead.StilHead() -> void
 Stil.Blazor.Components.StilHead.Theme.get -> Stil.Blazor.StilTheme?
 Stil.Blazor.Components.StilHead.Theme.set -> void
+Stil.Blazor.Components.StilHead.Weather.get -> bool
+Stil.Blazor.Components.StilHead.Weather.set -> void
 Stil.Blazor.Components.StilHeading
 Stil.Blazor.Components.StilHeading.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Stil.Blazor.Components.StilHeading.ChildContent.set -> void
@@ -2396,6 +2551,25 @@ Stil.Blazor.Components.StilSlider<TValue>.ShowValue.set -> void
 Stil.Blazor.Components.StilSlider<TValue>.Step.get -> double
 Stil.Blazor.Components.StilSlider<TValue>.Step.set -> void
 Stil.Blazor.Components.StilSlider<TValue>.StilSlider() -> void
+Stil.Blazor.Components.StilSort
+Stil.Blazor.Components.StilSort.<Clone>$() -> Stil.Blazor.Components.StilSort!
+Stil.Blazor.Components.StilSort.Deconstruct(out string! Field, out Stil.Blazor.Components.StilSortDirection Direction) -> void
+Stil.Blazor.Components.StilSort.Direction.get -> Stil.Blazor.Components.StilSortDirection
+Stil.Blazor.Components.StilSort.Direction.init -> void
+Stil.Blazor.Components.StilSort.Equals(Stil.Blazor.Components.StilSort? other) -> bool
+Stil.Blazor.Components.StilSort.Field.get -> string!
+Stil.Blazor.Components.StilSort.Field.init -> void
+Stil.Blazor.Components.StilSort.StilSort(string! Field, Stil.Blazor.Components.StilSortDirection Direction = Stil.Blazor.Components.StilSortDirection.Ascending) -> void
+Stil.Blazor.Components.StilSortBuilder<TItem>
+Stil.Blazor.Components.StilSortBuilder<TItem>.Fields.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterField<TItem>!>!
+Stil.Blazor.Components.StilSortBuilder<TItem>.Fields.set -> void
+Stil.Blazor.Components.StilSortBuilder<TItem>.Label.get -> string?
+Stil.Blazor.Components.StilSortBuilder<TItem>.Label.set -> void
+Stil.Blazor.Components.StilSortBuilder<TItem>.Sorts.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilSort!>?
+Stil.Blazor.Components.StilSortBuilder<TItem>.Sorts.set -> void
+Stil.Blazor.Components.StilSortBuilder<TItem>.SortsChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilSort!>!>
+Stil.Blazor.Components.StilSortBuilder<TItem>.SortsChanged.set -> void
+Stil.Blazor.Components.StilSortBuilder<TItem>.StilSortBuilder() -> void
 Stil.Blazor.Components.StilSortDirection
 Stil.Blazor.Components.StilSortDirection.Ascending = 1 -> Stil.Blazor.Components.StilSortDirection
 Stil.Blazor.Components.StilSortDirection.Descending = 2 -> Stil.Blazor.Components.StilSortDirection
@@ -2567,6 +2741,9 @@ Stil.Blazor.Components.StilTabs.StilTabs() -> void
 Stil.Blazor.Components.StilTabsAppearance
 Stil.Blazor.Components.StilTabsAppearance.Pills = 1 -> Stil.Blazor.Components.StilTabsAppearance
 Stil.Blazor.Components.StilTabsAppearance.Underline = 0 -> Stil.Blazor.Components.StilTabsAppearance
+Stil.Blazor.Components.StilTemperatureUnit
+Stil.Blazor.Components.StilTemperatureUnit.Celsius = 0 -> Stil.Blazor.Components.StilTemperatureUnit
+Stil.Blazor.Components.StilTemperatureUnit.Fahrenheit = 1 -> Stil.Blazor.Components.StilTemperatureUnit
 Stil.Blazor.Components.StilTextAlign
 Stil.Blazor.Components.StilTextAlign.Center = 1 -> Stil.Blazor.Components.StilTextAlign
 Stil.Blazor.Components.StilTextAlign.End = 2 -> Stil.Blazor.Components.StilTextAlign
@@ -2702,6 +2879,59 @@ Stil.Blazor.Components.StilVariant.Primary = 0 -> Stil.Blazor.Components.StilVar
 Stil.Blazor.Components.StilVariant.Secondary = 1 -> Stil.Blazor.Components.StilVariant
 Stil.Blazor.Components.StilVariant.Success = 2 -> Stil.Blazor.Components.StilVariant
 Stil.Blazor.Components.StilVariant.Warning = 4 -> Stil.Blazor.Components.StilVariant
+Stil.Blazor.Components.StilWeather
+Stil.Blazor.Components.StilWeather.Compact.get -> bool
+Stil.Blazor.Components.StilWeather.Compact.set -> void
+Stil.Blazor.Components.StilWeather.Condition.get -> Stil.Blazor.Components.StilWeatherCondition?
+Stil.Blazor.Components.StilWeather.Condition.set -> void
+Stil.Blazor.Components.StilWeather.Label.get -> string?
+Stil.Blazor.Components.StilWeather.Label.set -> void
+Stil.Blazor.Components.StilWeather.Low.get -> double?
+Stil.Blazor.Components.StilWeather.Low.set -> void
+Stil.Blazor.Components.StilWeather.Night.get -> bool
+Stil.Blazor.Components.StilWeather.Night.set -> void
+Stil.Blazor.Components.StilWeather.StilWeather() -> void
+Stil.Blazor.Components.StilWeather.Temperature.get -> double?
+Stil.Blazor.Components.StilWeather.Temperature.set -> void
+Stil.Blazor.Components.StilWeather.Time.get -> string?
+Stil.Blazor.Components.StilWeather.Time.set -> void
+Stil.Blazor.Components.StilWeather.Unit.get -> Stil.Blazor.Components.StilTemperatureUnit
+Stil.Blazor.Components.StilWeather.Unit.set -> void
+Stil.Blazor.Components.StilWeatherCodes
+Stil.Blazor.Components.StilWeatherCondition
+Stil.Blazor.Components.StilWeatherCondition.Clear = 0 -> Stil.Blazor.Components.StilWeatherCondition
+Stil.Blazor.Components.StilWeatherCondition.Cloudy = 2 -> Stil.Blazor.Components.StilWeatherCondition
+Stil.Blazor.Components.StilWeatherCondition.Drizzle = 4 -> Stil.Blazor.Components.StilWeatherCondition
+Stil.Blazor.Components.StilWeatherCondition.Fog = 3 -> Stil.Blazor.Components.StilWeatherCondition
+Stil.Blazor.Components.StilWeatherCondition.PartlyCloudy = 1 -> Stil.Blazor.Components.StilWeatherCondition
+Stil.Blazor.Components.StilWeatherCondition.Rain = 5 -> Stil.Blazor.Components.StilWeatherCondition
+Stil.Blazor.Components.StilWeatherCondition.Sleet = 6 -> Stil.Blazor.Components.StilWeatherCondition
+Stil.Blazor.Components.StilWeatherCondition.Snow = 7 -> Stil.Blazor.Components.StilWeatherCondition
+Stil.Blazor.Components.StilWeatherCondition.Thunder = 8 -> Stil.Blazor.Components.StilWeatherCondition
+Stil.Blazor.Components.StilWeatherForecast
+Stil.Blazor.Components.StilWeatherForecast.Culture.get -> System.Globalization.CultureInfo?
+Stil.Blazor.Components.StilWeatherForecast.Culture.set -> void
+Stil.Blazor.Components.StilWeatherForecast.Hourly.get -> bool
+Stil.Blazor.Components.StilWeatherForecast.Hourly.set -> void
+Stil.Blazor.Components.StilWeatherForecast.Items.get -> System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilForecastItem!>?
+Stil.Blazor.Components.StilWeatherForecast.Items.set -> void
+Stil.Blazor.Components.StilWeatherForecast.Label.get -> string?
+Stil.Blazor.Components.StilWeatherForecast.Label.set -> void
+Stil.Blazor.Components.StilWeatherForecast.Layout.get -> Stil.Blazor.Components.StilForecastLayout
+Stil.Blazor.Components.StilWeatherForecast.Layout.set -> void
+Stil.Blazor.Components.StilWeatherForecast.Now.get -> System.DateTime?
+Stil.Blazor.Components.StilWeatherForecast.Now.set -> void
+Stil.Blazor.Components.StilWeatherForecast.Source.get -> string?
+Stil.Blazor.Components.StilWeatherForecast.Source.set -> void
+Stil.Blazor.Components.StilWeatherForecast.SourceFormat.get -> string?
+Stil.Blazor.Components.StilWeatherForecast.SourceFormat.set -> void
+Stil.Blazor.Components.StilWeatherForecast.SourceUrl.get -> string?
+Stil.Blazor.Components.StilWeatherForecast.SourceUrl.set -> void
+Stil.Blazor.Components.StilWeatherForecast.StilWeatherForecast() -> void
+Stil.Blazor.Components.StilWeatherForecast.TodayText.get -> string?
+Stil.Blazor.Components.StilWeatherForecast.TodayText.set -> void
+Stil.Blazor.Components.StilWeatherForecast.Unit.get -> Stil.Blazor.Components.StilTemperatureUnit
+Stil.Blazor.Components.StilWeatherForecast.Unit.set -> void
 Stil.Blazor.Components.StilWeekEditEventArgs
 Stil.Blazor.Components.StilWeekEditEventArgs.Action.get -> string!
 Stil.Blazor.Components.StilWeekEditEventArgs.Action.set -> void
@@ -3108,6 +3338,7 @@ Stil.Blazor._Imports.Execute() -> void
 Stil.Blazor._Imports._Imports() -> void
 abstract Stil.Blazor.Components.StilComboboxBase<TItem, TValue>.ChooseAsync(TItem item) -> System.Threading.Tasks.Task!
 const Stil.Blazor.Blocks.StilPageJson.CurrentVersion = 1 -> int
+const Stil.Blazor.Components.StilFilterLink.MaxLength = 8000 -> int
 const Stil.Blazor.Components.StilIcons.ArrowLeft = "arrow-left" -> string!
 const Stil.Blazor.Components.StilIcons.ArrowRight = "arrow-right" -> string!
 const Stil.Blazor.Components.StilIcons.Bell = "bell" -> string!
@@ -3120,11 +3351,16 @@ const Stil.Blazor.Components.StilIcons.ChevronUp = "chevron-up" -> string!
 const Stil.Blazor.Components.StilIcons.ChevronsLeft = "chevrons-left" -> string!
 const Stil.Blazor.Components.StilIcons.ChevronsRight = "chevrons-right" -> string!
 const Stil.Blazor.Components.StilIcons.Close = "close" -> string!
+const Stil.Blazor.Components.StilIcons.Cloud = "cloud" -> string!
+const Stil.Blazor.Components.StilIcons.CloudMoon = "cloud-moon" -> string!
+const Stil.Blazor.Components.StilIcons.CloudSun = "cloud-sun" -> string!
 const Stil.Blazor.Components.StilIcons.Danger = "danger" -> string!
 const Stil.Blazor.Components.StilIcons.Download = "download" -> string!
+const Stil.Blazor.Components.StilIcons.Drizzle = "drizzle" -> string!
 const Stil.Blazor.Components.StilIcons.External = "external" -> string!
 const Stil.Blazor.Components.StilIcons.File = "file" -> string!
 const Stil.Blazor.Components.StilIcons.Filter = "filter" -> string!
+const Stil.Blazor.Components.StilIcons.Fog = "fog" -> string!
 const Stil.Blazor.Components.StilIcons.Folder = "folder" -> string!
 const Stil.Blazor.Components.StilIcons.Globe = "globe" -> string!
 const Stil.Blazor.Components.StilIcons.Home = "home" -> string!
@@ -3138,12 +3374,18 @@ const Stil.Blazor.Components.StilIcons.More = "more" -> string!
 const Stil.Blazor.Components.StilIcons.Pencil = "pencil" -> string!
 const Stil.Blazor.Components.StilIcons.Phone = "phone" -> string!
 const Stil.Blazor.Components.StilIcons.Plus = "plus" -> string!
+const Stil.Blazor.Components.StilIcons.Rain = "rain" -> string!
 const Stil.Blazor.Components.StilIcons.Search = "search" -> string!
+const Stil.Blazor.Components.StilIcons.Sleet = "sleet" -> string!
+const Stil.Blazor.Components.StilIcons.Snow = "snow" -> string!
 const Stil.Blazor.Components.StilIcons.Star = "star" -> string!
 const Stil.Blazor.Components.StilIcons.Success = "success" -> string!
 const Stil.Blazor.Components.StilIcons.Sun = "sun" -> string!
+const Stil.Blazor.Components.StilIcons.Thermometer = "thermometer" -> string!
+const Stil.Blazor.Components.StilIcons.Thunder = "thunder" -> string!
 const Stil.Blazor.Components.StilIcons.Upload = "upload" -> string!
 const Stil.Blazor.Components.StilIcons.Warning = "warning" -> string!
+const Stil.Blazor.Components.StilIcons.Wind = "wind" -> string!
 const Stil.Blazor.StilCulture.CookieName = ".AspNetCore.Culture" -> string!
 const Stil.Blazor.StilCulture.StorageKey = "stil-culture" -> string!
 const Stil.Blazor.StilFilePath.MaxNameLength = 255 -> int
@@ -3216,6 +3458,17 @@ override Stil.Blazor.Components.StilDateTimePicker<TValue>.OnParametersSet() -> 
 override Stil.Blazor.Components.StilDialogHost.OnInitialized() -> void
 override Stil.Blazor.Components.StilFileManager.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Stil.Blazor.Components.StilFileManager.OnParametersSetAsync() -> System.Threading.Tasks.Task!
+override Stil.Blazor.Components.StilFilterBuilder<TItem>.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override Stil.Blazor.Components.StilFilterBuilder<TItem>.OnParametersSet() -> void
+override Stil.Blazor.Components.StilFilterIssue.Equals(object? obj) -> bool
+override Stil.Blazor.Components.StilFilterIssue.GetHashCode() -> int
+override Stil.Blazor.Components.StilFilterIssue.ToString() -> string!
+override Stil.Blazor.Components.StilFilterOption.Equals(object? obj) -> bool
+override Stil.Blazor.Components.StilFilterOption.GetHashCode() -> int
+override Stil.Blazor.Components.StilFilterOption.ToString() -> string!
+override Stil.Blazor.Components.StilForecastItem.Equals(object? obj) -> bool
+override Stil.Blazor.Components.StilForecastItem.GetHashCode() -> int
+override Stil.Blazor.Components.StilForecastItem.ToString() -> string!
 override Stil.Blazor.Components.StilGantt<TItem>.OnParametersSet() -> void
 override Stil.Blazor.Components.StilGantt<TItem>.TextCulture.get -> System.Globalization.CultureInfo!
 override Stil.Blazor.Components.StilHead.OnParametersSet() -> void
@@ -3261,6 +3514,11 @@ override Stil.Blazor.Components.StilScanner.OnInitialized() -> void
 override Stil.Blazor.Components.StilSignaturePad.DisposeField() -> void
 override Stil.Blazor.Components.StilSignaturePad.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Stil.Blazor.Components.StilSignaturePad.OnParametersSet() -> void
+override Stil.Blazor.Components.StilSort.Equals(object? obj) -> bool
+override Stil.Blazor.Components.StilSort.GetHashCode() -> int
+override Stil.Blazor.Components.StilSort.ToString() -> string!
+override Stil.Blazor.Components.StilSortBuilder<TItem>.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override Stil.Blazor.Components.StilSortBuilder<TItem>.OnParametersSet() -> void
 override Stil.Blazor.Components.StilSplitter.OnParametersSet() -> void
 override Stil.Blazor.Components.StilStepItem.Equals(object? obj) -> bool
 override Stil.Blazor.Components.StilStepItem.GetHashCode() -> int
@@ -3280,6 +3538,8 @@ override Stil.Blazor.Components.StilToastHost.OnInitialized() -> void
 override Stil.Blazor.Components.StilTreeView<TItem>.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Stil.Blazor.Components.StilTreeView<TItem>.OnParametersSet() -> void
 override Stil.Blazor.Components.StilTreeView<TItem>.OnParametersSetAsync() -> System.Threading.Tasks.Task!
+override Stil.Blazor.Components.StilWeatherForecast.OnParametersSet() -> void
+override Stil.Blazor.Components.StilWeatherForecast.TextCulture.get -> System.Globalization.CultureInfo!
 override Stil.Blazor.Components.StilWeekPlanner<TItem>.OnParametersSet() -> void
 override Stil.Blazor.Components.StilWizard.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Stil.Blazor.Components.StilWizardStep.OnInitialized() -> void
@@ -3343,7 +3603,24 @@ static Stil.Blazor.Components.StilDataGridLayout.operator ==(Stil.Blazor.Compone
 static Stil.Blazor.Components.StilDataGridResult<TItem>.operator !=(Stil.Blazor.Components.StilDataGridResult<TItem>? left, Stil.Blazor.Components.StilDataGridResult<TItem>? right) -> bool
 static Stil.Blazor.Components.StilDataGridResult<TItem>.operator ==(Stil.Blazor.Components.StilDataGridResult<TItem>? left, Stil.Blazor.Components.StilDataGridResult<TItem>? right) -> bool
 static Stil.Blazor.Components.StilFileUpload.FormatSize(long bytes) -> string!
+static Stil.Blazor.Components.StilFilterField<TItem>.For<TValue>(string! key, string! label, System.Linq.Expressions.Expression<System.Func<TItem, TValue>!>! property, System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterOption!>? options = null) -> Stil.Blazor.Components.StilFilterField<TItem>!
+static Stil.Blazor.Components.StilFilterIssue.operator !=(Stil.Blazor.Components.StilFilterIssue? left, Stil.Blazor.Components.StilFilterIssue? right) -> bool
+static Stil.Blazor.Components.StilFilterIssue.operator ==(Stil.Blazor.Components.StilFilterIssue? left, Stil.Blazor.Components.StilFilterIssue? right) -> bool
+static Stil.Blazor.Components.StilFilterJson.Deserialize(string! json) -> Stil.Blazor.Components.StilFilter!
+static Stil.Blazor.Components.StilFilterJson.DeserializeSorts(string! json) -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilSort!>!
+static Stil.Blazor.Components.StilFilterJson.Serialize(Stil.Blazor.Components.StilFilter! filter, bool indented = false) -> string!
+static Stil.Blazor.Components.StilFilterJson.SerializeSorts(System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilSort!>! sorts, bool indented = false) -> string!
+static Stil.Blazor.Components.StilFilterLink.Decode(string! text) -> Stil.Blazor.Components.StilFilter!
+static Stil.Blazor.Components.StilFilterLink.DecodeSorts(string? text) -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilSort!>!
+static Stil.Blazor.Components.StilFilterLink.Encode(Stil.Blazor.Components.StilFilter? filter) -> string?
+static Stil.Blazor.Components.StilFilterLink.EncodeSorts(System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilSort!>? sorts) -> string?
+static Stil.Blazor.Components.StilFilterLink.TryDecode(string? text, out Stil.Blazor.Components.StilFilter? filter) -> bool
+static Stil.Blazor.Components.StilFilterOption.operator !=(Stil.Blazor.Components.StilFilterOption? left, Stil.Blazor.Components.StilFilterOption? right) -> bool
+static Stil.Blazor.Components.StilFilterOption.operator ==(Stil.Blazor.Components.StilFilterOption? left, Stil.Blazor.Components.StilFilterOption? right) -> bool
+static Stil.Blazor.Components.StilForecastItem.operator !=(Stil.Blazor.Components.StilForecastItem? left, Stil.Blazor.Components.StilForecastItem? right) -> bool
+static Stil.Blazor.Components.StilForecastItem.operator ==(Stil.Blazor.Components.StilForecastItem? left, Stil.Blazor.Components.StilForecastItem? right) -> bool
 static Stil.Blazor.Components.StilIcons.BuiltIn.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+static Stil.Blazor.Components.StilIcons.ForWeather(Stil.Blazor.Components.StilWeatherCondition condition, bool night = false) -> string!
 static Stil.Blazor.Components.StilIcons.IsDirectional(string! name) -> bool
 static Stil.Blazor.Components.StilKanbanColumn.operator !=(Stil.Blazor.Components.StilKanbanColumn? left, Stil.Blazor.Components.StilKanbanColumn? right) -> bool
 static Stil.Blazor.Components.StilKanbanColumn.operator ==(Stil.Blazor.Components.StilKanbanColumn? left, Stil.Blazor.Components.StilKanbanColumn? right) -> bool
@@ -3370,10 +3647,17 @@ static Stil.Blazor.Components.StilResource.operator !=(Stil.Blazor.Components.St
 static Stil.Blazor.Components.StilResource.operator ==(Stil.Blazor.Components.StilResource? left, Stil.Blazor.Components.StilResource? right) -> bool
 static Stil.Blazor.Components.StilResourceSlot.operator !=(Stil.Blazor.Components.StilResourceSlot left, Stil.Blazor.Components.StilResourceSlot right) -> bool
 static Stil.Blazor.Components.StilResourceSlot.operator ==(Stil.Blazor.Components.StilResourceSlot left, Stil.Blazor.Components.StilResourceSlot right) -> bool
+static Stil.Blazor.Components.StilSort.ApplyTo<TItem>(System.Linq.IQueryable<TItem>! query, System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilSort!>! sorts, System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilFilterField<TItem>!>! fields) -> System.Linq.IQueryable<TItem>!
+static Stil.Blazor.Components.StilSort.Validate<TItem>(System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilSort!>! sorts, System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilFilterField<TItem>!>! fields) -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFilterIssue!>!
+static Stil.Blazor.Components.StilSort.operator !=(Stil.Blazor.Components.StilSort? left, Stil.Blazor.Components.StilSort? right) -> bool
+static Stil.Blazor.Components.StilSort.operator ==(Stil.Blazor.Components.StilSort? left, Stil.Blazor.Components.StilSort? right) -> bool
 static Stil.Blazor.Components.StilStepItem.operator !=(Stil.Blazor.Components.StilStepItem? left, Stil.Blazor.Components.StilStepItem? right) -> bool
 static Stil.Blazor.Components.StilStepItem.operator ==(Stil.Blazor.Components.StilStepItem? left, Stil.Blazor.Components.StilStepItem? right) -> bool
 static Stil.Blazor.Components.StilTimeSlot.operator !=(Stil.Blazor.Components.StilTimeSlot left, Stil.Blazor.Components.StilTimeSlot right) -> bool
 static Stil.Blazor.Components.StilTimeSlot.operator ==(Stil.Blazor.Components.StilTimeSlot left, Stil.Blazor.Components.StilTimeSlot right) -> bool
+static Stil.Blazor.Components.StilWeatherCodes.FromMetNorway(string? symbolCode) -> Stil.Blazor.Components.StilWeatherCondition?
+static Stil.Blazor.Components.StilWeatherCodes.FromSmhi(int symbol) -> Stil.Blazor.Components.StilWeatherCondition?
+static Stil.Blazor.Components.StilWeatherCodes.FromWmo(int code) -> Stil.Blazor.Components.StilWeatherCondition?
 static Stil.Blazor.StilAlternate.operator !=(Stil.Blazor.StilAlternate? left, Stil.Blazor.StilAlternate? right) -> bool
 static Stil.Blazor.StilAlternate.operator ==(Stil.Blazor.StilAlternate? left, Stil.Blazor.StilAlternate? right) -> bool
 static Stil.Blazor.StilCodes.BarcodeModules(string! value, Stil.Blazor.StilBarcodeFormat format = Stil.Blazor.StilBarcodeFormat.Code128) -> bool[]!
@@ -3516,6 +3800,7 @@ virtual Stil.Blazor.Components.StilInputBase<TValue>.DisposeField() -> void
 ~override Stil.Blazor.Components.StilField.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilFileManager.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilFileUpload.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Stil.Blazor.Components.StilFilterBuilder<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilGantt<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilGrid.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilHead.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
@@ -3553,6 +3838,7 @@ virtual Stil.Blazor.Components.StilInputBase<TValue>.DisposeField() -> void
 ~override Stil.Blazor.Components.StilSignaturePad.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilSkeleton.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilSlider<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Stil.Blazor.Components.StilSortBuilder<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilSpinner.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilSplitter.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilStack.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
@@ -3573,6 +3859,8 @@ virtual Stil.Blazor.Components.StilInputBase<TValue>.DisposeField() -> void
 ~override Stil.Blazor.Components.StilToastHost.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilTooltip.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilTreeView<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Stil.Blazor.Components.StilWeather.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Stil.Blazor.Components.StilWeatherForecast.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilWeekPlanner<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilWizard.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilWizardStep.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

@@ -9,7 +9,7 @@ Stil is a themeable UI toolkit in two parts:
 | Part | What it is | Docs |
 | --- | --- | --- |
 | **Stil CSS** | A framework-independent CSS class library: layout, components and utilities, about 24 kB gzipped. Works with plain HTML or any framework. | [`src/Stil.Css`](src/Stil.Css/README.md) |
-| **Stil for Blazor** | A Blazor component library built on Stil CSS: forms with validation, a data grid, pickers, tree view, a file manager, tabs, dropdowns, dialogs and toasts. Shipped as the `Stil` NuGet package. | [`src/Stil.Blazor`](src/Stil.Blazor/README.md) |
+| **Stil for Blazor** | A Blazor component library built on Stil CSS: forms with validation, a data grid with a filter and sort builder, pickers, tree view, a file manager, weather, tabs, dropdowns, dialogs and toasts. Shipped as the `Stil` NuGet package. | [`src/Stil.Blazor`](src/Stil.Blazor/README.md) |
 
 Around them: `Stil.Charts`, themeable SVG charts for Blazor
 ([`src/Stil.Charts`](src/Stil.Charts/README.md)); `Stil.Markdown`, a
@@ -41,7 +41,7 @@ Choosing a UI library? [Why Stil?](https://dradwul.github.io/Stil/why-stil)
 says what Stil does differently, with a link to check each point, and when it
 may not be the right choice.
 
-> **Status:** stable (`1.4`). Class names, token names and component APIs
+> **Status:** stable (`1.5`). Class names, token names and component APIs
 > change only in a major version ([Semantic Versioning](https://semver.org/));
 > CI checks the public .NET API against a baseline. Coming from a `0.1`
 > preview? The [migration notes](MIGRATING-TO-1.0.md) list every rename. See
