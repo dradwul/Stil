@@ -1,0 +1,22 @@
+@* A week ahead: each day's weather, low and high, rain and wind, side by side. On a narrow screen
+   the row scrolls sideways. Now is set so that the example's first day is today. *@
+<StilWeatherForecast Items="Days" Now="Today" Source="SMHI" SourceUrl="https://www.smhi.se/" />
+
+@code {
+    private static readonly DateTime Today = new(2027, 1, 11, 10, 0, 0);
+
+    // SMHI weather symbols (Wsymb2), as a forecast would give them.
+    private static readonly StilForecastItem[] Days =
+    [
+        Day(0, 6, -3.2, 0.4, rain: 0, wind: 3.1),
+        Day(1, 26, -1.8, -0.6, rain: 4.2, wind: 6.4),
+        Day(2, 23, 0.6, 2.1, rain: 2.6, wind: 8.2),
+        Day(3, 7, -0.4, 3.5, rain: 0.1, wind: 2.0),
+        Day(4, 1, -7.6, -2.3, rain: 0, wind: 1.4),
+        Day(5, 3, -6.1, 1.2, rain: 0, wind: 2.7),
+        Day(6, 18, 0.2, 4.8, rain: 6.8, wind: 5.5),
+    ];
+
+    private static StilForecastItem Day(int offset, int symbol, double low, double high, double rain, double wind) =>
+        new(Today.Date.AddDays(offset), StilWeatherCodes.FromSmhi(symbol), high) { Low = low, Rain = rain, Wind = wind };
+}

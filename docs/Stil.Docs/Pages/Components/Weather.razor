@@ -2,13 +2,13 @@
 @using Stil.Docs.Examples.Weather
 
 <DocsHeader Title="Weather" Eyebrow="Data"
-            Description="The weather in a line: an icon and a temperature for a calendar day, a table cell or a card." />
+            Description="The weather in a line, for a calendar day, a table cell or a card, and a forecast of days or hours." />
 
 <p>
-    <code>StilWeather</code> shows a forecast that your app already has. Stil fetches no weather and needs no
+    <code>StilWeather</code> and <code>StilWeatherForecast</code> show a forecast that your app already has. Stil fetches no weather and needs no
     service: get the forecast on your server and cache it, for example from SMHI (Sweden), MET Norway or
     Open-Meteo, which are free, and pass on the condition and the temperature. It renders in static server
-    rendering. Its CSS is in the weather stylesheet, so add <code>&lt;StilHead Weather /&gt;</code>; the icons
+    rendering. Their CSS is in the weather stylesheet, so add <code>&lt;StilHead Weather /&gt;</code>; the icons
     are on the <a href="components/icons#weather">Icons</a> page.
 </p>
 
@@ -38,6 +38,28 @@
     <p><code>Compact</code> shows "4°" instead of "4 °C", for a narrow column.</p>
 </DocExample>
 
+<h2 id="forecast">A forecast</h2>
+<DocExample Type="typeof(ForecastDays)">
+    <p>
+        <code>StilWeatherForecast</code> shows days side by side, and on a narrow screen the row scrolls sideways
+        (with the keyboard, too). Each <code>StilForecastItem</code> has a time, a condition and a temperature, and
+        can have a <code>Low</code>, <code>Rain</code> in millimeters and <code>Wind</code> in meters per second; a
+        value that no item has is left out. Days are named in the culture ("Today", "Tue"), and today is marked.
+        Screen readers hear a list with one text per day ("Tuesday: Snow, -2 to -1 degrees, 4.2 millimeters of
+        precipitation, wind 6 meters per second"). <code>Source</code> names the service under the forecast: SMHI and MET
+        Norway ask to be named, and <code>SourceUrl</code> links to it.
+    </p>
+</DocExample>
+
+<h2 id="hours">Hours, as a list</h2>
+<DocExample Type="typeof(ForecastHours)">
+    <p>
+        With <code>Hourly</code> the items are hours, in the culture's time ("8:00 PM", "20:00"), and the current
+        hour is marked. A new day starts with its name. <code>Layout="StilForecastLayout.List"</code> puts them one
+        under the other with the columns lined up. <code>Night</code> on an item shows the moon.
+    </p>
+</DocExample>
+
 <h2 id="codes">Weather codes</h2>
 <p>
     Forecast services describe the weather with codes. <code>StilWeatherCodes</code> turns them into a
@@ -51,9 +73,12 @@
     on npm) and write the same markup:
 </p>
 <CodeBlock Language="html" Code="@HtmlSnippet" />
+<p>A forecast; add <code>stil-forecast-list</code> to the root for a list, with the <code>aria-label</code> on the <code>ul</code>:</p>
+<CodeBlock Language="html" Code="@ForecastHtmlSnippet" />
 
 <h2 id="api">API</h2>
 <ApiTable Type="typeof(StilWeather)" />
+<ApiTable Type="typeof(StilWeatherForecast)" />
 
 @code {
     private const string CodesSnippet = """
@@ -77,5 +102,24 @@
           <span class="stil-weather-temp" aria-hidden="true"><span class="stil-weather-low">−2</span> / 4 °C</span>
           <span class="stil-visually-hidden">08: Rain, −2 to 4 degrees</span>
         </span>
+        """;
+
+    private const string ForecastHtmlSnippet = """
+        <div class="stil-forecast">
+          <div class="stil-forecast-scroll" role="region" aria-label="Weather forecast" tabindex="0">
+            <ul class="stil-forecast-items">
+              <li class="stil-forecast-item" aria-current="date">
+                <span class="stil-forecast-time" aria-hidden="true">Today</span>
+                <span class="stil-icon stil-icon-rain" aria-hidden="true"></span>
+                <span class="stil-forecast-temp" aria-hidden="true"><span class="stil-weather-low">−2°</span> / 4°</span>
+                <span class="stil-forecast-rain" aria-hidden="true">3 mm</span>
+                <span class="stil-forecast-wind" aria-hidden="true">5 m/s</span>
+                <span class="stil-visually-hidden">Today: Rain, −2 to 4 degrees, 3 millimeters of precipitation, wind 5 meters per second</span>
+              </li>
+              <!-- … one li per day or hour -->
+            </ul>
+          </div>
+          <p class="stil-forecast-source">Source: <a href="https://www.smhi.se/">SMHI</a></p>
+        </div>
         """;
 }

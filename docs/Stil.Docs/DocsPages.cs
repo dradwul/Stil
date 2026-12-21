@@ -68,7 +68,7 @@ public static class DocsPages
             new("File manager", "components/file-manager", Audience: DocsAudience.BlazorOnly, Keywords: "files folders explorer upload"),
             new("Calendar and planner", "components/calendar", Audience: DocsAudience.BlazorOnly, Keywords: "calendar week planner agenda schedule scheduler events appointments recurring"),
             new("Stat cards", "components/stat-cards", Audience: DocsAudience.CssAndBlazor, Keywords: "kpi metrics dashboard statistics numbers"),
-            new("Weather", "components/weather", Audience: DocsAudience.CssAndBlazor, Keywords: "weather forecast temperature celsius fahrenheit rain snow sun smhi"),
+            new("Weather", "components/weather", Audience: DocsAudience.CssAndBlazor, Keywords: "weather forecast temperature celsius fahrenheit rain snow sun wind smhi hourly"),
             new("Charts", "components/charts", Audience: DocsAudience.BlazorOnly, Keywords: "chart graph bar line pie donut area scatter gauge heat map sparkline plot"),
         ]),
         new("Capture", StilIcons.Camera,

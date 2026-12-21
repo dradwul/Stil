@@ -1,0 +1,25 @@
+@* The hours ahead as a list. Night shows the moon; a new day starts with its name. *@
+<StilWeatherForecast Items="Hours" Hourly Layout="StilForecastLayout.List" Now="Now" Source="MET Norway" SourceUrl="https://api.met.no/" />
+
+@code {
+    private static readonly DateTime Now = new(2027, 1, 11, 20, 15, 0);
+
+    // MET Norway symbol codes, as its Locationforecast gives them.
+    private static readonly StilForecastItem[] Hours =
+    [
+        Hour(20, "partlycloudy_night", -4.2, rain: 0, wind: 2.4),
+        Hour(21, "clearsky_night", -5.1, rain: 0, wind: 1.8),
+        Hour(22, "clearsky_night", -5.9, rain: 0, wind: 1.5),
+        Hour(23, "fog", -6.3, rain: 0, wind: 0.6),
+        Hour(24, "cloudy", -5.8, rain: 0, wind: 1.9),
+        Hour(25, "lightsnow", -5.0, rain: 0.3, wind: 3.2),
+    ];
+
+    private static StilForecastItem Hour(int hour, string symbol, double temperature, double rain, double wind) =>
+        new(Now.Date.AddHours(hour), StilWeatherCodes.FromMetNorway(symbol), temperature)
+        {
+            Rain = rain,
+            Wind = wind,
+            Night = symbol.EndsWith("_night", StringComparison.Ordinal),
+        };
+}
