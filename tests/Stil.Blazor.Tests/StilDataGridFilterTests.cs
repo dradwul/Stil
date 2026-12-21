@@ -179,6 +179,19 @@ public class StilDataGridFilterTests
     }
 
     [Fact]
+    public void AFilterAndASortOnTheColumnsLoadTheItems()
+    {
+        using var context = Context();
+        // New (3, 6 … 24), the largest first: both name columns, which register after the first render.
+        var cut = Render(context, p => p
+            .Add(host => host.Filter, Where(StilFilterLogic.And, Rule("Status", Op.Is, "New")))
+            .Add(host => host.Sorts, [new StilSort("Amount", StilSortDirection.Descending)]));
+
+        cut.WaitForAssertion(() => Assert.Equal(["1024", "1021", "1018"], Column(cut, 0).Take(3)));
+        Assert.Equal(8, cut.FindAll("tbody tr").Count);
+    }
+
+    [Fact]
     public void FilterFieldsCanBeOtherThanTheColumns()
     {
         using var context = Context();
