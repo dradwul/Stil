@@ -85,6 +85,10 @@ version could contain breaking changes; they are marked **Breaking**.
   precipitation, wind 6 meters per second"). `Source` names the forecast
   service under it, as SMHI and MET Norway ask. Its `stil-forecast` classes
   are in `stil-weather.css`.
+- **Docs**: the Weather page shows how to fetch a forecast on the server and
+  cache it (SMHI's `snow1g` API and Open-Meteo), and sums up the terms of
+  SMHI, MET Norway and Open-Meteo. The demo's orders page shows the week's
+  delivery weather.
 - **Docs**: search. A search field in the navbar (an icon beside the menu
   button on small screens) and a large one on the home page open Stil's
   command palette with every docs page, grouped by section, with the

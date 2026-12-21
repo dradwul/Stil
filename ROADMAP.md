@@ -66,8 +66,9 @@ link to check each point, and when it may not be the right choice.
 - **Stil CSS:** an npm package (`stil-css`). It is built with Lightning CSS
   from partials into `dist/stil.css` and `stil.min.css` (about 24 kB
   gzipped), plus the optional `stil.js` (22 kB gzipped) and the opt-in
-  `stil-blocks.css` for websites (4 kB gzipped). The default font is
-  Geologica (free, from Google Fonts). It has:
+  `stil-blocks.css` for websites (4 kB gzipped) and `stil-weather.css` for
+  the weather (1.3 kB gzipped). The default font is Geologica (free, from
+  Google Fonts). It has:
   - cascade layers;
   - a full `--stil-*` token set;
   - light and dark mode;
@@ -90,6 +91,10 @@ link to check each point, and when it may not be the right choice.
       tree view, a file manager (with sources in memory and in a folder on
       the server) and KPI cards. A grid's clickable rows are one tab stop,
       with the arrow keys between them.
+    - Weather: `StilWeather` in a line and `StilWeatherForecast` for days
+      or hours, with weather icons, texts in the five languages and
+      `StilWeatherCodes` for SMHI, WMO (Open-Meteo) and MET Norway codes,
+      in the opt-in `stil-weather.css` (not yet released).
     - Filters and sorts as data (`StilFilter`, `StilSort`), run as
       expression trees on `IQueryable` and saved as JSON, with a filter
       builder and a sort builder to make them (not yet released).
@@ -114,7 +119,7 @@ link to check each point, and when it may not be the right choice.
     (`StilPageJson`, `StilPage`, a generated `StilBlockEditor`, a site's
     theme and languages); and SEO (`StilSeo`, structured data, a sitemap and
     robots.txt).
-  - 1167 bUnit tests in `Stil.Blazor.Tests`, and a public API baseline that
+  - 1285 bUnit tests in `Stil.Blazor.Tests`, and a public API baseline that
     the build guards.
 - **Stil.Charts:** SVG line, area, bar (also with a line and a second value
   axis), donut, scatter, bubble and sparkline charts, heat maps and gauges
@@ -136,7 +141,8 @@ link to check each point, and when it may not be the right choice.
   - `samples/Stil.Html/site.html`, `blog.html` and `article.html` are a
     product site and a blog built only from the page blocks.
   - `samples/Stil.Demo` is an interactive Blazor app with a component
-    gallery and an orders CRUD page built on `StilDataGrid`.
+    gallery and an orders CRUD page built on `StilDataGrid`, with a
+    dashboard and the week's delivery weather.
 - **Groundwork:** [CONTRIBUTING.md](CONTRIBUTING.md) holds the conventions.
   CI checks the CSS build and contrast, then builds, tests and packs. It also
   tests the templates and runs the axe checks. Playwright screenshot tests run
@@ -2492,7 +2498,7 @@ the docs site deploys from `main`.
 
 ---
 
-## Detour: weather
+## Detour: weather ✅ Done
 
 A detour between 23.3 and 23.4, released with `1.5.0`. An app shows the
 weather where people need to know what to wear or plan for, such as a week
@@ -2590,14 +2596,25 @@ item without one keeps the columns. `SourceUrl` links the source,
 gzipped. The Weather page shows a week as a row (SMHI) and hours as a
 list (MET Norway). 19 new bUnit tests.
 
-### Detour W4: Docs and demo
+### Detour W4: Docs and demo ✅ Done
 
-- [ ] A docs page "Weather" (Content): `StilWeather` in a week schedule
+- [x] A docs page "Weather" (Content): `StilWeather` in a week schedule
   (Monday to Friday, with drop-off and pick-up), `StilWeatherForecast` as a
   row and a list, the codes, and how to fetch and cache a forecast on the
   server (SMHI and Open-Meteo, with their terms); the icons on the Icons
   page. The demo's dashboard gets the week's weather. README, CHANGELOG
   and "Where we are".
+
+Done: the page is under Data, next to the stat cards. "Fetching a
+forecast" shows a service that gets SMHI's hours with `HttpClient` and
+`IMemoryCache`, days and drop-off from those hours, and days from
+Open-Meteo, and sums up the terms of SMHI, MET Norway and Open-Meteo as of
+December 2026, with links. SMHI closed its `pmp3g` API on 31 March 2026;
+the new `snow1g` gives the same symbols 1–27 as `symbol_code`, so
+`FromSmhi` is unchanged, and its summary says so. The demo's orders page
+shows a made-up week of delivery weather for a fixed date, so its
+screenshot stays the same from day to day; the visual baseline of the
+orders page needs updating (`npm run test:update`, run locally).
 
 ---
 
