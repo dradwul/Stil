@@ -1,0 +1,310 @@
+@page "/views"
+@inject OrderStore Store
+@inject NavigationManager Navigation
+@inject IStilToastService Toasts
+@using System.Text.Json
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+
+<PageTitle>Order views · Stil for Blazor</PageTitle>
+
+<div class="stil-mb-4">
+    <h1 class="stil-mb-1">Order views</h1>
+    <p class="stil-text-muted stil-mb-0">
+        Saved views of the orders: a filter and a sort with a name, kept in this browser. The address follows the
+        view, so a link opens the same orders for anyone.
+    </p>
+</div>
+
+<div class="stil-grid">
+    <nav class="stil-col-lg-3" aria-labelledby="views-title">
+        <h2 id="views-title" class="stil-fs-md">Views</h2>
+        <ul class="stil-list-unstyled stil-stack" style="--stil-stack-gap: var(--stil-space-1)">
+            @foreach (var view in _views)
+            {
+                <li class="stil-d-flex stil-align-items-center stil-gap-1">
+                    <StilButton Appearance="StilButtonAppearance.Ghost" Pressed="view == _current" OnClick="() => Choose(view)"
+                                class="stil-flex-grow-1 stil-justify-content-start stil-text-start">@view.Name</StilButton>
+                    @if (view.Own)
+                    {
+                        <StilButton Appearance="StilButtonAppearance.Ghost" Variant="StilVariant.Danger" Size="StilSize.Small"
+                                    OnClick="() => DeleteAsync(view)">Delete<span class="stil-visually-hidden"> @view.Name</span></StilButton>
+                    }
+                </li>
+            }
+        </ul>
+
+        <form class="stil-stack stil-mt-4" @onsubmit="SaveAsync">
+            <StilTextBox @bind-Value="_name" Label="Save as a view" Placeholder="Large orders this month" />
+            <StilButton Type="submit" Appearance="StilButtonAppearance.Outline" Disabled="string.IsNullOrWhiteSpace(_name)">Save view</StilButton>
+        </form>
+    </nav>
+
+    <div class="stil-col-lg-9">
+        @if (_linkProblem is not null)
+        {
+            <StilAlert Variant="StilVariant.Warning" class="stil-mb-3">@_linkProblem</StilAlert>
+        }
+
+        @* The columns' keys are the fields' keys, so a saved view, a link and a header click name the same thing. *@
+        <StilDataGrid TItem="Order" Items="_orders" FilterFields="Fields" ShowFilterBuilder Filter="_filter" FilterChanged="FilterChanged"
+                      Sorts="_sorts" SortsChanged="SortsChanged" PageSize="10" Caption="@(_current?.Name ?? "Orders in this view")">
+            <Toolbar>
+                <StilButton Size="StilSize.Small" Appearance="StilButtonAppearance.Outline" OnClick="CopyLinkAsync">Copy link</StilButton>
+            </Toolbar>
+            <Columns>
+                <StilDataGridColumn Property="o => o.Id" Key="id" Title="Order" Width="7rem">
+                    <Template>#@context.Id</Template>
+                </StilDataGridColumn>
+                <StilDataGridColumn Property="o => o.Customer" Key="customer" />
+                <StilDataGridColumn Property="o => o.OrderDate" Key="date" Title="Date" Format="d MMM yyyy" />
+                <StilDataGridColumn Property="o => o.Status" Key="status">
+                    <Template>
+                        <StilBadge Variant="@VariantOf(context.Status)" Subtle>@context.Status</StilBadge>
+                    </Template>
+                </StilDataGridColumn>
+                <StilDataGridColumn Property="o => o.Express" Key="express" TrueText="Express" FalseText="Standard" Title="Delivery" />
+                <StilDataGridColumn Property="o => o.Amount" Key="amount" Title="Amount (€)" Format="N2" Align="StilTextAlign.End" />
+            </Columns>
+        </StilDataGrid>
+    </div>
+</div>
+
+@code {
+    // The view in the address: ?filter=… (short and encoded) and &sort=-amount (readable).
+    [SupplyParameterFromQuery(Name = "filter")]
+    public string? FilterText { get; set; }
+
+    [SupplyParameterFromQuery(Name = "sort")]
+    public string? SortText { get; set; }
+
+    private static readonly StilFilterField<Order>[] Fields =
+    [
+        StilFilterField<Order>.For("id", "Order", o => o.Id),
+        StilFilterField<Order>.For("customer", "Customer", o => o.Customer),
+        StilFilterField<Order>.For("date", "Date", o => o.OrderDate),
+        StilFilterField<Order>.For("status", "Status", o => o.Status),
+        StilFilterField<Order>.For("express", "Express", o => o.Express),
+        StilFilterField<Order>.For("amount", "Amount", o => o.Amount),
+    ];
+
+    private sealed record View(string Name, StilFilter Filter, IReadOnlyList<StilSort> Sorts, bool Own = false);
+
+    // What is kept in localStorage: the filter as JSON and the sorts as text.
+    private sealed record SavedView(string Name, string Filter, string? Sort);
+
+    private const string StorageKey = "stil-demo-order-views";
+
+    private static readonly View[] BuiltIn =
+    [
+        new("All orders", new(), [new("id", StilSortDirection.Descending)]),
+        new("Open orders",
+            new() { Rules = [new() { Field = "status", Operator = StilFilterOperator.IsOneOf, Values = ["Pending", "Shipped"] }] },
+            [new("date"), new("amount", StilSortDirection.Descending)]),
+        new("Large or express, not cancelled",
+            new()
+            {
+                Rules = [new() { Field = "status", Operator = StilFilterOperator.IsNot, Value = "Cancelled" }],
+                Groups =
+                [
+                    new()
+                    {
+                        Logic = StilFilterLogic.Or,
+                        Rules =
+                        [
+                            new() { Field = "amount", Operator = StilFilterOperator.AtLeast, Value = "5000" },
+                            new() { Field = "express", Value = "true" },
+                        ],
+                    },
+                ],
+            },
+            [new("amount", StilSortDirection.Descending)]),
+        new("Cancelled", new() { Rules = [new() { Field = "status", Value = "Cancelled" }] }, [new("date", StilSortDirection.Descending)]),
+    ];
+
+    private List<View> _views = [.. BuiltIn];
+    private IReadOnlyList<Order> _orders = [];
+    private View? _current;
+    private StilFilter? _filter;
+    private IReadOnlyList<StilSort> _sorts = [];
+    private string? _name;
+    private string? _linkProblem;
+    private string? _readLink;
+
+    protected override void OnInitialized() => _orders = Store.All();
+
+    // On the first render, and when a link to this page is opened: the view in the address, or the
+    // open orders when there is none. A link can come from anyone, so it is checked against the fields.
+    protected override void OnParametersSet()
+    {
+        var link = FilterText + "|" + SortText;
+        if (link == _readLink)
+        {
+            return;
+        }
+
+        _readLink = link;
+        _linkProblem = null;
+        if (string.IsNullOrEmpty(FilterText) && string.IsNullOrEmpty(SortText))
+        {
+            Open(BuiltIn[1]);
+            return;
+        }
+
+        StilFilter? filter = null;
+        var sorts = StilFilterLink.DecodeSorts(SortText);
+        if (!string.IsNullOrEmpty(FilterText) && !StilFilterLink.TryDecode(FilterText, out filter))
+        {
+            _linkProblem = "The link's filter could not be read, so the open orders are shown.";
+        }
+        else if ((filter ?? new()).Validate(Fields).Count > 0 || StilSort.Validate(sorts, Fields).Count > 0)
+        {
+            _linkProblem = "The link names something the orders do not have, so the open orders are shown.";
+        }
+        else
+        {
+            (_filter, _sorts) = (filter ?? new(), sorts);
+            _current = _views.FirstOrDefault(v => Same(v, _filter, _sorts));
+            return;
+        }
+
+        Open(BuiltIn[1]);
+    }
+
+    // The views saved in this browser, read once it is interactive.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        var json = await JS.InvokeAsync<string?>("localStorage.getItem", StorageKey);
+        if (string.IsNullOrEmpty(json))
+        {
+            return;
+        }
+
+        try
+        {
+            foreach (var saved in JsonSerializer.Deserialize<List<SavedView>>(json) ?? [])
+            {
+                var filter = StilFilterJson.Deserialize(saved.Filter);
+                var sorts = StilFilterLink.DecodeSorts(saved.Sort);
+                if (filter.Validate(Fields).Count == 0 && StilSort.Validate(sorts, Fields).Count == 0)
+                {
+                    _views.Add(new(saved.Name, filter, sorts, Own: true));
+                }
+            }
+        }
+        catch (JsonException)
+        {
+            // Views saved by an older version of the page are left out.
+        }
+
+        _current ??= _views.FirstOrDefault(v => Same(v, _filter ?? new(), _sorts));
+        StateHasChanged();
+    }
+
+    private void Open(View view) => (_current, _filter, _sorts) = (view, view.Filter.Clone(), view.Sorts);
+
+    private void Choose(View view)
+    {
+        _linkProblem = null;
+        Open(view);
+        ShowInAddress();
+    }
+
+    private void FilterChanged(StilFilter? filter)
+    {
+        (_filter, _linkProblem) = (filter, null);
+        _current = _views.FirstOrDefault(v => Same(v, _filter ?? new(), _sorts));
+        ShowInAddress();
+    }
+
+    private void SortsChanged(IReadOnlyList<StilSort> sorts)
+    {
+        (_sorts, _linkProblem) = (sorts, null);
+        _current = _views.FirstOrDefault(v => Same(v, _filter ?? new(), _sorts));
+        ShowInAddress();
+    }
+
+    private async Task SaveAsync()
+    {
+        var view = new View(_name!.Trim(), (_filter ?? new()).Clone(), _sorts, Own: true);
+        if (BuiltIn.Any(v => v.Name == view.Name))
+        {
+            Toasts.Warning($"\"{view.Name}\" is a built-in view. Choose another name.");
+            return;
+        }
+
+        _views.RemoveAll(v => v.Own && v.Name == view.Name);
+        _views.Add(view);
+        (_current, _name) = (view, null);
+        await StoreAsync();
+        Toasts.Success($"Saved the view \"{view.Name}\".");
+    }
+
+    private async Task DeleteAsync(View view)
+    {
+        _views.Remove(view);
+        if (_current == view)
+        {
+            _current = null;
+        }
+
+        await StoreAsync();
+        Toasts.Info($"Deleted the view \"{view.Name}\".");
+    }
+
+    private Task StoreAsync() => JS.InvokeVoidAsync("localStorage.setItem", StorageKey, JsonSerializer.Serialize(
+        _views.Where(v => v.Own).Select(v => new SavedView(v.Name, StilFilterJson.Serialize(v.Filter), StilFilterLink.EncodeSorts(v.Sorts))))).AsTask();
+
+    // GetUriWithQueryParameters leaves out a parameter whose value is null, such as an empty filter.
+    private string Link => Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>
+    {
+        ["filter"] = StilFilterLink.Encode(_filter),
+        ["sort"] = StilFilterLink.EncodeSorts(_sorts),
+    });
+
+    // The address follows the view, without a new history entry for every change.
+    private void ShowInAddress()
+    {
+        var link = Link;
+        var query = new Uri(link).Query;
+        _readLink = ReadQuery(query);
+        Navigation.NavigateTo(link, replace: true);
+    }
+
+    // The same "filter|sort" text that OnParametersSet compares, so the page does not read its own address again.
+    private static string ReadQuery(string query)
+    {
+        var values = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(query);
+        return values.GetValueOrDefault("filter").ToString() + "|" + values.GetValueOrDefault("sort").ToString();
+    }
+
+    private async Task CopyLinkAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", Link);
+            Toasts.Success("Copied the link to this view.");
+        }
+        catch (JSException)
+        {
+            Toasts.Warning("The link could not be copied. Copy it from the address bar.");
+        }
+    }
+
+    private static bool Same(View view, StilFilter filter, IReadOnlyList<StilSort> sorts) =>
+        StilFilterLink.Encode(view.Filter) == StilFilterLink.Encode(filter)
+        && StilFilterLink.EncodeSorts(view.Sorts) == StilFilterLink.EncodeSorts(sorts);
+
+    private static StilVariant VariantOf(OrderStatus status) => status switch
+    {
+        OrderStatus.Pending => StilVariant.Warning,
+        OrderStatus.Shipped => StilVariant.Info,
+        OrderStatus.Delivered => StilVariant.Success,
+        _ => StilVariant.Danger,
+    };
+}

@@ -23,6 +23,7 @@ const targets: Target[] = [
     { name: 'showcase article.html', open: (page, mode) => openShowcase(page, 'article.html', mode) },
     { name: 'demo gallery', open: (page, mode) => openDemo(page, '/', mode) },
     { name: 'demo orders', open: (page, mode) => openDemo(page, '/orders', mode) },
+    { name: 'demo order views', open: (page, mode) => openDemo(page, '/views', mode) },
     {
         name: 'demo orders, new order row being edited',
         open: async (page, mode) => {
