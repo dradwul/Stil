@@ -38,6 +38,13 @@ version could contain breaking changes; they are marked **Breaking**.
   takes them too. The demo's orders page uses it. Nothing changes for a grid
   that does not: a click sorts by one column, `SortBy` and `SortDirection`
   are the first step.
+- **Stil for Blazor**: `StilFilterLink` puts a filter and a sort in a link,
+  so a view can be shared or bookmarked. A filter becomes short, URL-safe
+  text (its JSON in base64url, without unfinished rules, empty groups,
+  unused values or defaults), and sorts stay readable (`-amount,customer`).
+  `TryDecode` and `DecodeSorts` read a link without throwing, and refuse
+  text over 8,000 characters or nested too deep. The docs' Filter and sort
+  builder page has saved views ("My open orders") and a link to the view.
 - **Stil for Blazor**: `StilCommand.SearchOnly`, for a command the command
   palette lists only when a search finds it, such as the many sections of
   a site's pages that would bury the pages in the full list. A recent

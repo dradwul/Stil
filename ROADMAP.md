@@ -96,8 +96,9 @@ link to check each point, and when it may not be the right choice.
       `StilWeatherCodes` for SMHI, WMO (Open-Meteo) and MET Norway codes,
       in the opt-in `stil-weather.css` (not yet released).
     - Filters and sorts as data (`StilFilter`, `StilSort`), run as
-      expression trees on `IQueryable` and saved as JSON, with a filter
-      builder and a sort builder to make them (not yet released).
+      expression trees on `IQueryable`, saved as JSON and shared in a link
+      (`StilFilterLink`), with a filter builder and a sort builder to make
+      them (not yet released).
   - `IStilDialogService` and `IStilToastService`.
   - Theming with `AddStil()`, `StilTheme`, `StilHead` and
     `StilThemeProvider`.
@@ -119,7 +120,7 @@ link to check each point, and when it may not be the right choice.
     (`StilPageJson`, `StilPage`, a generated `StilBlockEditor`, a site's
     theme and languages); and SEO (`StilSeo`, structured data, a sitemap and
     robots.txt).
-  - 1285 bUnit tests in `Stil.Blazor.Tests`, and a public API baseline that
+  - 1308 bUnit tests in `Stil.Blazor.Tests`, and a public API baseline that
     the build guards.
 - **Stil.Charts:** SVG line, area, bar (also with a line and a second value
   axis), donut, scatter, bubble and sparkline charts, heat maps and gauges
@@ -2736,11 +2737,27 @@ nothing renamed).
   "Find orders" filter, and keeps both in its saved layout. 10 tests: 1177
   in `Stil.Blazor.Tests`; `stil.min.css` 24.2 of 25 KiB.
 
-### Phase 23.4: Saved filters and links
+### Phase 23.4: Saved filters and links ✅ Done
 
-- [ ] A filter and a sort in the address (short and encoded) and back, so
+- [x] A filter and a sort in the address (short and encoded) and back, so
   a view can be shared as a link. A docs example of saved views ("My open
   orders") that the app keeps where it wants.
+
+Done: `StilFilterLink`. `Encode` writes a filter's JSON as base64url,
+without unfinished rules, empty groups, values its operator does not use,
+AND or the operator Is (reading puts them back), and gives null for a
+filter without a complete rule, so `GetUriWithQueryParameters` leaves the
+parameter out. "Status is Pending or Shipped" is 110 characters.
+`EncodeSorts` stays readable, `-amount,customer`, and escapes a comma, a
+percent sign or a leading minus in a key. `Decode` throws a
+`FormatException` or a `JsonException`; `TryDecode` and `DecodeSorts`
+never throw, and refuse text over 8,000 characters (and JSON nested over
+32 levels, as before). The app reads them with `[SupplyParameterFromQuery]`
+and checks them with `Validate`. No new component: an app's saved views
+are its own data, so the docs show them as an example ("Saved views and
+links" on the Filter and sort builder page), with a link that opens the
+same view and a saved view in place of a link that cannot be read. 23
+tests: 1308 in `Stil.Blazor.Tests`.
 
 ### Phase 23.5: Docs and release
 
