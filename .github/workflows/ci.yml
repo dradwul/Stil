@@ -49,6 +49,7 @@ jobs:
         run: |
           dotnet pack src/Stil.Blazor --configuration Release --no-build --output artifacts
           dotnet pack src/Stil.Charts --configuration Release --no-build --output artifacts
+          dotnet pack src/Stil.Maps --configuration Release --no-build --output artifacts
           dotnet pack src/Stil.Markdown --configuration Release --no-build --output artifacts
           dotnet pack src/Stil.RichText --configuration Release --no-build --output artifacts
           dotnet pack src/Stil.Mcp --configuration Release --no-build --output artifacts
@@ -65,6 +66,11 @@ jobs:
           grep -q 'staticwebassets/stil-charts.css' charts.txt
           grep -q 'Stil.Charts.xml' charts.txt
           grep -q 'README.md' charts.txt
+          unzip -l "$(ls artifacts/Stil.Maps.[0-9]*.nupkg)" | tee maps.txt
+          grep -q 'Stil.Maps.xml' maps.txt
+          grep -q 'README.md' maps.txt
+          # The map data is inside the DLL, not content that is copied into the app.
+          if grep -q 'contentFiles' maps.txt; then exit 1; fi
           unzip -l "$(ls artifacts/Stil.Markdown.[0-9]*.nupkg)" | tee markdown.txt
           grep -q 'Stil.Markdown.xml' markdown.txt
           grep -q 'README.md' markdown.txt

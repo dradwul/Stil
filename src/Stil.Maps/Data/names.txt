@@ -1,0 +1,308 @@
+# The names of the regions: key | English | Swedish | Norwegian | Danish | Finnish.
+# An empty name is the same as the English one. Lines are sorted by key.
+AD|Andorra
+AE|United Arab Emirates|Förenade Arabemiraten|De forente arabiske emirater|De Forenede Arabiske Emirater|Arabiemiirikunnat
+AF|Afghanistan||||Afganistan
+AG|Antigua and Barbuda|Antigua och Barbuda|Antigua og Barbuda|Antigua og Barbuda|Antigua ja Barbuda
+AI|Anguilla
+AL|Albania|Albanien||Albanien|
+AM|Armenia|Armenien||Armenien|
+AO|Angola
+AQ|Antarctica|Antarktis|Antarktis|Antarktis|Antarktis
+AR|Argentina||||Argentiina
+AS|American Samoa|Amerikanska Samoa|Amerikansk Samoa|Amerikansk Samoa|Amerikan Samoa
+AT|Austria|Österrike|Østerrike|Østrig|Itävalta
+AU|Australia|Australien||Australien|
+AW|Aruba
+AX|Åland||||Ahvenanmaa
+AZ|Azerbaijan|Azerbajdzjan|Aserbajdsjan|Aserbajdsjan|Azerbaidžan
+BA|Bosnia and Herzegovina|Bosnien och Hercegovina|Bosnia-Hercegovina|Bosnien-Hercegovina|Bosnia ja Hertsegovina
+BB|Barbados
+BD|Bangladesh
+BE|Belgium|Belgien|Belgia|Belgien|Belgia
+BF|Burkina Faso
+BG|Bulgaria|Bulgarien||Bulgarien|
+BH|Bahrain
+BI|Burundi
+BJ|Benin
+BL|Saint Barthélemy
+BM|Bermuda
+BN|Brunei
+BO|Bolivia
+BR|Brazil|Brasilien|Brasil|Brasilien|Brasilia
+BS|Bahamas|||Bahamas|Bahama
+BT|Bhutan
+BW|Botswana
+BY|Belarus||||Valko-Venäjä
+BZ|Belize
+CA|Canada|Kanada|||Kanada
+CC|Cocos (Keeling) Islands|Kokosöarna|Kokosøyene|Cocosøerne|Kookossaaret
+CD|DR Congo|Kongo-Kinshasa|Kongo-Kinshasa|Congo-Kinshasa|Kongon demokraattinen tasavalta
+CF|Central African Republic|Centralafrikanska republiken|Den sentralafrikanske republikk|Den Centralafrikanske Republik|Keski-Afrikan tasavalta
+CG|Republic of the Congo|Kongo-Brazzaville|Kongo-Brazzaville|Congo-Brazzaville|Kongon tasavalta
+CH|Switzerland|Schweiz|Sveits|Schweiz|Sveitsi
+CI|Côte d’Ivoire|Elfenbenskusten|Elfenbenskysten|Elfenbenskysten|Norsunluurannikko
+CK|Cook Islands|Cooköarna|Cookøyene|Cookøerne|Cookinsaaret
+CL|Chile
+CM|Cameroon|Kamerun|Kamerun|Cameroun|Kamerun
+CN|China|Kina|Kina|Kina|Kiina
+CO|Colombia||||Kolumbia
+CR|Costa Rica
+CU|Cuba|Kuba|||Kuuba
+CV|Cape Verde|Kap Verde|Kapp Verde|Kap Verde|Kap Verde
+CW|Curaçao
+CX|Christmas Island|Julön|Christmasøya|Juleøen|Joulusaari
+CY|Cyprus|Cypern|Kypros|Cypern|Kypros
+CZ|Czechia|Tjeckien|Tsjekkia|Tjekkiet|Tšekki
+DE|Germany|Tyskland|Tyskland|Tyskland|Saksa
+DJ|Djibouti
+DK|Denmark|Danmark|Danmark|Danmark|Tanska
+DK-81|North Denmark|Nordjylland|Nordjylland|Nordjylland|Pohjois-Jyllanti
+DK-82|Central Denmark|Mittjylland|Midtjylland|Midtjylland|Keski-Jyllanti
+DK-83|Southern Denmark|Syddanmark|Syddanmark|Syddanmark|Etelä-Tanska
+DK-OST|Eastern Denmark|Östdanmark|Østdanmark|Østdanmark|Itä-Tanska
+DM|Dominica
+DO|Dominican Republic|Dominikanska republiken|Den dominikanske republikk|Den Dominikanske Republik|Dominikaaninen tasavalta
+DZ|Algeria|Algeriet|Algerie|Algeriet|Algeria
+EC|Ecuador
+EE|Estonia|Estland|Estland|Estland|Viro
+EG|Egypt|Egypten||Egypten|Egypti
+EH|Western Sahara|Västsahara|Vest-Sahara|Vestsahara|Länsi-Sahara
+ER|Eritrea
+ES|Spain|Spanien|Spania|Spanien|Espanja
+ET|Ethiopia|Etiopien|Etiopia|Etiopien|Etiopia
+FI|Finland||||Suomi
+FI-01|Åland||||Ahvenanmaa
+FI-02|South Karelia|Södra Karelen|Södra Karelen|Södra Karelen|Etelä-Karjala
+FI-03|South Ostrobothnia|Södra Österbotten|Södra Österbotten|Södra Österbotten|Etelä-Pohjanmaa
+FI-04|South Savo|Södra Savolax|Södra Savolax|Södra Savolax|Etelä-Savo
+FI-05|Kainuu|Kajanaland|Kajanaland|Kajanaland|
+FI-06|Kanta-Häme|Egentliga Tavastland|Egentliga Tavastland|Egentliga Tavastland|
+FI-07|Central Ostrobothnia|Mellersta Österbotten|Mellersta Österbotten|Mellersta Österbotten|Keski-Pohjanmaa
+FI-08|Central Finland|Mellersta Finland|Mellersta Finland|Mellersta Finland|Keski-Suomi
+FI-09|Kymenlaakso|Kymmenedalen|Kymmenedalen|Kymmenedalen|
+FI-10|Lapland|Lappland|Lappland|Lappland|Lappi
+FI-11|Pirkanmaa|Birkaland|Birkaland|Birkaland|
+FI-12|Ostrobothnia|Österbotten|Österbotten|Österbotten|Pohjanmaa
+FI-13|North Karelia|Norra Karelen|Norra Karelen|Norra Karelen|Pohjois-Karjala
+FI-14|North Ostrobothnia|Norra Österbotten|Norra Österbotten|Norra Österbotten|Pohjois-Pohjanmaa
+FI-15|North Savo|Norra Savolax|Norra Savolax|Norra Savolax|Pohjois-Savo
+FI-16|Päijät-Häme|Päijänne-Tavastland|Päijänne-Tavastland|Päijänne-Tavastland|
+FI-17|Satakunta
+FI-18|Uusimaa|Nyland|Nyland|Nyland|
+FI-19|Southwest Finland|Egentliga Finland|Egentliga Finland|Egentliga Finland|Varsinais-Suomi
+FJ|Fiji||||Fidži
+FK|Falkland Islands|Falklandsöarna|Falklandsøyene|Falklandsøerne|Falklandinsaaret
+FM|Micronesia|Mikronesiska federationen|Mikronesiaføderasjonen|Mikronesien|Mikronesian liittovaltio
+FO|Faroe Islands|Färöarna|Færøyene|Færøerne|Färsaaret
+FR|France|Frankrike|Frankrike|Frankrig|Ranska
+GA|Gabon
+GB|United Kingdom|Storbritannien|Storbritannia|Storbritannien|Iso-Britannia
+GD|Grenada
+GE|Georgia|Georgien||Georgien|
+GG|Guernsey
+GH|Ghana
+GL|Greenland|Grönland|Grønland|Grønland|Grönlanti
+GM|Gambia
+GN|Guinea
+GQ|Equatorial Guinea|Ekvatorialguinea|Ekvatorial-Guinea|Ækvatorialguinea|Päiväntasaajan Guinea
+GR|Greece|Grekland|Hellas|Grækenland|Kreikka
+GS|South Georgia and the South Sandwich Islands|Sydgeorgien och Sydsandwichöarna|Sør-Georgia og Sør-Sandwichøyene|South Georgia og De Sydlige Sandwichøer|Etelä-Georgia ja Eteläiset Sandwichinsaaret
+GT|Guatemala
+GU|Guam
+GW|Guinea-Bissau
+GY|Guyana
+HK|Hong Kong|Hongkong|||Hongkong
+HM|Heard Island and McDonald Islands|Heardön och McDonaldöarna|Heard- og McDonaldøyene|Heard Island og McDonald Islands|Heard ja McDonaldinsaaret
+HN|Honduras
+HR|Croatia|Kroatien|Kroatia|Kroatien|Kroatia
+HT|Haiti
+HU|Hungary|Ungern|Ungarn|Ungarn|Unkari
+ID|Indonesia|Indonesien||Indonesien|
+IE|Ireland|Irland|Irland|Irland|Irlanti
+IL|Israel
+IM|Isle of Man||Man||Mansaari
+IN|India|Indien||Indien|Intia
+IO|British Indian Ocean Territory|Brittiska territoriet i Indiska oceanen|Det britiske territoriet i Indiahavet|Det Britiske Territorium i Det Indiske Ocean|Brittiläinen Intian valtameren alue
+IQ|Iraq|Irak|Irak|Irak|Irak
+IR|Iran
+IS|Iceland|Island|Island|Island|Islanti
+IS-1|Capital Region|Höfuðborgarsvæðið|Höfuðborgarsvæðið|Höfuðborgarsvæðið|Höfuðborgarsvæðið
+IS-2|Southern Peninsula|Suðurnes|Suðurnes|Suðurnes|Suðurnes
+IS-3|Western Region|Vesturland|Vesturland|Vesturland|Vesturland
+IS-4|Westfjords|Vestfirðir|Vestfirðir|Vestfirðir|Vestfirðir
+IS-5|Northwestern Region|Norðurland vestra|Norðurland vestra|Norðurland vestra|Norðurland vestra
+IS-6|Northeastern Region|Norðurland eystra|Norðurland eystra|Norðurland eystra|Norðurland eystra
+IS-7|Eastern Region|Austurland|Austurland|Austurland|Austurland
+IS-8|Southern Region|Suðurland|Suðurland|Suðurland|Suðurland
+IT|Italy|Italien|Italia|Italien|Italia
+JE|Jersey
+JM|Jamaica||||Jamaika
+JO|Jordan|Jordanien|||Jordania
+JP|Japan||||Japani
+KE|Kenya||||Kenia
+KG|Kyrgyzstan|Kirgizistan|Kirgisistan|Kirgisistan|Kirgisia
+KH|Cambodia|Kambodja|Kambodsja|Cambodja|Kambodža
+KI|Kiribati
+KM|Comoros|Komorerna|Komorene|Comorerne|Komorit
+KN|Saint Kitts and Nevis|Saint Kitts och Nevis|Saint Kitts og Nevis|Saint Kitts og Nevis|Saint Kitts ja Nevis
+KP|North Korea|Nordkorea|Nord-Korea|Nordkorea|Pohjois-Korea
+KR|South Korea|Sydkorea|Sør-Korea|Sydkorea|Etelä-Korea
+KW|Kuwait
+KY|Cayman Islands|Caymanöarna|Caymanøyene|Caymanøerne|Caymansaaret
+KZ|Kazakhstan|Kazakstan|Kasakhstan|Kasakhstan|Kazakstan
+LA|Laos
+LB|Lebanon|Libanon|Libanon|Libanon|Libanon
+LC|Saint Lucia
+LI|Liechtenstein
+LK|Sri Lanka
+LR|Liberia
+LS|Lesotho
+LT|Lithuania|Litauen|Litauen|Litauen|Liettua
+LU|Luxembourg|Luxemburg|Luxemburg||Luxemburg
+LV|Latvia|Lettland||Letland|
+LY|Libya|Libyen||Libyen|
+MA|Morocco|Marocko|Marokko|Marokko|Marokko
+MC|Monaco
+MD|Moldova|Moldavien|||
+ME|Montenegro
+MF|Saint Martin
+MG|Madagascar|Madagaskar|Madagaskar|Madagaskar|Madagaskar
+MH|Marshall Islands|Marshallöarna|Marshalløyene|Marshalløerne|Marshallinsaaret
+MK|North Macedonia|Nordmakedonien|Nord-Makedonia|Nordmakedonien|Pohjois-Makedonia
+ML|Mali
+MM|Myanmar
+MN|Mongolia|Mongoliet||Mongoliet|
+MO|Macao
+MP|Northern Mariana Islands|Nordmarianerna|Nord-Marianene|Nordmarianerne|Pohjois-Mariaanit
+MR|Mauritania|Mauretanien||Mauretanien|
+MS|Montserrat
+MT|Malta
+MU|Mauritius
+MV|Maldives|Maldiverna|Maldivene|Maldiverne|Malediivit
+MW|Malawi
+MX|Mexico|Mexiko|||Meksiko
+MY|Malaysia||||Malesia
+MZ|Mozambique|Moçambique|Mosambik||Mosambik
+NA|Namibia
+NC|New Caledonia|Nya Kaledonien|Ny-Caledonia|Ny Kaledonien|Uusi-Kaledonia
+NE|Niger
+NF|Norfolk Island|Norfolkön|Norfolkøya|Norfolk Island|Norfolkinsaari
+NG|Nigeria
+NI|Nicaragua
+NL|Netherlands|Nederländerna|Nederland|Nederlandene|Alankomaat
+NO|Norway|Norge|Norge|Norge|Norja
+NO-03|Oslo
+NO-11|Rogaland
+NO-15|Møre og Romsdal
+NO-18|Nordland
+NO-31|Østfold
+NO-32|Akershus
+NO-33|Buskerud
+NO-34|Innlandet
+NO-39|Vestfold
+NO-40|Telemark
+NO-42|Agder
+NO-46|Vestland
+NO-50|Trøndelag
+NO-55|Troms
+NO-56|Finnmark
+NP|Nepal
+NR|Nauru
+NU|Niue
+NZ|New Zealand|Nya Zeeland|||Uusi-Seelanti
+OM|Oman
+PA|Panama
+PE|Peru
+PF|French Polynesia|Franska Polynesien|Fransk Polynesia|Fransk Polynesien|Ranskan Polynesia
+PG|Papua New Guinea|Papua Nya Guinea|Papua Ny-Guinea|Papua Ny Guinea|Papua-Uusi-Guinea
+PH|Philippines|Filippinerna|Filippinene|Filippinerne|Filippiinit
+PK|Pakistan
+PL|Poland|Polen|Polen|Polen|Puola
+PM|Saint Pierre and Miquelon|Saint-Pierre och Miquelon|Saint-Pierre-et-Miquelon|Saint Pierre og Miquelon|Saint-Pierre ja Miquelon
+PN|Pitcairn Islands|Pitcairnöarna|Pitcairnøyene|Pitcairn|Pitcairn
+PR|Puerto Rico
+PS|Palestine|Palestina|Palestina|Palæstina|Palestiina
+PT|Portugal||||Portugali
+PW|Palau
+PY|Paraguay
+QA|Qatar
+RO|Romania|Rumänien||Rumænien|
+RS|Serbia|Serbien||Serbien|
+RU|Russia|Ryssland|Russland|Rusland|Venäjä
+RW|Rwanda||||Ruanda
+SA|Saudi Arabia|Saudiarabien|Saudi-Arabia|Saudi-Arabien|Saudi-Arabia
+SB|Solomon Islands|Salomonöarna|Salomonøyene|Salomonøerne|Salomonsaaret
+SC|Seychelles|Seychellerna|Seychellene|Seychellerne|Seychellit
+SD|Sudan
+SE|Sweden|Sverige|Sverige|Sverige|Ruotsi
+SE-AB|Stockholm||||Tukholma
+SE-AC|Västerbotten
+SE-BD|Norrbotten
+SE-C|Uppsala
+SE-D|Södermanland
+SE-E|Östergötland||||Itä-Götanmaa
+SE-F|Jönköping
+SE-G|Kronoberg
+SE-H|Kalmar
+SE-I|Gotland||||Gotlanti
+SE-K|Blekinge
+SE-M|Skåne||||Skoone
+SE-N|Halland||||Hallanti
+SE-O|Västra Götaland||||Länsi-Götanmaa
+SE-S|Värmland||||Värmlanti
+SE-T|Örebro
+SE-U|Västmanland
+SE-W|Dalarna||||Taalainmaa
+SE-X|Gävleborg
+SE-Y|Västernorrland
+SE-Z|Jämtland||||Jämtlanti
+SG|Singapore
+SH|Saint Helena|Sankt Helena||Sankt Helena|
+SI|Slovenia|Slovenien||Slovenien|
+SK|Slovakia|Slovakien||Slovakiet|
+SL|Sierra Leone
+SM|San Marino
+SN|Senegal
+SO|Somalia
+SR|Suriname|Surinam|Surinam|Surinam|
+SS|South Sudan|Sydsudan|Sør-Sudan|Sydsudan|Etelä-Sudan
+ST|São Tomé and Príncipe|São Tomé och Príncipe|São Tomé og Príncipe|São Tomé og Príncipe|São Tomé ja Príncipe
+SV|El Salvador
+SX|Sint Maarten
+SY|Syria|Syrien||Syrien|Syyria
+SZ|Eswatini
+TC|Turks and Caicos Islands|Turks- och Caicosöarna|Turks- og Caicosøyene|Turks- og Caicosøerne|Turks- ja Caicossaaret
+TD|Chad|Tchad|Tsjad|Tchad|Tšad
+TF|French Southern Territories|Franska sydterritorierna|De franske sørterritorier|De Franske Besiddelser i Det Sydlige Indiske Ocean|Ranskan eteläiset alueet
+TG|Togo
+TH|Thailand||||Thaimaa
+TJ|Tajikistan|Tadzjikistan|Tadsjikistan|Tadsjikistan|Tadžikistan
+TL|Timor-Leste|Östtimor|Øst-Timor|Østtimor|Itä-Timor
+TM|Turkmenistan
+TN|Tunisia|Tunisien||Tunesien|
+TO|Tonga
+TR|Turkey|Turkiet|Tyrkia|Tyrkiet|Turkki
+TT|Trinidad and Tobago|Trinidad och Tobago|Trinidad og Tobago|Trinidad og Tobago|Trinidad ja Tobago
+TV|Tuvalu
+TW|Taiwan
+TZ|Tanzania||||Tansania
+UA|Ukraine|Ukraina|Ukraina||Ukraina
+UG|Uganda
+US|United States|USA|USA|USA|Yhdysvallat
+UY|Uruguay
+UZ|Uzbekistan||Usbekistan|Usbekistan|
+VA|Vatican City|Vatikanstaten|Vatikanstaten|Vatikanstaten|Vatikaani
+VC|Saint Vincent and the Grenadines|Saint Vincent och Grenadinerna|Saint Vincent og Grenadinene|Saint Vincent og Grenadinerne|Saint Vincent ja Grenadiinit
+VE|Venezuela
+VG|British Virgin Islands|Brittiska Jungfruöarna|De britiske jomfruøyene|De Britiske Jomfruøer|Brittiläiset Neitsytsaaret
+VI|US Virgin Islands|Amerikanska Jungfruöarna|De amerikanske jomfruøyene|De Amerikanske Jomfruøer|Yhdysvaltain Neitsytsaaret
+VN|Vietnam
+VU|Vanuatu
+WF|Wallis and Futuna|Wallis- och Futunaöarna|Wallis og Futuna|Wallis og Futuna|Wallis ja Futuna
+WS|Samoa
+XK|Kosovo
+YE|Yemen|Jemen|Jemen||Jemen
+ZA|South Africa|Sydafrika|Sør-Afrika|Sydafrika|Etelä-Afrikka
+ZM|Zambia||||Sambia
+ZW|Zimbabwe

@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 // In dependency order: the others reference Stil.Blazor, which must build first.
-const projects = ['Stil.Blazor', 'Stil.Charts', 'Stil.Markdown', 'Stil.RichText'];
+const projects = ['Stil.Blazor', 'Stil.Charts', 'Stil.Maps', 'Stil.Markdown', 'Stil.RichText'];
 
 const read = file => readFileSync(file, 'utf8').split(/\r?\n/).filter(line => line && line !== '#nullable enable');
 const write = (file, lines) => {

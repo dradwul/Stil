@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PackageId>Stil.Maps</PackageId>
+    <AssemblyName>Stil.Maps</AssemblyName>
+    <RootNamespace>Stil.Maps</RootNamespace>
+    <Description>Maps for Stil for Blazor without a map service: the world, its countries and the Nordic regions, with shapes that ship in the package, render on the server and follow the Stil tokens and dark mode.</Description>
+    <PackageTags>blazor;maps;choropleth;svg;theme;dark-mode;accessibility;stil</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- XML docs for IntelliSense and the API tables on the docs site. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+    <InternalsVisibleTo Include="Stil.Maps.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Stil.Blazor\Stil.Blazor.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <!-- The SDK takes .json files as content, which the package would copy into every app. -->
+    <Content Remove="Data\**" />
+    <!-- The shapes and names, made by tools/make-maps.mjs. See Data/README.md. -->
+    <EmbeddedResource Include="Data\*.json;Data\names.txt" LogicalName="Stil.Maps.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

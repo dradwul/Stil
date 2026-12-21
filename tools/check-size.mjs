@@ -1,4 +1,4 @@
-// Checks the shipped stylesheets and script against a size budget, so they cannot grow by
+// Checks the shipped stylesheets, script and map data against a size budget, so they cannot grow by
 // accident. The budget is on the gzipped size, which is what a browser downloads.
 // Usage: node tools/check-size.mjs
 //
@@ -17,6 +17,12 @@ const budgets = [
     // The weather icons and components (the weather detour).
     ['src/Stil.Css/dist/stil-weather.min.css', 3],
     ['src/Stil.Charts/wwwroot/stil-charts.css', 4.5],
+    // The map data, which a WebAssembly app downloads as part of Stil.Maps.
+    ['src/Stil.Maps/Data/world.json', 38],
+    ['src/Stil.Maps/Data/countries.json', 110],
+    ['src/Stil.Maps/Data/nordics.json', 33],
+    ['src/Stil.Maps/Data/nordics-detailed.json', 60],
+    ['src/Stil.Maps/Data/names.txt', 8],
 ];
 
 const root = fileURLToPath(new URL('..', import.meta.url));
