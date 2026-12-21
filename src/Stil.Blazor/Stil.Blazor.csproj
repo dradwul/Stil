@@ -21,9 +21,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.12" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
     <!-- IStringLocalizer<T> for AddStilLocalization(); part of the ASP.NET Core shared framework. -->
-    <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
