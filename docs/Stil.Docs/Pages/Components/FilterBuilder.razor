@@ -47,11 +47,30 @@
 
 <h2 id="json">Save it as JSON</h2>
 <p>
-    <code>StilFilterJson</code> writes a filter and sorts as short JSON and reads them back, for a saved view, a link
-    or a user's settings. A saved filter can outlive the fields: <code>Validate</code> lists what is wrong (an unknown
+    <code>StilFilterJson</code> writes a filter and sorts as short JSON and reads them back, for a saved view or a
+    user's settings; for a link, see <a href="components/filter-builder#views">Saved views and links</a>. A saved filter can outlive the fields: <code>Validate</code> lists what is wrong (an unknown
     field, a comparison the field does not offer, a value of the wrong type) before anything runs.
 </p>
 <CodeBlock Code="@Json" Language="csharp" />
+
+<h2 id="views">Saved views and links</h2>
+<DocExample Type="typeof(SavedViews)">
+    <p>
+        A saved view is a name with a filter and a sort, kept where your app keeps things: in <code>localStorage</code>,
+        a database or the user's settings, as JSON. <code>StilFilterLink</code> puts a view in a link, so it can be
+        shared or bookmarked: the filter becomes short, URL-safe text (unfinished rules and default values are left
+        out), and the sort stays readable, such as <code>-amount,customer</code>. Change the view, then open the
+        link: the page shows the same view. A link that cannot be read, or that names a field the list does not
+        have, shows a saved view instead.
+    </p>
+</DocExample>
+<p>
+    Write the link with <code>NavigationManager.GetUriWithQueryParameters</code>, which leaves out a parameter whose
+    value is null (no filter, no sort), and read it with <code>[SupplyParameterFromQuery]</code>. A link can come from
+    anyone, so check it with <code>Validate</code> before you apply it; <code>TryDecode</code> gives false for text
+    that is not a filter, and <code>DecodeSorts</code> never throws.
+</p>
+<CodeBlock Code="@Links" Language="csharp" />
 
 <h2 id="api">API</h2>
 <p>
@@ -78,6 +97,33 @@
         orders = (filter ?? new StilFilter()).ApplyTo(orders, fields);
         orders = StilSort.ApplyTo(orders, sorts, fields);
         var page = await orders.Take(50).ToListAsync();
+        """;
+
+    private const string Links = """
+        // The address of this view: ?filter=eyJydWxlcyI6W3siZmllbGQiOi…&sort=-amount
+        var link = Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>
+        {
+            ["filter"] = StilFilterLink.Encode(filter),
+            ["sort"] = StilFilterLink.EncodeSorts(sorts),
+        });
+
+        // Reading it back on the page
+        [SupplyParameterFromQuery(Name = "filter")]
+        public string? FilterText { get; set; }
+
+        [SupplyParameterFromQuery(Name = "sort")]
+        public string? SortText { get; set; }
+
+        protected override void OnParametersSet()
+        {
+            // No filter in the link is no filter; one that cannot be read is too.
+            var filter = StilFilterLink.TryDecode(FilterText, out var read) ? read : new StilFilter();
+            var sorts = StilFilterLink.DecodeSorts(SortText);
+            if (filter.Validate(fields).Count == 0 && StilSort.Validate(sorts, fields).Count == 0)
+            {
+                (_filter, _sorts) = (filter, sorts);
+            }
+        }
         """;
 
     private const string Json = """

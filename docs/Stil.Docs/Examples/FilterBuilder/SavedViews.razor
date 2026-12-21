@@ -1,0 +1,168 @@
+@inject NavigationManager Navigation
+
+@* Saved views: a name with a filter and a sort, which the app keeps where it wants (here in memory;
+   localStorage, a database or the user's settings work the same). The link puts the view in the
+   address, and opening it shows the same view. *@
+<div class="stil-cluster stil-mb-3" role="group" aria-label="Views">
+    @foreach (var view in _views)
+    {
+        <StilButton Size="StilSize.Small" Appearance="StilButtonAppearance.Outline" Pressed="view == _current"
+                    OnClick="() => Choose(view)">@view.Name</StilButton>
+    }
+</div>
+
+<StilFilterBuilder TItem="Order" Fields="Fields" Filter="_filter" FilterChanged="FilterChanged" Label="Show orders where" />
+<StilSortBuilder TItem="Order" Fields="Fields" Sorts="_sorts" SortsChanged="SortsChanged" Label="Sort by" class="stil-mt-3" />
+
+<form class="stil-d-flex stil-flex-wrap stil-align-items-end stil-gap-2 stil-mt-3" @onsubmit="Save">
+    <StilTextBox @bind-Value="_name" Label="Save as a view" Placeholder="My open orders" />
+    <StilButton Type="submit" Appearance="StilButtonAppearance.Outline" Disabled="string.IsNullOrWhiteSpace(_name)">Save view</StilButton>
+</form>
+
+<div class="stil-d-flex stil-flex-wrap stil-align-items-end stil-gap-2 stil-mt-3">
+    <StilTextBox Value="@Link" Label="Link to this view" readonly class="stil-flex-grow-1" />
+    <StilButton Href="@Link" Appearance="StilButtonAppearance.Ghost">Open the link</StilButton>
+</div>
+@if (_linkProblem is not null)
+{
+    <StilAlert Variant="StilVariant.Warning" class="stil-mt-3">@_linkProblem</StilAlert>
+}
+
+<StilTable Items="Found" Caption="@($"{Found.Count} of {Orders.Length} orders")" Compact class="stil-mt-3">
+    <Columns>
+        <StilTableColumn Title="Order" Value="@(o => $"#{o.Id}")" />
+        <StilTableColumn Title="Customer" Value="@(o => o.Customer)" />
+        <StilTableColumn Title="Amount (€)" Value="@(o => o.Amount)" Format="N0" Align="StilTextAlign.End" />
+        <StilTableColumn Title="Status" Value="@(o => o.Status)" />
+    </Columns>
+    <EmptyContent>No orders match the view.</EmptyContent>
+</StilTable>
+
+@code {
+    // The view in the address: ?filter=… (short, encoded) and ?sort=-amount (readable).
+    [SupplyParameterFromQuery(Name = "filter")]
+    public string? FilterText { get; set; }
+
+    [SupplyParameterFromQuery(Name = "sort")]
+    public string? SortText { get; set; }
+
+    private sealed record View(string Name, StilFilter Filter, IReadOnlyList<StilSort> Sorts);
+
+    private readonly List<View> _views =
+    [
+        new("All orders", new(), [new("id", StilSortDirection.Descending)]),
+        new("My open orders",
+            new() { Rules = [new() { Field = "status", Operator = StilFilterOperator.IsOneOf, Values = ["Pending", "Shipped"] }] },
+            [new("amount", StilSortDirection.Descending)]),
+        new("Large and express",
+            new()
+            {
+                Rules =
+                [
+                    new() { Field = "amount", Operator = StilFilterOperator.AtLeast, Value = "5000" },
+                    new() { Field = "express", Value = "true" },
+                ],
+            },
+            [new("customer")]),
+    ];
+
+    private View? _current;
+    private StilFilter? _filter;
+    private IReadOnlyList<StilSort> _sorts = [];
+    private string? _name;
+    private string? _linkProblem;
+    private string? _readLink = "";
+
+    // On the first render, and when a link to this page is opened: show the view in the address, or
+    // the first saved view when there is none.
+    protected override void OnParametersSet()
+    {
+        var link = FilterText + "|" + SortText;
+        if (link == _readLink)
+        {
+            return;
+        }
+
+        _readLink = link;
+        _linkProblem = null;
+        if (string.IsNullOrEmpty(FilterText) && string.IsNullOrEmpty(SortText))
+        {
+            Open(_views[1]);
+            return;
+        }
+
+        // A link can come from anyone, so its filter and sorts are checked against the fields first.
+        StilFilter? filter = null;
+        var sorts = StilFilterLink.DecodeSorts(SortText);
+        if (!string.IsNullOrEmpty(FilterText) && !StilFilterLink.TryDecode(FilterText, out filter))
+        {
+            _linkProblem = "The link's filter could not be read, so a saved view is shown.";
+        }
+        else if ((filter ?? new()).Validate(Fields).Count > 0 || StilSort.Validate(sorts, Fields).Count > 0)
+        {
+            _linkProblem = "The link names something this list does not have, so a saved view is shown.";
+        }
+        else
+        {
+            (_current, _filter, _sorts) = (null, filter, sorts);
+            return;
+        }
+
+        Open(_views[1]);
+    }
+
+    private void Open(View view) => (_current, _filter, _sorts) = (view, view.Filter.Clone(), view.Sorts);
+
+    private void Choose(View view)
+    {
+        _linkProblem = null;
+        Open(view);
+    }
+
+    private void FilterChanged(StilFilter filter) => (_filter, _current, _linkProblem) = (filter, null, null);
+
+    private void SortsChanged(IReadOnlyList<StilSort> sorts) => (_sorts, _current, _linkProblem) = (sorts, null, null);
+
+    private void Save()
+    {
+        var view = new View(_name!.Trim(), (_filter ?? new()).Clone(), _sorts);
+        _views.RemoveAll(v => v.Name == view.Name);
+        _views.Add(view);
+        (_current, _name) = (view, null);
+    }
+
+    // GetUriWithQueryParameters leaves out a parameter whose value is null, such as an empty filter.
+    private string Link => Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>
+    {
+        ["filter"] = StilFilterLink.Encode(_filter),
+        ["sort"] = StilFilterLink.EncodeSorts(_sorts),
+    }).Split('#')[0] + "#views";
+
+    private List<Order> Found =>
+        [.. StilSort.ApplyTo((_filter ?? new()).ApplyTo(Orders.AsQueryable(), Fields), _sorts, Fields)];
+
+    private static readonly StilFilterField<Order>[] Fields =
+    [
+        StilFilterField<Order>.For("id", "Order", o => o.Id),
+        StilFilterField<Order>.For("customer", "Customer", o => o.Customer),
+        StilFilterField<Order>.For("amount", "Amount", o => o.Amount),
+        StilFilterField<Order>.For("status", "Status", o => o.Status),
+        StilFilterField<Order>.For("express", "Express", o => o.Express),
+    ];
+
+    private enum OrderStatus { Pending, Shipped, Delivered, Cancelled }
+
+    private sealed record Order(int Id, string Customer, decimal Amount, OrderStatus Status, bool Express);
+
+    private static readonly Order[] Orders =
+    [
+        new(1052, "Fjällbacka Café", 1240, OrderStatus.Pending, true),
+        new(1051, "Hallberg & Söner AB", 8895, OrderStatus.Shipped, false),
+        new(1050, "Lindqvist Bygg", 612, OrderStatus.Delivered, false),
+        new(1049, "Østerby Marine", 12120, OrderStatus.Pending, true),
+        new(1048, "Aalto Design", 3450, OrderStatus.Cancelled, true),
+        new(1047, "Berg & Co", 5400, OrderStatus.Delivered, true),
+        new(1046, "Kafé Kanel", 320, OrderStatus.Shipped, true),
+        new(1045, "Nordljus AB", 7300, OrderStatus.Cancelled, false),
+    ];
+}
