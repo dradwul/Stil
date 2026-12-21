@@ -16,7 +16,7 @@
 </ul>
 
 @code {
-    // SMHI weather symbols (Wsymb2) and temperatures, as a forecast would give them.
+    // SMHI weather symbols (symbol_code, 1–27) and temperatures, as its forecast would give them.
     private record Day(DateOnly Date, int Morning, double MorningTemperature, int Afternoon, double AfternoonTemperature);
 
     private static readonly Day[] Days =

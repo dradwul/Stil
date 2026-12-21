@@ -514,7 +514,10 @@ time, a condition and a temperature, and can have a `Low`, `Rain` (mm),
 Days are named in the culture ("Today", "Tue"), hours shown in its time
 ("08:00"), and today or the current hour is marked (`Now` sets the time).
 Screen readers hear a list with one text per item. `Source` and
-`SourceUrl` name the service under it, as SMHI and MET Norway ask.
+`SourceUrl` name the service under it, as SMHI and MET Norway ask. The
+docs' [Weather page](https://dradwul.github.io/Stil/components/weather#fetch)
+shows how to fetch and cache a forecast from SMHI or Open-Meteo, and their
+terms.
 
 ### Calendar and planner
 

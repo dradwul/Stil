@@ -86,8 +86,9 @@ public sealed record StilForecastItem(DateTime Time, StilWeatherCondition? Condi
 public static class StilWeatherCodes
 {
     /// <summary>
-    /// The condition for one of SMHI's weather symbols (Wsymb2, 1 to 27), or <c>null</c> for a
-    /// number SMHI does not use. Night is not in the symbol: set StilWeather's Night from the time.
+    /// The condition for one of SMHI's weather symbols, 1 to 27 (<c>symbol_code</c> in its forecast API,
+    /// formerly Wsymb2), or <c>null</c> for a number SMHI does not use, such as 9999 for a missing value.
+    /// Night is not in the symbol: set Night from the time.
     /// </summary>
     public static StilWeatherCondition? FromSmhi(int symbol) => symbol switch
     {

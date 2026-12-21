@@ -67,6 +67,54 @@
 </p>
 <CodeBlock Language="csharp" Code="@CodesSnippet" />
 
+<h2 id="fetch">Fetching a forecast</h2>
+<p>
+    Fetch the forecast on the server, never from the browser, and cache it: one request per place every half
+    hour or so is plenty, and the services ask for it. Then hand the items to the components. This service gets
+    SMHI's hourly forecast for a place with <code>HttpClient</code> and <code>IMemoryCache</code>:
+</p>
+<CodeBlock Language="csharp" Code="@SmhiSnippet" />
+<p>
+    SMHI gives the hours ahead in its own grid, with 9999 for a value it does not have. A day for a week view,
+    or the weather at drop-off and pick-up, comes from those hours:
+</p>
+<CodeBlock Language="csharp" Code="@DaysSnippet" />
+<p>
+    Open-Meteo gives days directly, anywhere in the world, with WMO codes. Ask for the wind in m/s and for the
+    place's time zone:
+</p>
+<CodeBlock Language="csharp" Code="@OpenMeteoSnippet" />
+
+<h3 id="terms">The services' terms</h3>
+<p>
+    The services are free, each on its own terms. The terms change, so read them before you go live; this is
+    a summary from December 2026. Name the service where you show its data: <code>Source</code> and
+    <code>SourceUrl</code> on <code>StilWeatherForecast</code> do that.
+</p>
+<ul>
+    <li>
+        <strong><a href="https://www.smhi.se/data/om-smhis-data/villkor-for-anvandning">SMHI</a></strong> (Sweden
+        and the Nordic countries): open data under CC BY 4.0, also for commercial use. Name SMHI as the source and
+        say if you changed the data. Cache as the response allows, and do not fetch many places at once. The
+        point forecast is <code>snow1g</code>, version 1; the older <code>pmp3g</code> API was closed on 31 March
+        2026.
+    </li>
+    <li>
+        <strong><a href="https://api.met.no/doc/TermsOfService">MET Norway</a></strong> (Locationforecast, the
+        world, best in the Nordic countries): free, also for commercial use, under NLOD 2.0 and CC BY 4.0;
+        write "Data from MET Norway". Every request needs a <code>User-Agent</code> that names your app and how
+        to reach you, or it is refused. Use at most four decimals in the coordinates, do not ask again before
+        the <code>Expires</code> time, and send <code>If-Modified-Since</code>. Its symbol codes go to
+        <code>StilWeatherCodes.FromMetNorway</code>.
+    </li>
+    <li>
+        <strong><a href="https://open-meteo.com/en/terms">Open-Meteo</a></strong> (the world): the free API is for
+        non-commercial use only, which excludes apps with subscriptions or ads, and for under 10,000 calls a
+        day. The data is under CC BY 4.0, with a link such as "Weather data by Open-Meteo.com" next to it.
+        Commercial use needs a paid plan.
+    </li>
+</ul>
+
 <h2 id="html">With Stil CSS</h2>
 <p>
     Without Blazor, load <code>stil-weather.css</code> after <code>stil.css</code> (<code>stil-css/weather</code>
@@ -82,7 +130,7 @@
 
 @code {
     private const string CodesSnippet = """
-        // SMHI's symbols (Wsymb2, 1–27)
+        // SMHI's symbol_code (1–27; formerly Wsymb2)
         StilWeatherCodes.FromSmhi(18);          // Rain
 
         // WMO table 4677: Open-Meteo's weather_code
@@ -93,6 +141,91 @@
 
         // The icon of a condition, by day or at night
         StilIcons.ForWeather(StilWeatherCondition.Clear, night: true); // "moon"
+        """;
+
+    private const string SmhiSnippet = """
+        // Program.cs
+        builder.Services.AddMemoryCache();
+        builder.Services.AddHttpClient<SmhiForecast>(client =>
+        {
+            client.BaseAddress = new Uri("https://opendata-download-metfcst.smhi.se/");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("MySchoolApp/1.0 (+https://example.com/contact)");
+        });
+
+        // SmhiForecast.cs: the hours ahead at a place, in Swedish time, cached for 30 minutes.
+        public sealed class SmhiForecast(HttpClient http, IMemoryCache cache)
+        {
+            private static readonly TimeZoneInfo Sweden = TimeZoneInfo.FindSystemTimeZoneById("Europe/Stockholm");
+
+            public async Task<IReadOnlyList<StilForecastItem>> HoursAsync(double latitude, double longitude) =>
+                await cache.GetOrCreateAsync($"smhi:{latitude:F3}:{longitude:F3}", async entry =>
+                {
+                    entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30);
+                    var url = FormattableString.Invariant(
+                        $"api/category/snow1g/version/1/geotype/point/lon/{longitude:F3}/lat/{latitude:F3}/data.json");
+                    var forecast = await http.GetFromJsonAsync<Forecast>(url);
+                    return forecast!.TimeSeries.Select(step => new StilForecastItem(
+                        TimeZoneInfo.ConvertTime(step.Time, Sweden).DateTime,
+                        Value(step, "symbol_code") is { } symbol ? StilWeatherCodes.FromSmhi((int)symbol) : null,
+                        Value(step, "air_temperature"))
+                    {
+                        Wind = Value(step, "wind_speed"),
+                    }).ToList();
+                }) ?? [];
+
+            // 9999 means that SMHI has no value.
+            private static double? Value(Step step, string name) =>
+                step.Data.TryGetValue(name, out var value) && value != 9999 ? value : null;
+
+            private sealed record Forecast(List<Step> TimeSeries);
+
+            private sealed record Step(DateTimeOffset Time, Dictionary<string, double> Data);
+        }
+        """;
+
+    private const string DaysSnippet = """
+        var hours = await Forecast.HoursAsync(59.33, 18.07);
+
+        // A day: the weather at noon, and the day's low and high.
+        var days = hours.GroupBy(hour => hour.Time.Date).Select(day => new StilForecastItem(
+            day.Key,
+            day.MinBy(hour => Math.Abs(hour.Time.Hour - 12))!.Condition,
+            day.Max(hour => hour.Temperature))
+        {
+            Low = day.Min(hour => hour.Temperature),
+        }).ToList();
+
+        // The weather at drop-off: the hour that starts at 08:00 on a date.
+        StilForecastItem? At(DateOnly date, int hour) =>
+            hours.FirstOrDefault(item => DateOnly.FromDateTime(item.Time) == date && item.Time.Hour == hour);
+        """;
+
+    private const string OpenMeteoSnippet = """
+        var url = FormattableString.Invariant(
+            $"https://api.open-meteo.com/v1/forecast?latitude={latitude:F2}&longitude={longitude:F2}" +
+            "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max" +
+            "&wind_speed_unit=ms&timezone=auto");
+        var daily = (await http.GetFromJsonAsync<OpenMeteo>(url))!.Daily;
+
+        var days = daily.Time.Select((date, i) => new StilForecastItem(
+            date.ToDateTime(TimeOnly.MinValue),
+            daily.WeatherCode[i] is { } code ? StilWeatherCodes.FromWmo(code) : null,
+            daily.High[i])
+        {
+            Low = daily.Low[i],
+            Rain = daily.Precipitation[i],
+            Wind = daily.Wind[i],
+        }).ToList();
+
+        record OpenMeteo(Daily Daily);
+
+        record Daily(
+            DateOnly[] Time,
+            [property: JsonPropertyName("weather_code")] int?[] WeatherCode,
+            [property: JsonPropertyName("temperature_2m_max")] double?[] High,
+            [property: JsonPropertyName("temperature_2m_min")] double?[] Low,
+            [property: JsonPropertyName("precipitation_sum")] double?[] Precipitation,
+            [property: JsonPropertyName("wind_speed_10m_max")] double?[] Wind);
         """;
 
     private const string HtmlSnippet = """
