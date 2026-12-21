@@ -232,6 +232,30 @@ temperatures in whole degrees with a real minus sign (−2, U+2212).
 </span>
 ```
 
+`stil-forecast` shows days or hours side by side; on a narrow screen the
+row scrolls sideways, so its `stil-forecast-scroll` is a labelled region
+that the keyboard can reach. Mark today (or this hour) with `aria-current`.
+Add `stil-forecast-list` for one item per line, and put the `aria-label` on
+the `ul` instead. Name the source under it, as SMHI and MET Norway ask.
+
+```html
+<div class="stil-forecast">
+  <div class="stil-forecast-scroll" role="region" aria-label="Weather forecast" tabindex="0">
+    <ul class="stil-forecast-items">
+      <li class="stil-forecast-item" aria-current="date">
+        <span class="stil-forecast-time" aria-hidden="true">Today</span>
+        <span class="stil-icon stil-icon-rain" aria-hidden="true"></span>
+        <span class="stil-forecast-temp" aria-hidden="true"><span class="stil-weather-low">−2°</span> / 4°</span>
+        <span class="stil-forecast-rain" aria-hidden="true">3 mm</span>
+        <span class="stil-forecast-wind" aria-hidden="true">5 m/s</span>
+        <span class="stil-visually-hidden">Today: Rain, −2 to 4 degrees, 3 millimeters of precipitation, wind 5 meters per second</span>
+      </li>
+    </ul>
+  </div>
+  <p class="stil-forecast-source">Source: <a href="https://www.smhi.se/">SMHI</a></p>
+</div>
+```
+
 ## Optional JavaScript
 
 Stil works without JavaScript. The optional `dist/stil.js` module (22 kB

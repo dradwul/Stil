@@ -43,6 +43,41 @@ public enum StilTemperatureUnit
     Fahrenheit,
 }
 
+/// <summary>How StilWeatherForecast lays out its days or hours.</summary>
+public enum StilForecastLayout
+{
+    /// <summary>Side by side, scrolling sideways when they do not fit.</summary>
+    Row,
+
+    /// <summary>One under the other, with the columns lined up.</summary>
+    List,
+}
+
+/// <summary>
+/// One day or hour of a StilWeatherForecast. <see cref="Temperature"/> is the day's high (or the
+/// hour's temperature), in the forecast's unit.
+/// </summary>
+/// <param name="Time">The day (its date) or the hour (its start).</param>
+/// <param name="Condition">The weather, shown as its icon.</param>
+/// <param name="Temperature">The temperature, or the day's high.</param>
+public sealed record StilForecastItem(DateTime Time, StilWeatherCondition? Condition, double? Temperature)
+{
+    /// <summary>The day's low, shown before the high: "−2° / 4°".</summary>
+    public double? Low { get; init; }
+
+    /// <summary>The precipitation in millimeters (rain, or snow as water), shown as "0.4 mm". Screen readers hear nothing for none.</summary>
+    public double? Rain { get; init; }
+
+    /// <summary>The wind speed in meters per second, shown as "5 m/s".</summary>
+    public double? Wind { get; init; }
+
+    /// <summary>At night: the moon instead of the sun for clear and partly cloudy weather.</summary>
+    public bool Night { get; init; }
+
+    /// <summary>The weather's name for screen readers, instead of the built-in one (such as "Light rain").</summary>
+    public string? Label { get; init; }
+}
+
 /// <summary>
 /// Turns the weather codes of free forecast services into a <see cref="StilWeatherCondition"/>.
 /// Stil fetches no weather: the app gets the forecast (on its server, cached) and passes the
@@ -134,10 +169,11 @@ internal static class StilWeatherText
 
     public static string ConditionKey(StilWeatherCondition condition) => "Weather." + condition;
 
-    // What a screen reader hears: "Rain, 4 degrees", "08: Rain, −2 to 4 degrees".
+    // What a screen reader hears: "Rain, 4 degrees", "08: Rain, −2 to 4 degrees". More parts (the
+    // rain, the wind) come after the degrees.
     public static string Spoken(
         string? time, string? condition, double? temperature, double? low, StilTemperatureUnit unit,
-        Func<string, string> text, CultureInfo culture)
+        Func<string, string> text, CultureInfo culture, params string?[] more)
     {
         string? degrees = null;
         if (temperature is { } high)
@@ -152,9 +188,17 @@ internal static class StilWeatherText
             }
         }
 
-        var weather = string.Join(", ", new[] { condition, degrees }.Where(part => !string.IsNullOrEmpty(part)));
+        var weather = string.Join(", ", new[] { condition, degrees }.Concat(more).Where(part => !string.IsNullOrEmpty(part)));
         return string.IsNullOrEmpty(time) ? weather : $"{time}: {weather}";
     }
+
+    // The rain with one decimal at most ("0.4"), in the culture's numbers.
+    public static string Millimeters(double value, CultureInfo culture) =>
+        Math.Round(value, 1, MidpointRounding.AwayFromZero).ToString("0.#", culture);
+
+    // The wind in whole meters per second.
+    public static string MetersPerSecond(double value, CultureInfo culture) =>
+        Rounded(value).ToString(culture);
 
     private static int Rounded(double value) => (int)Math.Round(value, MidpointRounding.AwayFromZero);
 }

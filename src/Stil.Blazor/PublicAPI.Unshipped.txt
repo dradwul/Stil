@@ -224,3 +224,59 @@ static Stil.Blazor.Components.StilWeatherCodes.FromMetNorway(string? symbolCode)
 static Stil.Blazor.Components.StilWeatherCodes.FromSmhi(int symbol) -> Stil.Blazor.Components.StilWeatherCondition?
 static Stil.Blazor.Components.StilWeatherCodes.FromWmo(int code) -> Stil.Blazor.Components.StilWeatherCondition?
 ~override Stil.Blazor.Components.StilWeather.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+Stil.Blazor.Components.StilForecastItem
+Stil.Blazor.Components.StilForecastItem.<Clone>$() -> Stil.Blazor.Components.StilForecastItem!
+Stil.Blazor.Components.StilForecastItem.Condition.get -> Stil.Blazor.Components.StilWeatherCondition?
+Stil.Blazor.Components.StilForecastItem.Condition.init -> void
+Stil.Blazor.Components.StilForecastItem.Deconstruct(out System.DateTime Time, out Stil.Blazor.Components.StilWeatherCondition? Condition, out double? Temperature) -> void
+Stil.Blazor.Components.StilForecastItem.Equals(Stil.Blazor.Components.StilForecastItem? other) -> bool
+Stil.Blazor.Components.StilForecastItem.Label.get -> string?
+Stil.Blazor.Components.StilForecastItem.Label.init -> void
+Stil.Blazor.Components.StilForecastItem.Low.get -> double?
+Stil.Blazor.Components.StilForecastItem.Low.init -> void
+Stil.Blazor.Components.StilForecastItem.Night.get -> bool
+Stil.Blazor.Components.StilForecastItem.Night.init -> void
+Stil.Blazor.Components.StilForecastItem.Rain.get -> double?
+Stil.Blazor.Components.StilForecastItem.Rain.init -> void
+Stil.Blazor.Components.StilForecastItem.StilForecastItem(System.DateTime Time, Stil.Blazor.Components.StilWeatherCondition? Condition, double? Temperature) -> void
+Stil.Blazor.Components.StilForecastItem.Temperature.get -> double?
+Stil.Blazor.Components.StilForecastItem.Temperature.init -> void
+Stil.Blazor.Components.StilForecastItem.Time.get -> System.DateTime
+Stil.Blazor.Components.StilForecastItem.Time.init -> void
+Stil.Blazor.Components.StilForecastItem.Wind.get -> double?
+Stil.Blazor.Components.StilForecastItem.Wind.init -> void
+Stil.Blazor.Components.StilForecastLayout
+Stil.Blazor.Components.StilForecastLayout.List = 1 -> Stil.Blazor.Components.StilForecastLayout
+Stil.Blazor.Components.StilForecastLayout.Row = 0 -> Stil.Blazor.Components.StilForecastLayout
+Stil.Blazor.Components.StilWeatherForecast
+Stil.Blazor.Components.StilWeatherForecast.Culture.get -> System.Globalization.CultureInfo?
+Stil.Blazor.Components.StilWeatherForecast.Culture.set -> void
+Stil.Blazor.Components.StilWeatherForecast.Hourly.get -> bool
+Stil.Blazor.Components.StilWeatherForecast.Hourly.set -> void
+Stil.Blazor.Components.StilWeatherForecast.Items.get -> System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilForecastItem!>?
+Stil.Blazor.Components.StilWeatherForecast.Items.set -> void
+Stil.Blazor.Components.StilWeatherForecast.Label.get -> string?
+Stil.Blazor.Components.StilWeatherForecast.Label.set -> void
+Stil.Blazor.Components.StilWeatherForecast.Layout.get -> Stil.Blazor.Components.StilForecastLayout
+Stil.Blazor.Components.StilWeatherForecast.Layout.set -> void
+Stil.Blazor.Components.StilWeatherForecast.Now.get -> System.DateTime?
+Stil.Blazor.Components.StilWeatherForecast.Now.set -> void
+Stil.Blazor.Components.StilWeatherForecast.Source.get -> string?
+Stil.Blazor.Components.StilWeatherForecast.Source.set -> void
+Stil.Blazor.Components.StilWeatherForecast.SourceFormat.get -> string?
+Stil.Blazor.Components.StilWeatherForecast.SourceFormat.set -> void
+Stil.Blazor.Components.StilWeatherForecast.SourceUrl.get -> string?
+Stil.Blazor.Components.StilWeatherForecast.SourceUrl.set -> void
+Stil.Blazor.Components.StilWeatherForecast.StilWeatherForecast() -> void
+Stil.Blazor.Components.StilWeatherForecast.TodayText.get -> string?
+Stil.Blazor.Components.StilWeatherForecast.TodayText.set -> void
+Stil.Blazor.Components.StilWeatherForecast.Unit.get -> Stil.Blazor.Components.StilTemperatureUnit
+Stil.Blazor.Components.StilWeatherForecast.Unit.set -> void
+override Stil.Blazor.Components.StilForecastItem.Equals(object? obj) -> bool
+override Stil.Blazor.Components.StilForecastItem.GetHashCode() -> int
+override Stil.Blazor.Components.StilForecastItem.ToString() -> string!
+override Stil.Blazor.Components.StilWeatherForecast.OnParametersSet() -> void
+override Stil.Blazor.Components.StilWeatherForecast.TextCulture.get -> System.Globalization.CultureInfo!
+static Stil.Blazor.Components.StilForecastItem.operator !=(Stil.Blazor.Components.StilForecastItem? left, Stil.Blazor.Components.StilForecastItem? right) -> bool
+static Stil.Blazor.Components.StilForecastItem.operator ==(Stil.Blazor.Components.StilForecastItem? left, Stil.Blazor.Components.StilForecastItem? right) -> bool
+~override Stil.Blazor.Components.StilWeatherForecast.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

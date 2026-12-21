@@ -505,6 +505,12 @@
     "Thunder": "Ukkosta",
     "DegreeFormat": "{0} aste",
     "DegreesFormat": "{0} astetta",
-    "RangeFormat": "{0}…{1} astetta"
+    "RangeFormat": "{0}…{1} astetta",
+    "Forecast": "Sääennuste",
+    "SourceFormat": "Lähde: {0}",
+    "MillimeterFormat": "{0} millimetri sadetta",
+    "MillimetersFormat": "{0} millimetriä sadetta",
+    "MeterPerSecondFormat": "tuulta {0} metri sekunnissa",
+    "MetersPerSecondFormat": "tuulta {0} metriä sekunnissa"
   }
 }

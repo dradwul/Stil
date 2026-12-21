@@ -502,6 +502,20 @@ as Open-Meteo gives them (`FromWmo`) and MET Norway's symbol codes
 (`FromMetNorway`) into a condition, and `StilIcons.ForWeather` gives its icon.
 It needs the weather stylesheet: `<StilHead Weather />`.
 
+```razor
+<StilWeatherForecast Items="days" Source="SMHI" SourceUrl="https://www.smhi.se/" />
+<StilWeatherForecast Items="hours" Hourly Layout="StilForecastLayout.List" />
+```
+
+`StilWeatherForecast` shows days or hours side by side, scrolling sideways on
+a narrow screen, or as a list (`Layout`). Each `StilForecastItem` has a
+time, a condition and a temperature, and can have a `Low`, `Rain` (mm),
+`Wind` (m/s), `Night` and a `Label`; a value no item has is left out.
+Days are named in the culture ("Today", "Tue"), hours shown in its time
+("08:00"), and today or the current hour is marked (`Now` sets the time).
+Screen readers hear a list with one text per item. `Source` and
+`SourceUrl` name the service under it, as SMHI and MET Norway ask.
+
 ### Calendar and planner
 
 ```razor
@@ -800,6 +814,7 @@ Map the builders to endpoints in `Program.cs`, such as
 | `stil-dropzone`, `stil-file-list` | `StilFileUpload` |
 | `stil-stat` | `StilStatCard` |
 | `stil-weather` (in `stil-weather.css`) | `StilWeather` |
+| `stil-forecast` (in `stil-weather.css`) | `StilWeatherForecast` |
 | `stil-tree` | `StilTreeView` |
 | `stil-event`, `stil-calendar`, `stil-week`, `stil-agenda` | `StilCalendar`, `StilWeekPlanner`, `StilAgenda` |
 | `stil-accordion` | `StilAccordion` with `StilAccordionItem` |

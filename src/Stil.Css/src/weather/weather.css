@@ -25,3 +25,155 @@
 .stil-weather-low {
     color: var(--stil-color-text-muted);
 }
+
+/* Forecast: days or hours side by side, scrolling sideways when they do not fit, or one under the
+   other with stil-forecast-list (StilWeatherForecast). Each item's visible parts are aria-hidden
+   and a stil-visually-hidden span says it in one text; today (or this hour) has aria-current.
+   <div class="stil-forecast">
+     <div class="stil-forecast-scroll" role="region" aria-label="Weather forecast" tabindex="0">
+       <ul class="stil-forecast-items">
+         <li class="stil-forecast-item" aria-current="date">
+           <span class="stil-forecast-time" aria-hidden="true">Today</span>
+           <span class="stil-icon stil-icon-rain" aria-hidden="true"></span>
+           <span class="stil-forecast-temp" aria-hidden="true"><span class="stil-weather-low">−2°</span> / 4°</span>
+           <span class="stil-forecast-rain" aria-hidden="true">3 mm</span>
+           <span class="stil-forecast-wind" aria-hidden="true">5 m/s</span>
+           <span class="stil-visually-hidden">Today: Rain, −2 to 4 degrees, 3 millimeters of precipitation, wind 5 meters per second</span>
+         </li>
+       </ul>
+     </div>
+     <p class="stil-forecast-source">Source: <a href="https://www.smhi.se/">SMHI</a></p>
+   </div>
+   In a list, the ul is the forecast's root child and carries the aria-label. */
+.stil-forecast {
+    font-variant-numeric: tabular-nums;
+}
+
+.stil-forecast-scroll {
+    overflow-x: auto;
+    border-radius: var(--stil-radius-md);
+}
+
+.stil-forecast-scroll:focus-visible {
+    outline: var(--stil-focus-ring-width) solid var(--_accent);
+    outline-offset: 2px;
+}
+
+.stil-forecast-items {
+    display: flex;
+    gap: var(--stil-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.stil-forecast-item {
+    display: flex;
+    flex: 1 0 4.5rem;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--stil-space-1);
+    padding: var(--stil-space-2) var(--stil-space-1);
+    border-radius: var(--stil-radius-md);
+    white-space: nowrap;
+    text-align: center;
+
+    & > .stil-icon {
+        font-size: 2em;
+        vertical-align: 0;
+    }
+
+    &[aria-current] {
+        background-color: var(--stil-color-surface-muted);
+
+        & .stil-forecast-time {
+            color: var(--_accent);
+            font-weight: var(--stil-font-weight-bold);
+        }
+    }
+}
+
+.stil-forecast-no-icon {
+    width: 1em;
+    height: 1em;
+    font-size: 2em;
+}
+
+.stil-forecast-time,
+.stil-forecast-rain,
+.stil-forecast-wind,
+.stil-forecast-source {
+    color: var(--stil-color-text-muted);
+    font-size: var(--stil-font-size-sm);
+}
+
+.stil-forecast-temp {
+    font-weight: var(--stil-font-weight-bold);
+
+    & .stil-weather-low {
+        font-weight: var(--stil-font-weight-normal);
+    }
+}
+
+/* Empty rain and wind cells keep the rows the same height. */
+:is(.stil-forecast-rain, .stil-forecast-wind):empty::before {
+    content: "\a0";
+}
+
+.stil-forecast-source {
+    margin: var(--stil-space-2) 0 0;
+}
+
+/* The list: one item per line, the columns lined up. */
+.stil-forecast-list {
+    & .stil-forecast-items {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    & .stil-forecast-item {
+        flex: none;
+        flex-direction: row;
+        gap: var(--stil-space-2);
+        padding: var(--stil-space-2);
+        text-align: start;
+
+        & > .stil-icon,
+        & > .stil-forecast-no-icon {
+            flex: none;
+            font-size: 1.5em;
+        }
+    }
+
+    & .stil-forecast-item + .stil-forecast-item {
+        border-top: 1px solid var(--stil-color-border);
+    }
+
+    /* The same width on every line, narrower on a small screen, where a new day's name
+       ("Tue") goes above its hour. */
+    & .stil-forecast-time {
+        flex: 0 1 7.5em;
+        min-width: 4.5em;
+        color: var(--stil-color-text);
+        font-size: inherit;
+        white-space: normal;
+
+        & > span:last-child {
+            white-space: nowrap;
+        }
+    }
+
+    & .stil-forecast-temp {
+        flex: 1;
+    }
+
+    & :is(.stil-forecast-rain, .stil-forecast-wind) {
+        min-width: 3.75em;
+        text-align: end;
+    }
+}
+
+/* Windows high contrast: keep today visible. */
+@media (forced-colors: active) {
+    .stil-forecast-item[aria-current] { outline: 2px solid Highlight; }
+}

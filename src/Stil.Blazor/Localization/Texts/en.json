@@ -505,6 +505,12 @@
     "Thunder": "Thunder",
     "DegreeFormat": "{0} degree",
     "DegreesFormat": "{0} degrees",
-    "RangeFormat": "{0} to {1} degrees"
+    "RangeFormat": "{0} to {1} degrees",
+    "Forecast": "Weather forecast",
+    "SourceFormat": "Source: {0}",
+    "MillimeterFormat": "{0} millimeter of precipitation",
+    "MillimetersFormat": "{0} millimeters of precipitation",
+    "MeterPerSecondFormat": "wind {0} meter per second",
+    "MetersPerSecondFormat": "wind {0} meters per second"
   }
 }

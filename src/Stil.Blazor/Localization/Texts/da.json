@@ -505,6 +505,12 @@
     "Thunder": "Torden",
     "DegreeFormat": "{0} grad",
     "DegreesFormat": "{0} grader",
-    "RangeFormat": "{0} til {1} grader"
+    "RangeFormat": "{0} til {1} grader",
+    "Forecast": "Vejrudsigt",
+    "SourceFormat": "Kilde: {0}",
+    "MillimeterFormat": "{0} millimeter nedbør",
+    "MillimetersFormat": "{0} millimeter nedbør",
+    "MeterPerSecondFormat": "vind {0} meter i sekundet",
+    "MetersPerSecondFormat": "vind {0} meter i sekundet"
   }
 }

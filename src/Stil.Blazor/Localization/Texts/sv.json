@@ -505,6 +505,12 @@
     "Thunder": "Åska",
     "DegreeFormat": "{0} grad",
     "DegreesFormat": "{0} grader",
-    "RangeFormat": "{0} till {1} grader"
+    "RangeFormat": "{0} till {1} grader",
+    "Forecast": "Väderprognos",
+    "SourceFormat": "Källa: {0}",
+    "MillimeterFormat": "{0} millimeter nederbörd",
+    "MillimetersFormat": "{0} millimeter nederbörd",
+    "MeterPerSecondFormat": "vind {0} meter per sekund",
+    "MetersPerSecondFormat": "vind {0} meter per sekund"
   }
 }

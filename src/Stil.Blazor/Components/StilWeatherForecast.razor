@@ -1,0 +1,209 @@
+@using System.Globalization
+@inherits StilComponentBase
+
+@* Days or hours of weather, side by side (scrolling sideways when they do not fit) or as a list. Each
+   item's visible parts are hidden from screen readers, which hear one text per item instead
+   ("Today: Rain, −2 to 4 degrees, 3 millimeters of precipitation"). Needs <StilHead Weather />. *@
+@if (_items.Count > 0)
+{
+    <div @attributes="AdditionalAttributes" class="@Classes("stil-forecast", Layout == StilForecastLayout.List ? "stil-forecast-list" : null)">
+        @if (Layout == StilForecastLayout.Row)
+        {
+            <div class="stil-forecast-scroll" role="region" aria-label="@ListLabel" tabindex="0">
+                @RenderItems(null)
+            </div>
+        }
+        else
+        {
+            @RenderItems(ListLabel)
+        }
+        @if (!string.IsNullOrEmpty(Source))
+        {
+            var format = Localize(SourceFormat, "Weather.SourceFormat");
+            var at = format.IndexOf("{0}", StringComparison.Ordinal);
+            <p class="stil-forecast-source">
+                @if (at < 0)
+                {
+                    @format<text> </text>@SourceName()
+                }
+                else
+                {
+                    @format[..at]@SourceName()@format[(at + 3)..]
+                }
+            </p>
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<StilForecastItem> _items = [];
+    private bool _hasTemperature;
+    private bool _hasRain;
+    private bool _hasWind;
+
+    /// <summary>The days or hours, in order.</summary>
+    [Parameter]
+    public IEnumerable<StilForecastItem>? Items { get; set; }
+
+    /// <summary>The items are hours, shown as "08:00"; otherwise days, named "Today", "Tue", "Wed".</summary>
+    [Parameter]
+    public bool Hourly { get; set; }
+
+    /// <summary>Side by side (the default), or one under the other.</summary>
+    [Parameter]
+    public StilForecastLayout Layout { get; set; }
+
+    /// <summary>The unit of the temperatures; no conversion is made. The default is Celsius.</summary>
+    [Parameter]
+    public StilTemperatureUnit Unit { get; set; }
+
+    /// <summary>Where the forecast comes from, such as "SMHI", shown under it. SMHI and MET Norway ask to be named.</summary>
+    [Parameter]
+    public string? Source { get; set; }
+
+    /// <summary>A link for <see cref="Source"/>, such as the service's page.</summary>
+    [Parameter]
+    public string? SourceUrl { get; set; }
+
+    /// <summary>The text before the source; {0} is the source. The default is the localized "Source: {0}".</summary>
+    [Parameter]
+    public string? SourceFormat { get; set; }
+
+    /// <summary>The forecast's name for screen readers. The default is the localized "Weather forecast".</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    /// <summary>The name of today. The default is the localized "Today".</summary>
+    [Parameter]
+    public string? TodayText { get; set; }
+
+    /// <summary>The time that decides today and the current hour. The default is the local time.</summary>
+    [Parameter]
+    public DateTime? Now { get; set; }
+
+    /// <summary>The culture of the day names, the times, the numbers and the texts. The default is the current culture.</summary>
+    [Parameter]
+    public CultureInfo? Culture { get; set; }
+
+    /// <inheritdoc />
+    protected override CultureInfo TextCulture => Culture ?? base.TextCulture;
+
+    private CultureInfo FormatCulture => Culture ?? CultureInfo.CurrentCulture;
+
+    private string ListLabel => Localize(Label, "Weather.Forecast");
+
+    protected override void OnParametersSet()
+    {
+        _items = Items?.ToList() ?? [];
+        _hasTemperature = _items.Any(item => item.Temperature is not null);
+        _hasRain = _items.Any(item => item.Rain is not null);
+        _hasWind = _items.Any(item => item.Wind is not null);
+    }
+
+    private RenderFragment RenderItems(string? label) => __builder =>
+    {
+        var now = Now ?? DateTime.Now;
+        <ul class="stil-forecast-items" aria-label="@label">
+            @for (var i = 0; i < _items.Count; i++)
+            {
+                var item = _items[i];
+                var (day, shown, spoken) = TimeTexts(item, i == 0 ? null : _items[i - 1], now);
+                <li class="stil-forecast-item" aria-current="@Current(item, now)">
+                    <span class="stil-forecast-time" aria-hidden="true">@if (day is not null)
+                    {<span class="stil-forecast-day">@(day + " ")</span>}<span>@shown</span></span>
+                    @if (item.Condition is { } condition)
+                    {
+                        <StilIcon Name="@StilIcons.ForWeather(condition, item.Night)" />
+                    }
+                    else
+                    {
+                        <span class="stil-forecast-no-icon" aria-hidden="true"></span>
+                    }
+                    @if (_hasTemperature)
+                    {
+                        <span class="stil-forecast-temp" aria-hidden="true">@TemperatureText(item)</span>
+                    }
+                    @if (_hasRain)
+                    {
+                        <span class="stil-forecast-rain" aria-hidden="true">@(item.Rain is { } rain ? $"{StilWeatherText.Millimeters(rain, FormatCulture)}\u00a0mm" : null)</span>
+                    }
+                    @if (_hasWind)
+                    {
+                        <span class="stil-forecast-wind" aria-hidden="true">@(item.Wind is { } wind ? $"{StilWeatherText.MetersPerSecond(wind, FormatCulture)}\u00a0m/s" : null)</span>
+                    }
+                    <span class="stil-visually-hidden">@Spoken(item, spoken)</span>
+                </li>
+            }
+        </ul>
+    };
+
+    // "4°", or with a low "−2° / 4°".
+    private static RenderFragment TemperatureText(StilForecastItem item) => __builder =>
+    {
+        if (item.Temperature is { } temperature)
+        {
+            if (item.Low is { } low)
+            {
+                <span class="stil-weather-low">@(StilWeatherText.Degrees(low) + "°")</span><text> / </text>
+            }
+            @(StilWeatherText.Degrees(temperature) + "°")
+        }
+    };
+
+    private RenderFragment SourceName() => __builder =>
+    {
+        if (string.IsNullOrEmpty(SourceUrl))
+        {
+            @Source
+        }
+        else
+        {
+            <a href="@SourceUrl">@Source</a>
+        }
+    };
+
+    // A day: "Today" or "Tue" (spoken "Tuesday"). An hour: "08:00", with its day when a new day
+    // starts ("Tue" and "00:00", which a list may put on two lines).
+    private (string? Day, string Shown, string Spoken) TimeTexts(StilForecastItem item, StilForecastItem? previous, DateTime now)
+    {
+        var date = item.Time.Date;
+        var today = now.Date;
+        if (!Hourly)
+        {
+            return date == today
+                ? (null, TodayName, TodayName)
+                : (null, Capitalized(FormatCulture.DateTimeFormat.GetAbbreviatedDayName(date.DayOfWeek)), Capitalized(FormatCulture.DateTimeFormat.GetDayName(date.DayOfWeek)));
+        }
+
+        var time = item.Time.ToString("t", FormatCulture);
+        var newDay = previous is null ? date != today : previous.Time.Date != date;
+        return newDay
+            ? (Capitalized(FormatCulture.DateTimeFormat.GetAbbreviatedDayName(date.DayOfWeek)), time, $"{Capitalized(FormatCulture.DateTimeFormat.GetDayName(date.DayOfWeek))} {time}")
+            : (null, time, time);
+    }
+
+    private string TodayName => Localize(TodayText, "Calendar.Today");
+
+    private string? Current(StilForecastItem item, DateTime now) =>
+        Hourly
+            ? item.Time.Date == now.Date && item.Time.Hour == now.Hour ? "time" : null
+            : item.Time.Date == now.Date ? "date" : null;
+
+    private string Capitalized(string name) =>
+        name.Length == 0 ? name : char.ToUpper(name[0], FormatCulture) + name[1..];
+
+    private string Spoken(StilForecastItem item, string time) => StilWeatherText.Spoken(
+        time,
+        item.Label ?? (item.Condition is { } condition ? Localize(null, StilWeatherText.ConditionKey(condition)) : null),
+        item.Temperature,
+        item.Low,
+        Unit,
+        key => Localize(null, key),
+        TextCulture,
+        item.Rain is { } rain && Math.Round(rain, 1, MidpointRounding.AwayFromZero) != 0 ? Said(StilWeatherText.Millimeters(rain, TextCulture), "Weather.MillimeterFormat", "Weather.MillimetersFormat") : null,
+        item.Wind is { } wind ? Said(StilWeatherText.MetersPerSecond(wind, TextCulture), "Weather.MeterPerSecondFormat", "Weather.MetersPerSecondFormat") : null);
+
+    // "1 millimeter", "2 millimeters".
+    private string Said(string number, string one, string many) =>
+        string.Format(TextCulture, Localize(null, number == "1" ? one : many), number);
+}
