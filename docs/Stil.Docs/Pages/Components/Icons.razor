@@ -9,6 +9,21 @@
     <p><code>StilIcons</code> has a constant for every name, for example <code>StilIcons.Search</code>. The same icons exist in Stil CSS as <code>stil-icon-*</code> classes.</p>
 </DocExample>
 
+<h2 id="weather">Weather icons</h2>
+<DocExample Type="typeof(WeatherIcons)">
+    <p>
+        Icons for a forecast, drawn like the others: clear (the sun, or the moon at night), partly cloudy, cloudy, fog,
+        drizzle, rain, sleet, snow and thunder, plus wind and a thermometer. Each has a constant, such as
+        <code>StilIcons.Rain</code>. Give a weather icon a <code>Label</code> when no text next to it names the weather.
+    </p>
+</DocExample>
+<p>
+    <code>StilIcon</code> draws them with nothing more. For the CSS classes in plain HTML, load the weather stylesheet
+    after Stil's: <code>&lt;StilHead Weather /&gt;</code> in Blazor, <code>stil-css/weather</code> from npm, or
+    <code>stil-weather.css</code> from a release. It is kept apart so an app without weather does not load it.
+</p>
+<CodeBlock Language="html" Code="@WeatherSnippet" />
+
 <h2 id="size-and-color">Size and color</h2>
 <DocExample Type="typeof(SizesAndColors)">
     <p>An icon is 1em, so it follows the font size of its parent. <code>Size</code> takes any CSS length. The icon uses <code>currentColor</code>, so a text color class or the surrounding component colors it.</p>
@@ -40,6 +55,13 @@
 <ApiTable Type="typeof(StilIcon)" />
 
 @code {
+    private const string WeatherSnippet = """
+        <link rel="stylesheet" href="stil.min.css" />
+        <link rel="stylesheet" href="stil-weather.min.css" />
+
+        <span class="stil-icon stil-icon-rain" role="img" aria-label="Rain"></span> 4 °C
+        """;
+
     private const string ProviderSnippet = """
         builder.Services.AddStil(o => o.IconProvider = new StilLigatureIconProvider("material-symbols-outlined"));
 
