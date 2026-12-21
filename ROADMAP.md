@@ -2568,16 +2568,27 @@ The docs got the Weather page now (in a line, a week schedule with
 drop-off and pick-up from SMHI symbols, a table, the codes and the HTML);
 W4 completes it. 75 new bUnit tests.
 
-### Detour W3: StilWeatherForecast
+### Detour W3: StilWeatherForecast ✅ Done
 
-- [ ] `StilWeatherForecast`: days or hours in a row that scrolls sideways on
+- [x] `StilWeatherForecast`: days or hours in a row that scrolls sideways on
   a narrow screen, or as a list (`Layout`). Each item
   (`StilForecastItem`) has a time, a condition, a temperature and, if
   given, a low, rain in mm and wind in m/s. Days are named ("Mon",
   "Today"), hours shown as "08:00", in the current culture. A list
   (`<ul>`) for screen readers, each item one text. `Source` names where the
   data comes from (SMHI and MET Norway ask for it).
-- [ ] bUnit tests; checked at 375 px and in dark mode.
+- [x] bUnit tests; checked at 375 px and in dark mode.
+
+Done: `Hourly` makes the items hours; a new day starts with its name
+("Tue 00:00", on two lines in a narrow list), and today or the current
+hour has `aria-current` (`Now` and `Culture` as on the calendars). The
+row is a labelled region that the keyboard can scroll. Screen readers hear
+"precipitation", not "rain" (it may be snow), nothing for 0 mm, and "1
+meter" in the singular. A value that no item has is left out, and an
+item without one keeps the columns. `SourceUrl` links the source,
+`SourceFormat` changes its text. `stil-weather.css` is now 1.3 KiB
+gzipped. The Weather page shows a week as a row (SMHI) and hours as a
+list (MET Norway). 19 new bUnit tests.
 
 ### Detour W4: Docs and demo
 

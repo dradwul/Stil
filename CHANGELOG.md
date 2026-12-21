@@ -75,6 +75,16 @@ version could contain breaking changes; they are marked **Breaking**.
   Norway's symbol codes into a condition, and `StilIcons.ForWeather` gives
   its icon. Its `stil-weather` classes are in `stil-weather.css`. A new
   docs page, Weather, shows it in a week schedule and a table.
+- **Stil for Blazor**: `StilWeatherForecast`, days or hours of weather side
+  by side, scrolling sideways on a narrow screen, or as a list
+  (`Layout`). Each `StilForecastItem` has a time, a condition and a
+  temperature, and can have a low, precipitation in mm and wind in m/s.
+  Days are named in the culture ("Today", "Tue"), hours shown in its time,
+  and today or the current hour is marked. Screen readers hear a list with
+  one text per item ("Tuesday: Snow, −2 to −1 degrees, 4.2 millimeters of
+  precipitation, wind 6 meters per second"). `Source` names the forecast
+  service under it, as SMHI and MET Norway ask. Its `stil-forecast` classes
+  are in `stil-weather.css`.
 - **Docs**: search. A search field in the navbar (an icon beside the menu
   button on small screens) and a large one on the home page open Stil's
   command palette with every docs page, grouped by section, with the
