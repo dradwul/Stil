@@ -1,0 +1,46 @@
+@* "Filter and sort" opens both builders in a drawer, on the grid's columns. Shift and a click on a header adds
+   that column to the sort. The filter and the sorts are bound, so they can be saved or put in a link. *@
+<StilDataGrid Items="Orders" ShowFilterBuilder @bind-Filter="_filter" @bind-Sorts="_sorts" Compact PageSize="6"
+              Caption="Orders">
+    <Columns>
+        <StilDataGridColumn Property="o => o.Id" Title="Order" Width="6rem" />
+        <StilDataGridColumn Property="o => o.Customer" />
+        <StilDataGridColumn Property="o => o.Amount" Title="Amount (€)" Format="N0" Align="StilTextAlign.End" />
+        <StilDataGridColumn Property="o => o.Status" />
+        <StilDataGridColumn Property="o => o.Express" TrueText="Express" FalseText="Standard" Title="Delivery" />
+    </Columns>
+</StilDataGrid>
+
+<p class="stil-text-muted stil-mt-2">
+    <code>Filter</code>: @(StilFilterLink.Encode(_filter) is null ? "none" : CountRules(_filter!) is 1 ? "1 rule" : $"{CountRules(_filter!)} rules")
+    · <code>Sorts</code>: @(StilFilterLink.EncodeSorts(_sorts) ?? "none")
+</p>
+
+@code {
+    // To start with: orders that are not cancelled, the largest first. The keys are the columns' property names.
+    private StilFilter? _filter = new()
+    {
+        Rules = [new() { Field = "Status", Operator = StilFilterOperator.IsNot, Value = "Cancelled" }],
+    };
+
+    private IReadOnlyList<StilSort> _sorts = [new("Amount", StilSortDirection.Descending)];
+
+    private static int CountRules(StilFilter filter) => filter.Rules.Count(r => r.IsComplete) + filter.Groups.Sum(CountRules);
+
+    private enum OrderStatus { Pending, Shipped, Delivered, Cancelled }
+
+    private sealed record Order(int Id, string Customer, decimal Amount, OrderStatus Status, bool Express);
+
+    private static readonly Order[] Orders =
+    [
+        new(1052, "Fjällbacka Café", 1240, OrderStatus.Pending, true),
+        new(1051, "Hallberg & Söner AB", 8895, OrderStatus.Shipped, false),
+        new(1050, "Lindqvist Bygg", 612, OrderStatus.Delivered, false),
+        new(1049, "Østerby Marine", 12120, OrderStatus.Pending, true),
+        new(1048, "Aalto Design", 3450, OrderStatus.Cancelled, true),
+        new(1047, "Berg & Co", 5400, OrderStatus.Delivered, true),
+        new(1046, "Kafé Kanel", 320, OrderStatus.Shipped, true),
+        new(1045, "Nordljus AB", 7300, OrderStatus.Cancelled, false),
+        new(1044, "Visby Keramik", 2150, OrderStatus.Delivered, false),
+    ];
+}

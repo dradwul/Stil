@@ -14,6 +14,8 @@
 <DocExample Type="typeof(SortingAndPaging)">
     <p>
         Clicking a header sorts ascending, then descending, then not at all; the header has <code>aria-sort</code>.
+        Shift and a click (or Shift and Enter) adds the column to the sort, and each sorted header shows its place;
+        <code>@@bind-Sorts</code> holds every step.
         <code>InitialSort</code> sorts when the grid first shows. <code>Title</code> defaults to the property name,
         <code>Format</code> formats the value in the current culture, and <code>Width</code> fixes a column's width.
         <code>PageSize</code> is 10 by default (0 shows every row), and <code>PageSizeOptions</code> lets the user choose.
@@ -29,6 +31,13 @@
         <code>TrueText</code> and <code>FalseText</code> name the values of a bool column.
     </p>
 </DocExample>
+
+<h2 id="filter-builder">Filter and sort builder</h2>
+<p>
+    <code>ShowFilterBuilder</code> adds a "Filter and sort" button that opens a filter of rules and groups, joined by
+    AND or OR, and the sorts, in a drawer. <code>@@bind-Filter</code> and <code>@@bind-Sorts</code> hold them, to save
+    or to put in a link. See <a href="components/filter-builder#grid">Filter and sort builder</a>.
+</p>
 
 <h2 id="selection">Selection and the toolbar</h2>
 <DocExample Type="typeof(Selection)">

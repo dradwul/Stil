@@ -8,8 +8,9 @@
     A filter in Stil is data: a <code>StilFilter</code> holds rules and groups joined by AND or OR, over fields you
     describe once. <code>StilFilterBuilder</code> and <code>StilSortBuilder</code> let people make them, and
     <code>ApplyTo</code> turns them into an expression tree on <code>IQueryable</code>, so EF Core runs them in the
-    database. A filter can be saved as short JSON and checked before it runs. The <a href="components/data-grid">data
-    grid</a> has its own column filters; these builders are for the questions those cannot ask.
+    database. A filter can be saved as short JSON or put in a link, and checked before it runs. The
+    <a href="components/data-grid">data grid</a> has both builders behind one button, next to its column filters,
+    for the questions those cannot ask.
 </p>
 
 <h2 id="build">Build a filter and a sort</h2>
@@ -24,6 +25,25 @@
         where the work is.
     </p>
 </DocExample>
+
+<h2 id="grid">In the data grid</h2>
+<DocExample Type="typeof(InTheGrid)">
+    <p>
+        <code>ShowFilterBuilder</code> adds a "Filter and sort" button to the grid, with the number of rules in use.
+        It opens both builders in a drawer, and the rows follow as the rules are made. The fields are the grid's
+        columns, keyed by their property names; <code>FilterFields</code> gives fields of your own, also for
+        properties that are not columns. Shift and a click on a header (or Shift and Enter) adds the column to the
+        sort, and each sorted header shows its place.
+    </p>
+</DocExample>
+<p>
+    <code>@@bind-Filter</code> and <code>@@bind-Sorts</code> hold what is in use, to save or to put in a link.
+    <code>StilDataGridLayout</code> saves them with the columns. With an <code>ItemsProvider</code>,
+    <code>StilDataGridRequest</code> carries <code>Filter</code> and <code>Sorts</code>, and
+    <code>ApplyFiltersAndSorting</code> applies them with the column filters, so a query on EF Core filters and sorts
+    in the database.
+</p>
+<CodeBlock Code="@Grid" Language="csharp" />
 
 <h2 id="fields">Fields</h2>
 <p>
@@ -68,7 +88,8 @@
     Write the link with <code>NavigationManager.GetUriWithQueryParameters</code>, which leaves out a parameter whose
     value is null (no filter, no sort), and read it with <code>[SupplyParameterFromQuery]</code>. A link can come from
     anyone, so check it with <code>Validate</code> before you apply it; <code>TryDecode</code> gives false for text
-    that is not a filter, and <code>DecodeSorts</code> never throws.
+    that is not a filter, and <code>DecodeSorts</code> never throws. The address may show the comma between sorts as
+    <code>%2C</code>; it reads back the same.
 </p>
 <CodeBlock Code="@Links" Language="csharp" />
 
@@ -97,6 +118,18 @@
         orders = (filter ?? new StilFilter()).ApplyTo(orders, fields);
         orders = StilSort.ApplyTo(orders, sorts, fields);
         var page = await orders.Take(50).ToListAsync();
+        """;
+
+    private const string Grid = """
+        // The grid sends the filter and the sorts to an ItemsProvider; EF Core runs them in the database.
+        private async Task<StilDataGridResult<Order>> LoadAsync(StilDataGridRequest<Order> request)
+        {
+            // request.Filter and request.Sorts, with the column filters (AND)
+            var query = request.ApplyFiltersAndSorting(db.Orders);
+            var total = await query.CountAsync(request.CancellationToken);
+            var items = await request.ApplyPaging(query).ToListAsync(request.CancellationToken);
+            return new(items, total);
+        }
         """;
 
     private const string Links = """
