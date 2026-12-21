@@ -1,8 +1,8 @@
 # Changelog
 
 All notable changes to the Stil packages are listed here: `stil-css` (npm),
-`Stil`, `Stil.Charts`, `Stil.Markdown`, `Stil.RichText`, `Stil.Mcp` and
-`Stil.Templates` (NuGet). They share one version number.
+`Stil`, `Stil.Charts`, `Stil.Maps`, `Stil.Markdown`, `Stil.RichText`,
+`Stil.Mcp` and `Stil.Templates` (NuGet). They share one version number.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/). From `1.0`
@@ -10,6 +10,15 @@ on, breaking changes come only in a major version. Before `1.0`, a minor
 version could contain breaking changes; they are marked **Breaking**.
 
 ## [Unreleased]
+
+### Added
+
+- **Stil.Maps**: a new package, in development, for maps without a map
+  service. So far it holds the data: the shapes of the world's countries and
+  of the regions of Sweden, Norway, Denmark, Finland and Iceland, at two
+  levels of detail each, and their names in five languages. The shapes come
+  from Natural Earth, which is in the public domain. `tools/make-maps.mjs`
+  makes the files.
 
 ## [1.5.0] - 2026-12-21
 

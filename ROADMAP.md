@@ -2806,6 +2806,10 @@ The rules:
   downloads them.
 - No new npm or NuGet package: simplifying and projecting the shapes is our
   own code, in a Node script and in C#.
+- Places, not streets: the map has borders, regions and places by latitude
+  and longitude, and no roads or addresses. A place's card can link to a
+  street map, so nothing reaches another service before a visitor clicks.
+  Looking up an address is the app's job.
 - The map is SVG rendered on the server, so it works in static SSR and its
   HTML works with Stil CSS alone; tooltips and the keyboard need Blazor or
   `stil.js`.
@@ -2818,14 +2822,24 @@ Playwright test (in CI) cover it. Released as `1.6.0`.
 
 ### Phase 24.1: The data
 
-- [ ] A Node script in `tools/` reads the downloaded data, simplifies the
-  shapes at a few levels of detail (our own Visvalingam code), projects
-  them and writes compact files: the world's countries, and the regions of
-  Sweden (län), Norway (fylker), Denmark (regioner), Finland (maakunnat)
-  and Iceland.
-- [ ] The files are embedded in `Stil.Maps`, with a size budget that CI
+- [x] A Node script in `tools/` reads the downloaded data, simplifies the
+  shapes at a few levels of detail (our own Visvalingam code) and writes
+  compact files: the world's countries, and the regions of Sweden (län),
+  Norway (fylker), Denmark (regioner), Finland (maakunnat) and Iceland. The
+  files hold longitude and latitude, not projected points: C# must project
+  the pins and an app's own shapes anyway, so it projects these too (24.2).
+- [x] The files are embedded in `Stil.Maps`, with a size budget that CI
   checks. Regions are keyed by their ISO 3166-2 code (`SE-AB`), with names
-  in the five languages where the data has them.
+  in the five languages. The data has them in English and Swedish; the
+  Norwegian, Danish and Finnish names are written by hand.
+
+Result: 239 countries and 68 Nordic regions, 227 KiB gzipped in all. The
+data is Natural Earth 5.1.2, with corrections that
+`src/Stil.Maps/Data/README.md` lists: Norway's 15 counties of 2024, Denmark's
+4 regions of 2027, Åland whole, and Crimea and Western Sahara by the
+recognized borders. Known: ISO has no code for Region Østdanmark yet, so its
+key is our own, `DK-OST`; check before `1.6.0`. The package is in CI but not
+in `release.yml`, so a patch release does not publish it unfinished.
 
 ### Phase 24.2: Regions with values
 
@@ -2841,6 +2855,14 @@ Playwright test (in CI) cover it. Released as `1.6.0`.
 
 - [ ] Markers by latitude and longitude (label, value, variant), bubbles
   sized by value, in the map's projection.
+- [ ] Pins for "here we are" (offices, shops, warehouses): each kind has its
+  own color and shape, never color alone, and an app can show one kind. A
+  chosen pin opens a card with the app's own content (address, opening
+  hours, a link to a street map).
+- [ ] A list of the places tied to the map: choosing in one chooses in the
+  other, and the list has every place for the keyboard and a screen reader.
+- [ ] Pins close together become one with their number ("5"), and split as
+  the map zooms in.
 - [ ] Zoom to a region with a click, buttons for in and out, and keys. The
   mouse wheel zooms only with Ctrl, so the page still scrolls.
 
@@ -2851,9 +2873,11 @@ Playwright test (in CI) cover it. Released as `1.6.0`.
 
 ### Phase 24.5: Docs and release
 
-- [ ] A docs page "Maps" with examples (sales by Nordic region, offices as
-  points, the world), a page in the demo app, README and the `Stil.Maps`
-  README, CHANGELOG and "Where we are".
+- [ ] A docs page "Maps" with examples (sales by Nordic region, "Find us"
+  with offices and shops, the world), a page in the demo app, README and
+  the `Stil.Maps` README, CHANGELOG and "Where we are".
+- [ ] `Stil.Maps` in `release.yml` and in the lists of packages (README, the
+  docs, `llms.txt`), and the ISO code for Region Østdanmark checked.
 - [ ] Released as `1.6.0`; the owner pushes the tag.
 
 ---
