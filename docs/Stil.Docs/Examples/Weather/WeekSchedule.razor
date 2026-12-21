@@ -1,0 +1,30 @@
+@using System.Globalization
+
+@* A school's week: the weather at drop-off (08) and pick-up (15). The app gets the forecast on its
+   server, for example from SMHI, and turns its symbols into conditions with StilWeatherCodes. *@
+<ul class="stil-list-unstyled stil-mb-0" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: var(--stil-space-2)">
+    @foreach (var day in Days)
+    {
+        <li class="stil-card">
+            <div class="stil-stack stil-gap-1">
+                <strong>@day.Date.ToString("ddd d MMM", CultureInfo.CurrentCulture)</strong>
+                <StilWeather Time="08" Condition="StilWeatherCodes.FromSmhi(day.Morning)" Temperature="day.MorningTemperature" />
+                <StilWeather Time="15" Condition="StilWeatherCodes.FromSmhi(day.Afternoon)" Temperature="day.AfternoonTemperature" />
+            </div>
+        </li>
+    }
+</ul>
+
+@code {
+    // SMHI weather symbols (Wsymb2) and temperatures, as a forecast would give them.
+    private record Day(DateOnly Date, int Morning, double MorningTemperature, int Afternoon, double AfternoonTemperature);
+
+    private static readonly Day[] Days =
+    [
+        new(new(2027, 1, 11), 6, -3.2, 3, 0.4),
+        new(new(2027, 1, 12), 26, -1.8, 25, -0.6),
+        new(new(2027, 1, 13), 23, 0.6, 19, 2.1),
+        new(new(2027, 1, 14), 7, -0.4, 4, 3.5),
+        new(new(2027, 1, 15), 1, -7.6, 2, -2.3),
+    ];
+}

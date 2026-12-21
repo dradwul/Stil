@@ -1,0 +1,81 @@
+@page "/components/weather"
+@using Stil.Docs.Examples.Weather
+
+<DocsHeader Title="Weather" Eyebrow="Data"
+            Description="The weather in a line: an icon and a temperature for a calendar day, a table cell or a card." />
+
+<p>
+    <code>StilWeather</code> shows a forecast that your app already has. Stil fetches no weather and needs no
+    service: get the forecast on your server and cache it, for example from SMHI (Sweden), MET Norway or
+    Open-Meteo, which are free, and pass on the condition and the temperature. It renders in static server
+    rendering. Its CSS is in the weather stylesheet, so add <code>&lt;StilHead Weather /&gt;</code>; the icons
+    are on the <a href="components/icons#weather">Icons</a> page.
+</p>
+
+<h2 id="in-a-line">In a line</h2>
+<DocExample Type="typeof(InALine)">
+    <p>
+        <code>Condition</code> picks the icon and <code>Temperature</code> is rounded to whole degrees, with a real
+        minus sign (−3, not -3). <code>Low</code> makes a range, <code>Night</code> shows the moon for clear and
+        partly cloudy weather, and <code>Unit</code> says whether the numbers are Celsius or Fahrenheit (nothing is
+        converted). The visible parts are hidden from screen readers, which hear one text, such as
+        "Rain, 4 degrees", in the five built-in languages. <code>Label</code> replaces the weather's name, and
+        <code>Time</code> puts a label first.
+    </p>
+</DocExample>
+
+<h2 id="week">A week schedule</h2>
+<DocExample Type="typeof(WeekSchedule)">
+    <p>
+        A school week with the weather at drop-off and pick-up, so parents and staff know how to dress the
+        children. <code>Time</code> labels each one ("08: Snow, -2 degrees"). The days come from SMHI's weather
+        symbols through <code>StilWeatherCodes.FromSmhi</code>.
+    </p>
+</DocExample>
+
+<h2 id="table">In a table</h2>
+<DocExample Type="typeof(InATable)">
+    <p><code>Compact</code> shows "4°" instead of "4 °C", for a narrow column.</p>
+</DocExample>
+
+<h2 id="codes">Weather codes</h2>
+<p>
+    Forecast services describe the weather with codes. <code>StilWeatherCodes</code> turns them into a
+    <code>StilWeatherCondition</code>, or null for a code it does not know:
+</p>
+<CodeBlock Language="csharp" Code="@CodesSnippet" />
+
+<h2 id="html">With Stil CSS</h2>
+<p>
+    Without Blazor, load <code>stil-weather.css</code> after <code>stil.css</code> (<code>stil-css/weather</code>
+    on npm) and write the same markup:
+</p>
+<CodeBlock Language="html" Code="@HtmlSnippet" />
+
+<h2 id="api">API</h2>
+<ApiTable Type="typeof(StilWeather)" />
+
+@code {
+    private const string CodesSnippet = """
+        // SMHI's symbols (Wsymb2, 1–27)
+        StilWeatherCodes.FromSmhi(18);          // Rain
+
+        // WMO table 4677: Open-Meteo's weather_code
+        StilWeatherCodes.FromWmo(71);           // Snow
+
+        // MET Norway: a code that ends in _night is at night
+        StilWeatherCodes.FromMetNorway("partlycloudy_night"); // PartlyCloudy
+
+        // The icon of a condition, by day or at night
+        StilIcons.ForWeather(StilWeatherCondition.Clear, night: true); // "moon"
+        """;
+
+    private const string HtmlSnippet = """
+        <span class="stil-weather">
+          <span class="stil-weather-time" aria-hidden="true">08</span>
+          <span class="stil-icon stil-icon-rain" aria-hidden="true"></span>
+          <span class="stil-weather-temp" aria-hidden="true"><span class="stil-weather-low">−2</span> / 4 °C</span>
+          <span class="stil-visually-hidden">08: Rain, −2 to 4 degrees</span>
+        </span>
+        """;
+}
