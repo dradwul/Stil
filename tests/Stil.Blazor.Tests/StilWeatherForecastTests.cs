@@ -25,6 +25,9 @@ public class StilWeatherForecastTests
         });
     }
 
+    // A time as the culture writes it: on Linux, en-US puts a narrow no-break space before AM and PM.
+    private static string Time(int hour) => new DateTime(2027, 1, 11, hour, 0, 0).ToString("t", English);
+
     private static string PathOf(string icon) => System.Text.RegularExpressions.Regex.Match(StilIcons.BuiltIn[icon], "d='([^']*)'").Groups[1].Value;
 
     private static StilForecastItem Day(int day, StilWeatherCondition condition, double high) =>
@@ -78,13 +81,13 @@ public class StilWeatherForecastTests
             now: evening.AddMinutes(20));
 
         var items = cut.FindAll("li.stil-forecast-item");
-        Assert.Equal(["10:00 PM", "11:00 PM", "Tue 12:00 AM"], items.Select(item => item.QuerySelector(".stil-forecast-time")!.TextContent));
+        Assert.Equal([Time(22), Time(23), "Tue " + Time(0)], items.Select(item => item.QuerySelector(".stil-forecast-time")!.TextContent));
         Assert.Equal("time", items[0].GetAttribute("aria-current"));
         Assert.Equal("Tue ", items[2].QuerySelector(".stil-forecast-day")!.TextContent);
         Assert.Null(items[1].QuerySelector(".stil-forecast-day"));
         Assert.Null(items[1].GetAttribute("aria-current"));
         Assert.Equal(PathOf(StilIcons.Moon), items[0].QuerySelector("svg.stil-icon path")!.GetAttribute("d"));
-        Assert.Equal("Tuesday 12:00 AM: Snow, -4 degrees", items[2].QuerySelector(".stil-visually-hidden")!.TextContent);
+        Assert.Equal($"Tuesday {Time(0)}: Snow, -4 degrees", items[2].QuerySelector(".stil-visually-hidden")!.TextContent);
     }
 
     [Fact]
@@ -97,7 +100,7 @@ public class StilWeatherForecastTests
             [new(new DateTime(2027, 1, 12, 8, 0, 0), StilWeatherCondition.Rain, 3), new(new DateTime(2027, 1, 12, 9, 0, 0), StilWeatherCondition.Rain, 4)],
             p => p.Add(c => c.Hourly, true));
 
-        Assert.Equal(["Tue 8:00 AM", "9:00 AM"], cut.FindAll(".stil-forecast-time").Select(time => time.TextContent));
+        Assert.Equal(["Tue " + Time(8), Time(9)], cut.FindAll(".stil-forecast-time").Select(time => time.TextContent));
         Assert.Empty(cut.FindAll("[aria-current]"));
     }
 
