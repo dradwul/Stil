@@ -177,15 +177,26 @@ function indent(text) {
 export const directionalIcons = ['arrow-left', 'arrow-right', 'chevron-left', 'chevron-right', 'chevrons-left', 'chevrons-right'];
 
 // Icons: src/icons.json holds the inner SVG markup of Stil's built-in icons (24x24 grid,
-// 2px round strokes). The same file feeds Stil for Blazor's StilIcon component.
-export function generateIcons() {
-    const icons = JSON.parse(readFileSync(new URL('../src/icons.json', import.meta.url), 'utf8'));
-    const rules = Object.entries(icons).map(([name, body]) => {
+// 2px round strokes), and src/icons-weather.json the weather icons. The same files feed
+// Stil for Blazor's StilIcon component.
+function iconRules(file) {
+    const icons = JSON.parse(readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'));
+    return Object.entries(icons).map(([name, body]) => {
         const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' `
             + `stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>${body}</svg>`;
         const uri = svg.replace(/</g, '%3C').replace(/>/g, '%3E').replace(/#/g, '%23');
         return `.stil-icon-${name} { --_icon: url("data:image/svg+xml,${uri}"); }`;
     });
+}
+
+// The weather icons' classes, for the opt-in stil-weather.css (the stil-icon class itself is in stil.css).
+export function generateWeatherIcons() {
+    return ['/* Weather icons (generated from src/icons-weather.json): <span class="stil-icon stil-icon-rain"></span>. */',
+        ...iconRules('icons-weather.json')].join('\n');
+}
+
+export function generateIcons() {
+    const rules = iconRules('icons.json');
     return [
         '/* Icons (generated from src/icons.json): <span class="stil-icon stil-icon-check"></span>.',
         '   Drawn in the current text color at 1em; size them with font-size. */',

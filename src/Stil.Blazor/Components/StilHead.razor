@@ -6,6 +6,10 @@
 {
     <link rel="stylesheet" href="@Assets[Minified ? "_content/Stil/stil-blocks.min.css" : "_content/Stil/stil-blocks.css"]" />
 }
+@if (Weather)
+{
+    <link rel="stylesheet" href="@Assets[Minified ? "_content/Stil/stil-weather.min.css" : "_content/Stil/stil-weather.css"]" />
+}
 @if ((Font ?? Options.Font)?.StylesheetUrl is { } fontUrl)
 {
     <link rel="stylesheet" href="@fontUrl" />
@@ -23,6 +27,13 @@
     /// <summary>Also adds the stylesheet of the page blocks (Stil.Blazor.Blocks: hero, sections, features and more), for websites.</summary>
     [Parameter]
     public bool Blocks { get; set; }
+
+    /// <summary>
+    /// Also adds the stylesheet of the weather icons (the stil-icon-rain classes and the like), for
+    /// HTML that uses the classes. StilIcon draws them without it.
+    /// </summary>
+    [Parameter]
+    public bool Weather { get; set; }
 
     /// <summary>The font of this document, instead of the one in the options: such as a site's font stored with its pages.</summary>
     [Parameter]

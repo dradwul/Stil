@@ -45,6 +45,7 @@
     <EmbeddedResource Include="..\..\docs\Stil.Docs\Pages\**\*.razor" LogicalName="Pages/%(RecursiveDir)%(Filename)%(Extension)" Link="Docs\Pages\%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\Stil.Css\dist\stil.css" LogicalName="Css/stil.css" Link="Css\stil.css" />
     <EmbeddedResource Include="..\Stil.Css\dist\stil-blocks.css" LogicalName="Css/stil-blocks.css" Link="Css\stil-blocks.css" />
+    <EmbeddedResource Include="..\Stil.Css\dist\stil-weather.css" LogicalName="Css/stil-weather.css" Link="Css\stil-weather.css" />
   </ItemGroup>
 
   <!-- The XML documentation of the libraries, embedded so the parameters have their descriptions

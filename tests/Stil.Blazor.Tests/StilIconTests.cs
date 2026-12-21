@@ -121,6 +121,41 @@ public class StilIconTests
         Assert.Equal(StilIcons.BuiltIn.Keys.Order().ToList(), constants);
     }
 
+    [Theory]
+    [InlineData(StilIcons.Cloud)]
+    [InlineData(StilIcons.CloudMoon)]
+    [InlineData(StilIcons.CloudSun)]
+    [InlineData(StilIcons.Drizzle)]
+    [InlineData(StilIcons.Fog)]
+    [InlineData(StilIcons.Rain)]
+    [InlineData(StilIcons.Sleet)]
+    [InlineData(StilIcons.Snow)]
+    [InlineData(StilIcons.Thermometer)]
+    [InlineData(StilIcons.Thunder)]
+    [InlineData(StilIcons.Wind)]
+    public void TheWeatherIconsAreBuiltIn(string name)
+    {
+        using var context = new BunitContext();
+
+        var cut = context.Render<StilIcon>(parameters => parameters
+            .Add(component => component.Name, name)
+            .Add(component => component.Label, "Rain, 4 °C"));
+
+        var svg = cut.Find("svg.stil-icon");
+        Assert.Equal("img", svg.GetAttribute("role"));
+        Assert.Equal("Rain, 4 °C", svg.GetAttribute("aria-label"));
+        Assert.Contains($"d='{svg.QuerySelector("path")!.GetAttribute("d")}'", StilIcons.BuiltIn[name]);
+    }
+
+    [Fact]
+    public void TheIconSetHasTheOtherIconsAndTheWeather()
+    {
+        // icons.json and icons-weather.json are read into one set; a name in both would throw.
+        Assert.True(StilIcons.BuiltIn.ContainsKey(StilIcons.Search));
+        Assert.True(StilIcons.BuiltIn.ContainsKey(StilIcons.Sun));
+        Assert.True(StilIcons.BuiltIn.ContainsKey(StilIcons.Rain));
+    }
+
     [Fact]
     public void EveryBuiltInIconRendersSvgShapes()
     {

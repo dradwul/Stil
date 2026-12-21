@@ -150,7 +150,7 @@ classes: `aria-current="page"`, `aria-selected="true"`,
 | Drawer | `<dialog class="stil-drawer">` (`stil-drawer-end` to slide in from the end) with the dialog parts. Width: `--stil-drawer-width`. |
 | Dropdown | `<details class="stil-dropdown">` > `<summary class="stil-btn">` + `stil-dropdown-menu` (`-end`, `-up`) > `stil-dropdown-item`, `stil-dropdown-header`, `stil-dropdown-divider`. There is no arrow on a `stil-btn-icon` summary. |
 | Accordion | `stil-accordion` (`-flush`) > `<details class="stil-accordion-item">` > `<summary class="stil-accordion-header">` + `stil-accordion-body`. Items that share a `name` attribute open one at a time. |
-| Icons | `<span class="stil-icon stil-icon-{name}" aria-hidden="true"></span>`: about 30 built-in icons (chevrons, arrows, close, menu, check, plus, minus, search, more, info, success, warning, danger, external, filter, home, sun, moon, file, folder, upload, bell). They use the current text color and are 1em in size. The set is in [`src/icons.json`](src/icons.json). |
+| Icons | `<span class="stil-icon stil-icon-{name}" aria-hidden="true"></span>`: about 30 built-in icons (chevrons, arrows, close, menu, check, plus, minus, search, more, info, success, warning, danger, external, filter, home, sun, moon, file, folder, upload, bell). They use the current text color and are 1em in size. The set is in [`src/icons.json`](src/icons.json). Weather icons are in their own stylesheet (see below). |
 | Tooltip | `data-stil-tooltip="Text"` on any element. Add `stil-tooltip-bottom` to show it below. |
 | Progress | `stil-progress` (`stil-progress-lg`, `stil-progress-striped`, `stil-progress-animated`: moving stripes, still with reduced motion) > `stil-progress-bar` with a width |
 | QR code, barcode | `stil-qr-code` and `stil-barcode` around an `<svg>` of the code (`role="img"` and `aria-label` on the wrapper). Dark on light in both modes: `--stil-barcode-color`, `--stil-barcode-bg`. `stil-code-invalid` for a value that does not fit. |
@@ -203,6 +203,20 @@ built only from these, open
 [`samples/Stil.Html/site.html`](../../samples/Stil.Html/site.html), with its
 [blog](../../samples/Stil.Html/blog.html) and an
 [article](../../samples/Stil.Html/article.html).
+
+### Weather icons
+
+Icons for a forecast are in a separate stylesheet, `dist/stil-weather.css`
+(`stil-css/weather` on npm), loaded after `stil.css`: `stil-icon-cloud`,
+`-cloud-sun` and `-cloud-moon` (partly cloudy by day and by night), `-fog`,
+`-drizzle`, `-rain`, `-sleet`, `-snow`, `-thunder`, `-wind` and
+`-thermometer`. Clear weather is `stil-icon-sun` or `stil-icon-moon`, in
+`stil.css`. The set is in [`src/icons-weather.json`](src/icons-weather.json).
+Give the icon a name when no text beside it says the weather:
+
+```html
+<span class="stil-icon stil-icon-rain" role="img" aria-label="Rain"></span> 4 °C
+```
 
 ## Optional JavaScript
 

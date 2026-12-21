@@ -296,12 +296,12 @@ internal static partial class StilTools
         {
             var families = classes.GroupBy(c => Family(c.Name)).OrderBy(g => g.Key, StringComparer.Ordinal);
             var text = new StringBuilder($"# Stil CSS classes ({classes.Count})\n\nEvery class starts with `stil-`. ")
-                .Append("Classes from `stil-blocks.css` (the website blocks, an extra stylesheet) are marked. ")
+                .Append("Classes from `stil-blocks.css` (the website blocks) and `stil-weather.css` (the weather icons), extra stylesheets, are marked. ")
                 .Append("Call again with a prefix for the names.\n\n");
             foreach (var family in families)
             {
                 text.Append("- `").Append(family.Key).Append("`: ").Append(family.Count())
-                    .Append(family.All(c => c.File == "stil-blocks.css") ? " (stil-blocks.css)" : "")
+                    .Append(family.Select(c => c.File).Distinct().ToList() is [var file] && file != "stil.css" ? $" ({file})" : "")
                     .Append(" (").Append(string.Join(", ", family.Take(4).Select(c => c.Name))).Append(family.Count() > 4 ? ", …" : "").Append(")\n");
             }
 
@@ -317,7 +317,7 @@ internal static partial class StilTools
         var matching = classes.Where(c => c.Name.StartsWith(start, StringComparison.Ordinal)).ToList();
         return matching.Count == 0
             ? $"No Stil class starts with {start}. Call list_css_classes without a prefix for the families."
-            : $"# Classes that start with {start} ({matching.Count})\n\n" + string.Join("\n", matching.Select(c => $"- `{c.Name}`{(c.File == "stil-blocks.css" ? " (stil-blocks.css)" : "")}")) + "\n";
+            : $"# Classes that start with {start} ({matching.Count})\n\n" + string.Join("\n", matching.Select(c => $"- `{c.Name}`{(c.File != "stil.css" ? $" ({c.File})" : "")}")) + "\n";
     }
 
     [McpServerTool(Name = "list_tokens", ReadOnly = true, Idempotent = true)]

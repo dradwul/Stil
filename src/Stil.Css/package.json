@@ -26,6 +26,8 @@
     "./min": "./dist/stil.min.css",
     "./blocks": "./dist/stil-blocks.css",
     "./blocks/min": "./dist/stil-blocks.min.css",
+    "./weather": "./dist/stil-weather.css",
+    "./weather/min": "./dist/stil-weather.min.css",
     "./dist/*": "./dist/*",
     "./js": "./dist/stil.js"
   },

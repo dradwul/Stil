@@ -28,8 +28,9 @@
 
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
-    <!-- The built-in icons; the same file generates the stil-icon-* CSS classes. -->
+    <!-- The built-in icons; the same files generate the stil-icon-* CSS classes. -->
     <EmbeddedResource Include="..\Stil.Css\src\icons.json" LogicalName="Stil.Blazor.icons.json" />
+    <EmbeddedResource Include="..\Stil.Css\src\icons-weather.json" LogicalName="Stil.Blazor.icons-weather.json" />
     <!-- The built-in texts in en, sv, nb, da and fi. -->
     <EmbeddedResource Include="Localization\Texts\*.json" LogicalName="Stil.Blazor.Texts.%(Filename).json" WithCulture="false" />
     <Content Remove="Localization\Texts\*.json" />
@@ -42,7 +43,7 @@
     The stylesheet is built from src/Stil.Css into src/Stil.Css/dist (committed, so this build
     needs no Node.js). Register the built files as static web assets with that folder as content
     root, so they are served as _content/Stil/stil.css, stil.min.css, stil-blocks.css (the opt-in page
-    blocks) and stil.js, packed into the NuGet
+    blocks), stil-weather.css (the opt-in weather icons) and stil.js, packed into the NuGet
     package, and picked up live (no copy) when running the demo with "npm run watch".
   -->
   <PropertyGroup>
@@ -55,6 +56,8 @@
       <_StilCssCandidate Include="$(StilCssDirectory)stil.min.css" RelativePath="stil.min.css" />
       <_StilCssCandidate Include="$(StilCssDirectory)stil-blocks.css" RelativePath="stil-blocks.css" />
       <_StilCssCandidate Include="$(StilCssDirectory)stil-blocks.min.css" RelativePath="stil-blocks.min.css" />
+      <_StilCssCandidate Include="$(StilCssDirectory)stil-weather.css" RelativePath="stil-weather.css" />
+      <_StilCssCandidate Include="$(StilCssDirectory)stil-weather.min.css" RelativePath="stil-weather.min.css" />
       <_StilCssCandidate Include="$(StilCssDirectory)stil.js" RelativePath="stil.js" />
     </ItemGroup>
 

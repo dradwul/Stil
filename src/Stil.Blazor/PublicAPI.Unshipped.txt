@@ -174,3 +174,16 @@ Stil.Blazor.Components.StilDataGridLayout.Sorts.get -> System.Collections.Generi
 Stil.Blazor.Components.StilDataGridLayout.Sorts.init -> void
 Stil.Blazor.Components.StilDataGridRequest<TItem>.Filter.get -> Stil.Blazor.Components.StilFilter?
 Stil.Blazor.Components.StilDataGridRequest<TItem>.Sorts.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilSort!>!
+Stil.Blazor.Components.StilHead.Weather.get -> bool
+Stil.Blazor.Components.StilHead.Weather.set -> void
+const Stil.Blazor.Components.StilIcons.Cloud = "cloud" -> string!
+const Stil.Blazor.Components.StilIcons.CloudMoon = "cloud-moon" -> string!
+const Stil.Blazor.Components.StilIcons.CloudSun = "cloud-sun" -> string!
+const Stil.Blazor.Components.StilIcons.Drizzle = "drizzle" -> string!
+const Stil.Blazor.Components.StilIcons.Fog = "fog" -> string!
+const Stil.Blazor.Components.StilIcons.Rain = "rain" -> string!
+const Stil.Blazor.Components.StilIcons.Sleet = "sleet" -> string!
+const Stil.Blazor.Components.StilIcons.Snow = "snow" -> string!
+const Stil.Blazor.Components.StilIcons.Thermometer = "thermometer" -> string!
+const Stil.Blazor.Components.StilIcons.Thunder = "thunder" -> string!
+const Stil.Blazor.Components.StilIcons.Wind = "wind" -> string!

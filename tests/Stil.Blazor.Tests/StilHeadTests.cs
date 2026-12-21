@@ -48,6 +48,22 @@ public class StilHeadTests
     }
 
     [Fact]
+    public void AddsTheWeatherStylesheetWhenAskedFor()
+    {
+        using var context = new BunitContext();
+        context.Services.AddStil();
+
+        var cut = context.Render<StilHead>(parameters => parameters
+            .Add(component => component.Blocks, true)
+            .Add(component => component.Weather, true)
+            .Add(component => component.Minified, false));
+
+        Assert.Equal(
+            ["_content/Stil/stil.css", "_content/Stil/stil-blocks.css", "_content/Stil/stil-weather.css"],
+            cut.FindAll("link").Select(link => link.GetAttribute("href")));
+    }
+
+    [Fact]
     public void ResolvesFingerprintedAssetUrl()
     {
         using var context = new BunitContext();

@@ -14,6 +14,8 @@ const budgets = [
     ['src/Stil.Css/dist/stil.js', 24],
     // The page blocks, all of Phase V2.1.
     ['src/Stil.Css/dist/stil-blocks.min.css', 8],
+    // The weather icons and components (the weather detour).
+    ['src/Stil.Css/dist/stil-weather.min.css', 3],
     ['src/Stil.Charts/wwwroot/stil-charts.css', 4.5],
 ];
 

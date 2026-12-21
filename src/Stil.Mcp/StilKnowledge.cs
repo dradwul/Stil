@@ -90,7 +90,7 @@ internal sealed partial class StilKnowledge
             .Where(type => !IsComponent(type) && type.Name.StartsWith("Stil", StringComparison.Ordinal) || type.Name.StartsWith("IStil", StringComparison.Ordinal))
             .OrderBy(type => type.Name, StringComparer.Ordinal)];
 
-        var css = new[] { ("stil.css", Read("Css/stil.css")), ("stil-blocks.css", Read("Css/stil-blocks.css")) };
+        var css = new[] { ("stil.css", Read("Css/stil.css")), ("stil-blocks.css", Read("Css/stil-blocks.css")), ("stil-weather.css", Read("Css/stil-weather.css")) };
         CssClasses = [.. css
             .SelectMany(file => ClassName().Matches(StripComments(file.Item2)).Select(match => (Name: match.Groups[1].Value.Replace("\\", ""), File: file.Item1)))
             .DistinctBy(item => item.Name)

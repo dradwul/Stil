@@ -124,6 +124,12 @@ builder.Services.AddStil(o => o.IconProvider = new StilLigatureIconProvider("mat
 Implement `IStilIconProvider` for SVG sprites or other sets, or put any
 markup inside `<StilIcon>…</StilIcon>`.
 
+Weather icons are built in too: `Sun`, `Moon`, `CloudSun`, `CloudMoon`,
+`Cloud`, `Fog`, `Drizzle`, `Rain`, `Sleet`, `Snow`, `Thunder`, `Wind` and
+`Thermometer`. Give one a `Label` when no text beside it names the weather:
+`<StilIcon Name="@StilIcons.Rain" Label="Rain" /> 4 °C`. Their CSS classes,
+for plain HTML, come with `<StilHead Weather />`.
+
 ### Buttons and badges
 
 ```razor

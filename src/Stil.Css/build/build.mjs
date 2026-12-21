@@ -1,6 +1,6 @@
 // Builds dist/stil.css and dist/stil.min.css from the files in src/ and the generated parts,
-// dist/stil-blocks.css and stil-blocks.min.css (the opt-in page blocks) from src/blocks/, and
-// copies the optional behaviours module src/stil.js to dist/stil.js.
+// dist/stil-blocks.css and stil-blocks.min.css (the opt-in page blocks) from src/blocks/,
+// dist/stil-weather.css and stil-weather.min.css (the opt-in weather icons), and copies the optional behaviours module src/stil.js to dist/stil.js.
 //   node build/build.mjs           build once
 //   node build/build.mjs --watch   rebuild when a source file changes
 //   node build/build.mjs --check   fail if dist/ is out of date (used by CI)
@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import browserslist from 'browserslist';
 import { browserslistToTargets, transform } from 'lightningcss';
-import { generateGrid, generateIcons, generateNavbarExpand, generateUtilities, generateVariants } from './generate.mjs';
+import { generateGrid, generateIcons, generateNavbarExpand, generateUtilities, generateVariants, generateWeatherIcons } from './generate.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'src');
@@ -52,6 +52,7 @@ const blocks = ['blocks/sections.css', 'blocks/selling.css', 'blocks/site.css', 
 
 const banner = `/*! Stil CSS v${pkg.version} | MIT License | https://github.com/dradwul/Stil */\n`;
 const blocksBanner = `/*! Stil CSS blocks v${pkg.version} | MIT License | https://github.com/dradwul/Stil */\n`;
+const weatherBanner = `/*! Stil CSS weather v${pkg.version} | MIT License | https://github.com/dradwul/Stil */\n`;
 const targets = browserslistToTargets(browserslist(pkg.browserslist));
 
 // Git may check the sources out with CRLF line endings on Windows, and the pretty output keeps a
@@ -83,11 +84,15 @@ function css(filename, source) {
 function compile() {
     const [stil, stilMin] = css('stil.css', bundle());
     const [blocksCss, blocksMin] = css('stil-blocks.css', `@layer stil.components {\n${blocks.map(read).join('\n\n')}\n}`);
+    // The weather icons: a separate, opt-in stylesheet loaded after stil.css, in the same layer.
+    const [weatherCss, weatherMin] = css('stil-weather.css', `@layer stil.components {\n${generateWeatherIcons()}\n}`);
     return {
         'stil.css': banner + stil,
         'stil.min.css': banner + stilMin,
         'stil-blocks.css': blocksBanner + blocksCss,
         'stil-blocks.min.css': blocksBanner + blocksMin,
+        'stil-weather.css': weatherBanner + weatherCss,
+        'stil-weather.min.css': weatherBanner + weatherMin,
         'stil.js': banner + read('stil.js'),
     };
 }

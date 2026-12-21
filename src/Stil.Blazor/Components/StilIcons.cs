@@ -4,7 +4,8 @@ namespace Stil.Blazor.Components;
 
 /// <summary>
 /// The names of Stil's built-in icons, for <c>&lt;StilIcon Name="…" /&gt;</c>. The icons come from
-/// <c>src/Stil.Css/src/icons.json</c>, which also generates the <c>stil-icon-*</c> CSS classes.
+/// <c>src/Stil.Css/src/icons.json</c> and, for the weather, <c>icons-weather.json</c>, which also
+/// generate the <c>stil-icon-*</c> CSS classes (the weather ones in <c>stil-weather.css</c>).
 /// </summary>
 public static class StilIcons
 {
@@ -45,6 +46,41 @@ public static class StilIcons
     public const string Upload = "upload";
     public const string Warning = "warning";
 
+    // The weather icons (icons-weather.json; their CSS classes are in stil-weather.css).
+
+    /// <summary>A cloud: cloudy weather.</summary>
+    public const string Cloud = "cloud";
+
+    /// <summary>The moon behind a cloud: partly cloudy at night.</summary>
+    public const string CloudMoon = "cloud-moon";
+
+    /// <summary>The sun behind a cloud: partly cloudy.</summary>
+    public const string CloudSun = "cloud-sun";
+
+    /// <summary>A cloud with short drops: drizzle.</summary>
+    public const string Drizzle = "drizzle";
+
+    /// <summary>A cloud over lines of mist: fog.</summary>
+    public const string Fog = "fog";
+
+    /// <summary>A cloud with rain.</summary>
+    public const string Rain = "rain";
+
+    /// <summary>A cloud with rain and snow.</summary>
+    public const string Sleet = "sleet";
+
+    /// <summary>A cloud with snow.</summary>
+    public const string Snow = "snow";
+
+    /// <summary>A thermometer: a temperature.</summary>
+    public const string Thermometer = "thermometer";
+
+    /// <summary>A cloud with lightning: a thunderstorm.</summary>
+    public const string Thunder = "thunder";
+
+    /// <summary>Lines with curls: wind.</summary>
+    public const string Wind = "wind";
+
     private static readonly Lazy<IReadOnlyDictionary<string, string>> BuiltInIcons = new(Load);
 
     // Icons that point along the reading direction (also listed in the CSS build).
@@ -58,9 +94,20 @@ public static class StilIcons
 
     private static IReadOnlyDictionary<string, string> Load()
     {
-        using var stream = typeof(StilIcons).Assembly.GetManifestResourceStream("Stil.Blazor.icons.json")
-            ?? throw new InvalidOperationException("The embedded icon set (Stil.Blazor.icons.json) is missing.");
+        var icons = Read("Stil.Blazor.icons.json");
+        foreach (var (name, markup) in Read("Stil.Blazor.icons-weather.json"))
+        {
+            icons.Add(name, markup);
+        }
+
+        return icons;
+    }
+
+    private static Dictionary<string, string> Read(string resource)
+    {
+        using var stream = typeof(StilIcons).Assembly.GetManifestResourceStream(resource)
+            ?? throw new InvalidOperationException($"The embedded icon set ({resource}) is missing.");
         return JsonSerializer.Deserialize<Dictionary<string, string>>(stream)
-            ?? throw new InvalidOperationException("The embedded icon set is empty.");
+            ?? throw new InvalidOperationException($"The embedded icon set ({resource}) is empty.");
     }
 }

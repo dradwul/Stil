@@ -111,6 +111,7 @@ jobs:
           unzip -l "artifacts/Stil.$VERSION.nupkg" | tee stil.txt
           grep -q 'staticwebassets/stil.css' stil.txt
           grep -q 'staticwebassets/stil-blocks.css' stil.txt
+          grep -q 'staticwebassets/stil-weather.css' stil.txt
           grep -q 'build/Stil.targets' stil.txt
           grep -q 'README.md' stil.txt
           unzip -l "artifacts/Stil.Charts.$VERSION.nupkg" | tee charts.txt
@@ -153,4 +154,5 @@ jobs:
           gh release create "$GITHUB_REF_NAME" artifacts/*.nupkg artifacts/*.snupkg \
             src/Stil.Css/dist/stil.css src/Stil.Css/dist/stil.min.css src/Stil.Css/dist/stil.js \
             src/Stil.Css/dist/stil-blocks.css src/Stil.Css/dist/stil-blocks.min.css \
+            src/Stil.Css/dist/stil-weather.css src/Stil.Css/dist/stil-weather.min.css \
             --title "Stil $VERSION" --notes-file release-notes.md "${flags[@]}"
