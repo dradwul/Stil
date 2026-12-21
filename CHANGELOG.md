@@ -64,6 +64,17 @@ version could contain breaking changes; they are marked **Breaking**.
   constant each (`StilIcons.Rain`). Their CSS classes (`stil-icon-rain`) are
   in a new opt-in stylesheet, `stil-weather.css` (`stil-css/weather` on
   npm, `<StilHead Weather />` in Blazor), so `stil.css` does not grow.
+- **Stil for Blazor**: `StilWeather`, the weather in a line for a calendar
+  day, a table cell or a card: an icon for the condition (clear, partly
+  cloudy, cloudy, fog, drizzle, rain, sleet, snow, thunder; the moon at
+  night) and the temperature in whole degrees with a real minus sign, with
+  an optional low ("−2 / 4 °C"), a time first ("08" for drop-off), °C or
+  °F, and a compact "4°". Screen readers hear one text, such as "08: Rain,
+  −2 to 4 degrees", in the five languages. Stil fetches no weather;
+  `StilWeatherCodes` turns SMHI's symbols, WMO codes (Open-Meteo) and MET
+  Norway's symbol codes into a condition, and `StilIcons.ForWeather` gives
+  its icon. Its `stil-weather` classes are in `stil-weather.css`. A new
+  docs page, Weather, shows it in a week schedule and a table.
 - **Docs**: search. A search field in the navbar (an icon beside the menu
   button on small screens) and a large one on the home page open Stil's
   command palette with every docs page, grouped by section, with the

@@ -2540,9 +2540,9 @@ the NuGet package carry it, CI checks it, and the MCP server lists its
 classes. The docs' Icons page has a Weather icons section, and the
 Built-in icons list leaves them out.
 
-### Detour W2: StilWeather
+### Detour W2: StilWeather ✅ Done
 
-- [ ] `StilWeather`: an icon and a temperature in a line, for a calendar
+- [x] `StilWeather`: an icon and a temperature in a line, for a calendar
   day, a table cell or a card. `Condition` (`StilWeatherCondition`: Clear,
   PartlyCloudy, Cloudy, Fog, Drizzle, Rain, Sleet, Snow, Thunder),
   `Temperature`, and `Low` for a day's range ("−2 / 4 °C"). `Night` shows the
@@ -2550,13 +2550,23 @@ Built-in icons list leaves them out.
   "08" and "15" for drop-off and pick-up. `Unit` is Celsius or Fahrenheit,
   rounded to whole degrees; `Compact` shows "4°". `Label` replaces the
   condition's name.
-- [ ] Screen readers hear one text ("Rain, 4 °C"; with a time, "08: rain,
+- [x] Screen readers hear one text ("Rain, 4 °C"; with a time, "08: rain,
   4 °C"); the condition names are built in for the five languages.
-- [ ] `StilWeatherCodes.FromSmhi(symbol)` (SMHI's 27 symbols) and
+- [x] `StilWeatherCodes.FromSmhi(symbol)` (SMHI's 27 symbols) and
   `FromWmo(code)` (the WMO table that Open-Meteo uses) give a condition, or
   null for a code they do not know. Tests for every code.
-- [ ] Classes in Stil CSS (`stil-weather`), so the markup works without
+- [x] Classes in Stil CSS (`stil-weather`), so the markup works without
   Blazor; bUnit tests.
+
+Done: screen readers hear the degrees in words ("08: Rain, −2 to 4
+degrees", "1 degree"), not "°C", and the visible parts are aria-hidden.
+`StilWeatherCodes.FromMetNorway` came along for MET Norway's symbol codes,
+and `StilIcons.ForWeather(condition, night)` gives a condition's icon. The
+`stil-weather` classes are in `stil-weather.css` (0.8 KiB gzipped), so
+`StilWeather` needs `<StilHead Weather />`, as the blocks need `Blocks`.
+The docs got the Weather page now (in a line, a week schedule with
+drop-off and pick-up from SMHI symbols, a table, the codes and the HTML);
+W4 completes it. 75 new bUnit tests.
 
 ### Detour W3: StilWeatherForecast
 
