@@ -57,6 +57,13 @@ version could contain breaking changes; they are marked **Breaking**.
   the filter and sorts as JSON, which runs in the browser; then the fields,
   running a filter in the database, saving it as JSON with `Validate`, and
   the API.
+- **Stil CSS** and **Stil for Blazor**: weather icons, drawn like the
+  others: `cloud`, `cloud-sun` and `cloud-moon` (partly cloudy by day and by
+  night), `fog`, `drizzle`, `rain`, `sleet`, `snow`, `thunder`, `wind` and
+  `thermometer`, next to `sun` and `moon`. `StilIcon` draws them with a
+  constant each (`StilIcons.Rain`). Their CSS classes (`stil-icon-rain`) are
+  in a new opt-in stylesheet, `stil-weather.css` (`stil-css/weather` on
+  npm, `<StilHead Weather />` in Blazor), so `stil.css` does not grow.
 - **Docs**: search. A search field in the navbar (an icon beside the menu
   button on small screens) and a large one on the home page open Stil's
   command palette with every docs page, grouped by section, with the

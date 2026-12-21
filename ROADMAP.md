@@ -2519,17 +2519,26 @@ table cell, `StilWeatherForecast` shows days or hours, codes from SMHI and
 from the WMO table (Open-Meteo) become conditions, and bUnit, the docs and
 the demo app show it. Released in `1.5.0` with Phase 23.
 
-### Detour W1: Weather icons
+### Detour W1: Weather icons ✅ Done
 
-- [ ] In `StilIcons` and Stil CSS: `Cloud`, `CloudSun` (partly cloudy),
+- [x] In `StilIcons` and Stil CSS: `Cloud`, `CloudSun` (partly cloudy),
   `CloudMoon` (partly cloudy at night), `Fog`, `Drizzle`, `Rain`,
   `Sleet`, `Snow`, `Thunder`, `Wind` and `Thermometer`, next to `Sun` and
   `Moon`. They come from `src/Stil.Css/src/icons-weather.json`, which
   StilIcon reads with `icons.json`; the build writes their classes
   (`stil-icon-rain`) to `stil-weather.css`, with its own size budget.
-- [ ] Each one checked at 16, 24 and 48 px in light and dark mode next to the
+- [x] Each one checked at 16, 24 and 48 px in light and dark mode next to the
   other icons; a test that every name in `StilIcons` has a drawing; the
   docs' Icons page lists them.
+
+Done: the 11 icons are on the same 24 × 24 grid with 2 px round lines;
+the ones with rain, snow, fog or thunder share one cloud, raised to leave
+room below it. `stil-weather.css` is 0.7 KiB gzipped (budget 3 KiB, which
+leaves room for W2's classes), and `stil.min.css` is unchanged.
+`<StilHead Weather />` adds it, `stil-css/weather` on npm; the release and
+the NuGet package carry it, CI checks it, and the MCP server lists its
+classes. The docs' Icons page has a Weather icons section, and the
+Built-in icons list leaves them out.
 
 ### Detour W2: StilWeather
 
