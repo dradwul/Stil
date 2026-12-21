@@ -20,6 +20,9 @@ public static class StilFilterJson
     private static readonly JsonSerializerOptions Options = CreateOptions(writeIndented: true);
     private static readonly JsonSerializerOptions CompactOptions = CreateOptions(writeIndented: false);
 
+    // For links: also leaves out the defaults (AND, and the operator Is), which reading puts back.
+    private static readonly JsonSerializerOptions LinkOptions = CreateOptions(writeIndented: false, omitDefaults: true);
+
     /// <summary>The filter as JSON; compact by default, for links and storage.</summary>
     public static string Serialize(StilFilter filter, bool indented = false)
     {
@@ -58,6 +61,10 @@ public static class StilFilterJson
         return sorts;
     }
 
+    // The shortest JSON for a filter, for StilFilterLink.
+    internal static string SerializeForLink(StilFilter filter) =>
+        JsonSerializer.Serialize(filter, (JsonTypeInfo<StilFilter>)LinkOptions.GetTypeInfo(typeof(StilFilter)));
+
     // "rules": null and the like become empty lists, so the filter can be used without null checks.
     private static void Normalize(StilFilter filter)
     {
@@ -75,7 +82,7 @@ public static class StilFilterJson
         }
     }
 
-    private static JsonSerializerOptions CreateOptions(bool writeIndented) => new()
+    private static JsonSerializerOptions CreateOptions(bool writeIndented, bool omitDefaults = false) => new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
@@ -83,8 +90,25 @@ public static class StilFilterJson
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
         MaxDepth = MaxDepth,
-        TypeInfoResolver = StilFilterJsonContext.Default.WithAddedModifier(OmitEmptyLists),
+        TypeInfoResolver = omitDefaults
+            ? StilFilterJsonContext.Default.WithAddedModifier(OmitEmptyLists).WithAddedModifier(OmitDefaults)
+            : StilFilterJsonContext.Default.WithAddedModifier(OmitEmptyLists),
     };
+
+    private static void OmitDefaults(JsonTypeInfo typeInfo)
+    {
+        foreach (var property in typeInfo.Properties)
+        {
+            if (property.PropertyType == typeof(StilFilterLogic))
+            {
+                property.ShouldSerialize = (_, value) => value is not StilFilterLogic.And;
+            }
+            else if (property.PropertyType == typeof(StilFilterOperator))
+            {
+                property.ShouldSerialize = (_, value) => value is not StilFilterOperator.Is;
+            }
+        }
+    }
 
     private static void OmitEmptyLists(JsonTypeInfo typeInfo)
     {

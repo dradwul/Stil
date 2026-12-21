@@ -338,6 +338,26 @@ alone. Adding, removing and moving are announced to screen readers, and the
 focus stays where the work is. `Validate` lists what is wrong with a saved
 filter, and `StilFilterJson` reads and writes filters and sorts as JSON.
 
+`StilFilterLink` puts a view in a link: `Encode` makes a filter short,
+URL-safe text (unfinished rules and defaults left out), and `EncodeSorts`
+keeps the sorts readable (`-amount,customer`). Write them with
+`NavigationManager.GetUriWithQueryParameters` (null leaves a parameter out)
+and read them with `[SupplyParameterFromQuery]`, `TryDecode` and
+`DecodeSorts`, which never throw on a broken link; check the result with
+`Validate`, since a link can come from anyone.
+
+```razor
+@code {
+    [SupplyParameterFromQuery(Name = "filter")] public string? FilterText { get; set; }
+
+    private string Link => Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>
+    {
+        ["filter"] = StilFilterLink.Encode(filter),
+        ["sort"] = StilFilterLink.EncodeSorts(sorts),
+    });
+}
+```
+
 ### Forms
 
 Each field renders a label, the control, an optional hint and its validation
