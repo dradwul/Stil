@@ -492,5 +492,19 @@
     "DateDescending": "Uusin ensin",
     "Ascending": "Nouseva",
     "Descending": "Laskeva"
+  },
+  "Weather": {
+    "Clear": "Selkeää",
+    "PartlyCloudy": "Puolipilvistä",
+    "Cloudy": "Pilvistä",
+    "Fog": "Sumua",
+    "Drizzle": "Tihkusadetta",
+    "Rain": "Sadetta",
+    "Sleet": "Räntäsadetta",
+    "Snow": "Lumisadetta",
+    "Thunder": "Ukkosta",
+    "DegreeFormat": "{0} aste",
+    "DegreesFormat": "{0} astetta",
+    "RangeFormat": "{0}…{1} astetta"
   }
 }

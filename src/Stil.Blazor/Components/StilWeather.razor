@@ -1,0 +1,65 @@
+@inherits StilComponentBase
+
+@* The weather in a line: an optional time, an icon and a temperature. The visible parts are hidden from
+   screen readers, which hear one text instead ("08: Rain, 4 degrees"). Needs <StilHead Weather />. *@
+<span @attributes="AdditionalAttributes" class="@Classes("stil-weather")">
+    @if (!string.IsNullOrEmpty(Time))
+    {
+        <span class="stil-weather-time" aria-hidden="true">@Time</span>
+    }
+    @if (Condition is { } condition)
+    {
+        <StilIcon Name="@StilIcons.ForWeather(condition, Night)" />
+    }
+    @if (Temperature is { } temperature)
+    {
+        <span class="stil-weather-temp" aria-hidden="true">@if (Low is not null)
+        {<span class="stil-weather-low">@LowText</span><text> / </text>}@(StilWeatherText.Degrees(temperature) + StilWeatherText.Unit(Unit, Compact))</span>
+    }
+    <span class="stil-visually-hidden">@Spoken</span>
+</span>
+
+@code {
+    /// <summary>The weather, shown as its icon. Leave it out to show only the temperature.</summary>
+    [Parameter]
+    public StilWeatherCondition? Condition { get; set; }
+
+    /// <summary>The temperature, in <see cref="Unit"/>, rounded to whole degrees. With <see cref="Low"/>, the day's high.</summary>
+    [Parameter]
+    public double? Temperature { get; set; }
+
+    /// <summary>The day's low, shown before the high: "−2 / 4 °C".</summary>
+    [Parameter]
+    public double? Low { get; set; }
+
+    /// <summary>The unit of <see cref="Temperature"/> and <see cref="Low"/>; no conversion is made. The default is Celsius.</summary>
+    [Parameter]
+    public StilTemperatureUnit Unit { get; set; }
+
+    /// <summary>At night: the moon instead of the sun for clear and partly cloudy weather.</summary>
+    [Parameter]
+    public bool Night { get; set; }
+
+    /// <summary>A label before the weather, such as "08" and "15" for drop-off and pick-up, or "Mon".</summary>
+    [Parameter]
+    public string? Time { get; set; }
+
+    /// <summary>Shows "4°" instead of "4 °C", for a narrow cell. Screen readers still hear the degrees.</summary>
+    [Parameter]
+    public bool Compact { get; set; }
+
+    /// <summary>The weather's name for screen readers, instead of the built-in one (such as "Light rain").</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    private string? LowText => Low is { } low ? StilWeatherText.Degrees(low) + (Compact ? "°" : null) : null;
+
+    private string Spoken => StilWeatherText.Spoken(
+        Time,
+        Label ?? (Condition is { } condition ? Localize(null, StilWeatherText.ConditionKey(condition)) : null),
+        Temperature,
+        Low,
+        Unit,
+        key => Localize(null, key),
+        TextCulture);
+}

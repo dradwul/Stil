@@ -482,6 +482,26 @@ Up, Down), `TrendVariant` (default Success for Up, Danger for Down), `TrendLabel
 (what screen readers hear, by default for example "up 12.4%"), `Description`,
 `Href` (the whole card is a link), `ChildContent`.
 
+### Weather
+
+```razor
+<StilWeather Condition="StilWeatherCondition.Rain" Temperature="4.4" />          @* the rain icon and 4 °C *@
+<StilWeather Time="08" Condition="StilWeatherCodes.FromSmhi(symbol)" Low="-2" Temperature="4" />
+```
+
+`StilWeather` shows a forecast the app already has: an icon and a temperature
+in a line, rounded to whole degrees with a real minus sign. `Condition`
+(Clear, PartlyCloudy, Cloudy, Fog, Drizzle, Rain, Sleet, Snow, Thunder),
+`Temperature`, `Low` (a range, "−2 / 4 °C"), `Night` (the moon for clear and
+partly cloudy), `Time` (a label first, such as "08"), `Unit` (Celsius or
+Fahrenheit, not converted), `Compact` ("4°") and `Label` (the weather's
+name). Screen readers hear one text, such as "08: Rain, −2 to 4 degrees", in
+the five languages. Stil fetches no weather: get the forecast on the server
+and cache it. `StilWeatherCodes` turns SMHI's symbols (`FromSmhi`), WMO codes
+as Open-Meteo gives them (`FromWmo`) and MET Norway's symbol codes
+(`FromMetNorway`) into a condition, and `StilIcons.ForWeather` gives its icon.
+It needs the weather stylesheet: `<StilHead Weather />`.
+
 ### Calendar and planner
 
 ```razor
@@ -779,6 +799,7 @@ Map the builders to endpoints in `Program.cs`, such as
 | `stil-cropper`, `stil-camera`, `stil-pdf` | `StilImageCropper`, `StilCameraCapture`, `StilPdfViewer` |
 | `stil-dropzone`, `stil-file-list` | `StilFileUpload` |
 | `stil-stat` | `StilStatCard` |
+| `stil-weather` (in `stil-weather.css`) | `StilWeather` |
 | `stil-tree` | `StilTreeView` |
 | `stil-event`, `stil-calendar`, `stil-week`, `stil-agenda` | `StilCalendar`, `StilWeekPlanner`, `StilAgenda` |
 | `stil-accordion` | `StilAccordion` with `StilAccordionItem` |

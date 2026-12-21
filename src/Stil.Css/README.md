@@ -218,6 +218,20 @@ Give the icon a name when no text beside it says the weather:
 <span class="stil-icon stil-icon-rain" role="img" aria-label="Rain"></span> 4 °C
 ```
 
+The same stylesheet has `stil-weather`, the weather in a line: an optional
+time, an icon and a temperature. The visible parts are hidden from screen
+readers, and a `stil-visually-hidden` span says it all in one text. Write
+temperatures in whole degrees with a real minus sign (−2, U+2212).
+
+```html
+<span class="stil-weather">
+  <span class="stil-weather-time" aria-hidden="true">08</span>
+  <span class="stil-icon stil-icon-rain" aria-hidden="true"></span>
+  <span class="stil-weather-temp" aria-hidden="true"><span class="stil-weather-low">−2</span> / 4 °C</span>
+  <span class="stil-visually-hidden">08: Rain, −2 to 4 degrees</span>
+</span>
+```
+
 ## Optional JavaScript
 
 Stil works without JavaScript. The optional `dist/stil.js` module (22 kB

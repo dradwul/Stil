@@ -86,6 +86,24 @@ public static class StilIcons
     // Icons that point along the reading direction (also listed in the CSS build).
     private static readonly HashSet<string> Directional = [ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight];
 
+    /// <summary>
+    /// The icon for the weather: <see cref="Sun"/> for clear weather, <see cref="CloudSun"/> for partly
+    /// cloudy, <see cref="Rain"/> for rain and so on; at night the moon instead of the sun.
+    /// </summary>
+    public static string ForWeather(StilWeatherCondition condition, bool night = false) => condition switch
+    {
+        StilWeatherCondition.Clear => night ? Moon : Sun,
+        StilWeatherCondition.PartlyCloudy => night ? CloudMoon : CloudSun,
+        StilWeatherCondition.Cloudy => Cloud,
+        StilWeatherCondition.Fog => Fog,
+        StilWeatherCondition.Drizzle => Drizzle,
+        StilWeatherCondition.Rain => Rain,
+        StilWeatherCondition.Sleet => Sleet,
+        StilWeatherCondition.Snow => Snow,
+        StilWeatherCondition.Thunder => Thunder,
+        _ => throw new ArgumentOutOfRangeException(nameof(condition), condition, "Not a weather condition."),
+    };
+
     /// <summary>Whether the icon points left or right, and is mirrored in right-to-left text.</summary>
     public static bool IsDirectional(string name) => Directional.Contains(name);
 

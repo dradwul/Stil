@@ -1,0 +1,27 @@
+/* Weather: an optional time, an icon and a temperature in a line (StilWeather), for a calendar
+   day, a table cell or a card. The visible parts are aria-hidden; a stil-visually-hidden span says
+   it all in one text ("08: Rain, 4 degrees").
+   <span class="stil-weather">
+     <span class="stil-weather-time" aria-hidden="true">08</span>
+     <span class="stil-icon stil-icon-rain" aria-hidden="true"></span>
+     <span class="stil-weather-temp" aria-hidden="true"><span class="stil-weather-low">−2</span> / 4 °C</span>
+     <span class="stil-visually-hidden">08: Rain, −2 to 4 degrees</span>
+   </span> */
+.stil-weather {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+
+    & > .stil-icon {
+        font-size: 1.25em;
+        vertical-align: 0;
+    }
+}
+
+.stil-weather-time,
+.stil-weather-low {
+    color: var(--stil-color-text-muted);
+}

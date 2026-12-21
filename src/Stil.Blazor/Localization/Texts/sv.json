@@ -492,5 +492,19 @@
     "DateDescending": "Nyast först",
     "Ascending": "Stigande",
     "Descending": "Fallande"
+  },
+  "Weather": {
+    "Clear": "Klart",
+    "PartlyCloudy": "Halvklart",
+    "Cloudy": "Mulet",
+    "Fog": "Dimma",
+    "Drizzle": "Duggregn",
+    "Rain": "Regn",
+    "Sleet": "Snöblandat regn",
+    "Snow": "Snö",
+    "Thunder": "Åska",
+    "DegreeFormat": "{0} grad",
+    "DegreesFormat": "{0} grader",
+    "RangeFormat": "{0} till {1} grader"
   }
 }

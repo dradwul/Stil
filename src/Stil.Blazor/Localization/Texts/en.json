@@ -492,5 +492,19 @@
     "DateDescending": "Newest first",
     "Ascending": "Ascending",
     "Descending": "Descending"
+  },
+  "Weather": {
+    "Clear": "Clear",
+    "PartlyCloudy": "Partly cloudy",
+    "Cloudy": "Cloudy",
+    "Fog": "Fog",
+    "Drizzle": "Drizzle",
+    "Rain": "Rain",
+    "Sleet": "Sleet",
+    "Snow": "Snow",
+    "Thunder": "Thunder",
+    "DegreeFormat": "{0} degree",
+    "DegreesFormat": "{0} degrees",
+    "RangeFormat": "{0} to {1} degrees"
   }
 }

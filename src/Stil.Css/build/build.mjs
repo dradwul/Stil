@@ -1,6 +1,7 @@
 // Builds dist/stil.css and dist/stil.min.css from the files in src/ and the generated parts,
 // dist/stil-blocks.css and stil-blocks.min.css (the opt-in page blocks) from src/blocks/,
-// dist/stil-weather.css and stil-weather.min.css (the opt-in weather icons), and copies the optional behaviours module src/stil.js to dist/stil.js.
+// dist/stil-weather.css and stil-weather.min.css (the opt-in weather icons and classes) from
+// src/icons-weather.json and src/weather/, and copies the optional behaviours module src/stil.js to dist/stil.js.
 //   node build/build.mjs           build once
 //   node build/build.mjs --watch   rebuild when a source file changes
 //   node build/build.mjs --check   fail if dist/ is out of date (used by CI)
@@ -84,8 +85,8 @@ function css(filename, source) {
 function compile() {
     const [stil, stilMin] = css('stil.css', bundle());
     const [blocksCss, blocksMin] = css('stil-blocks.css', `@layer stil.components {\n${blocks.map(read).join('\n\n')}\n}`);
-    // The weather icons: a separate, opt-in stylesheet loaded after stil.css, in the same layer.
-    const [weatherCss, weatherMin] = css('stil-weather.css', `@layer stil.components {\n${generateWeatherIcons()}\n}`);
+    // The weather icons and StilWeather: a separate, opt-in stylesheet loaded after stil.css, in the same layer.
+    const [weatherCss, weatherMin] = css('stil-weather.css', `@layer stil.components {\n${generateWeatherIcons()}\n\n${read('weather/weather.css')}\n}`);
     return {
         'stil.css': banner + stil,
         'stil.min.css': banner + stilMin,

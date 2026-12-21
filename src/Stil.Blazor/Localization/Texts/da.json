@@ -492,5 +492,19 @@
     "DateDescending": "Nyest først",
     "Ascending": "Stigende",
     "Descending": "Faldende"
+  },
+  "Weather": {
+    "Clear": "Klart",
+    "PartlyCloudy": "Delvis skyet",
+    "Cloudy": "Overskyet",
+    "Fog": "Tåge",
+    "Drizzle": "Støvregn",
+    "Rain": "Regn",
+    "Sleet": "Slud",
+    "Snow": "Sne",
+    "Thunder": "Torden",
+    "DegreeFormat": "{0} grad",
+    "DegreesFormat": "{0} grader",
+    "RangeFormat": "{0} til {1} grader"
   }
 }

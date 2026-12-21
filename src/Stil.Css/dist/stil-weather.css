@@ -43,4 +43,22 @@
   .stil-icon-wind {
     --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h9a2.5 2.5 0 1 0-2.5-2.5M3 12h16M3 16h11a2.5 2.5 0 1 1-2.5 2.5'/%3E%3C/svg%3E");
   }
+
+  .stil-weather {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+    align-items: center;
+    gap: .375em;
+    display: inline-flex;
+
+    & > .stil-icon {
+      vertical-align: 0;
+      font-size: 1.25em;
+    }
+  }
+
+  .stil-weather-time, .stil-weather-low {
+    color: var(--stil-color-text-muted);
+  }
 }

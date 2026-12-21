@@ -187,3 +187,40 @@ const Stil.Blazor.Components.StilIcons.Snow = "snow" -> string!
 const Stil.Blazor.Components.StilIcons.Thermometer = "thermometer" -> string!
 const Stil.Blazor.Components.StilIcons.Thunder = "thunder" -> string!
 const Stil.Blazor.Components.StilIcons.Wind = "wind" -> string!
+Stil.Blazor.Components.StilTemperatureUnit
+Stil.Blazor.Components.StilTemperatureUnit.Celsius = 0 -> Stil.Blazor.Components.StilTemperatureUnit
+Stil.Blazor.Components.StilTemperatureUnit.Fahrenheit = 1 -> Stil.Blazor.Components.StilTemperatureUnit
+Stil.Blazor.Components.StilWeather
+Stil.Blazor.Components.StilWeather.Compact.get -> bool
+Stil.Blazor.Components.StilWeather.Compact.set -> void
+Stil.Blazor.Components.StilWeather.Condition.get -> Stil.Blazor.Components.StilWeatherCondition?
+Stil.Blazor.Components.StilWeather.Condition.set -> void
+Stil.Blazor.Components.StilWeather.Label.get -> string?
+Stil.Blazor.Components.StilWeather.Label.set -> void
+Stil.Blazor.Components.StilWeather.Low.get -> double?
+Stil.Blazor.Components.StilWeather.Low.set -> void
+Stil.Blazor.Components.StilWeather.Night.get -> bool
+Stil.Blazor.Components.StilWeather.Night.set -> void
+Stil.Blazor.Components.StilWeather.StilWeather() -> void
+Stil.Blazor.Components.StilWeather.Temperature.get -> double?
+Stil.Blazor.Components.StilWeather.Temperature.set -> void
+Stil.Blazor.Components.StilWeather.Time.get -> string?
+Stil.Blazor.Components.StilWeather.Time.set -> void
+Stil.Blazor.Components.StilWeather.Unit.get -> Stil.Blazor.Components.StilTemperatureUnit
+Stil.Blazor.Components.StilWeather.Unit.set -> void
+Stil.Blazor.Components.StilWeatherCodes
+Stil.Blazor.Components.StilWeatherCondition
+Stil.Blazor.Components.StilWeatherCondition.Clear = 0 -> Stil.Blazor.Components.StilWeatherCondition
+Stil.Blazor.Components.StilWeatherCondition.Cloudy = 2 -> Stil.Blazor.Components.StilWeatherCondition
+Stil.Blazor.Components.StilWeatherCondition.Drizzle = 4 -> Stil.Blazor.Components.StilWeatherCondition
+Stil.Blazor.Components.StilWeatherCondition.Fog = 3 -> Stil.Blazor.Components.StilWeatherCondition
+Stil.Blazor.Components.StilWeatherCondition.PartlyCloudy = 1 -> Stil.Blazor.Components.StilWeatherCondition
+Stil.Blazor.Components.StilWeatherCondition.Rain = 5 -> Stil.Blazor.Components.StilWeatherCondition
+Stil.Blazor.Components.StilWeatherCondition.Sleet = 6 -> Stil.Blazor.Components.StilWeatherCondition
+Stil.Blazor.Components.StilWeatherCondition.Snow = 7 -> Stil.Blazor.Components.StilWeatherCondition
+Stil.Blazor.Components.StilWeatherCondition.Thunder = 8 -> Stil.Blazor.Components.StilWeatherCondition
+static Stil.Blazor.Components.StilIcons.ForWeather(Stil.Blazor.Components.StilWeatherCondition condition, bool night = false) -> string!
+static Stil.Blazor.Components.StilWeatherCodes.FromMetNorway(string? symbolCode) -> Stil.Blazor.Components.StilWeatherCondition?
+static Stil.Blazor.Components.StilWeatherCodes.FromSmhi(int symbol) -> Stil.Blazor.Components.StilWeatherCondition?
+static Stil.Blazor.Components.StilWeatherCodes.FromWmo(int code) -> Stil.Blazor.Components.StilWeatherCondition?
+~override Stil.Blazor.Components.StilWeather.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
