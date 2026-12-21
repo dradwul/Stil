@@ -2492,6 +2492,85 @@ the docs site deploys from `main`.
 
 ---
 
+## Detour: weather
+
+A detour between 23.3 and 23.4, released with `1.5.0`. An app shows the
+weather where people need to know what to wear or plan for, such as a week
+schedule that shows each day's weather at the school (Skooli asks for this).
+Stil has a sun and a moon but no clouds, rain or snow, and nothing that shows
+a condition with a temperature.
+
+The rules:
+- Stil fetches nothing and needs no weather service. The app gets the
+  forecast on its server and caches it, for example from SMHI (Sweden), MET
+  Norway or Open-Meteo (the world), which are free; Stil shows it. Stil
+  translates their codes, so each app does not have to.
+- The icons are drawn like the others (24 × 24, 2 px round lines). They stay
+  out of `stil.min.css` (24.2 of 25 KiB): Stil for Blazor draws icons inline
+  anyway, and Stil CSS gets them in an opt-in `stil-weather.css`, as the
+  page blocks are in `stil-blocks.css`.
+- Every icon has a text for screen readers ("Rain, 4 °C") in the five
+  languages, a temperature uses a real minus sign (−3 °C), and it works in
+  static server rendering, without JavaScript.
+
+**Done when (all parts):** the weather icons are in `StilIcons` and Stil CSS,
+`StilWeather` shows a condition and a temperature in a line of text or a
+table cell, `StilWeatherForecast` shows days or hours, codes from SMHI and
+from the WMO table (Open-Meteo) become conditions, and bUnit, the docs and
+the demo app show it. Released in `1.5.0` with Phase 23.
+
+### Detour W1: Weather icons
+
+- [ ] In `StilIcons` and Stil CSS: `Cloud`, `CloudSun` (partly cloudy),
+  `CloudMoon` (partly cloudy at night), `Fog`, `Drizzle`, `Rain`,
+  `Sleet`, `Snow`, `Thunder`, `Wind` and `Thermometer`, next to `Sun` and
+  `Moon`. They come from `src/Stil.Css/src/icons-weather.json`, which
+  StilIcon reads with `icons.json`; the build writes their classes
+  (`stil-icon-rain`) to `stil-weather.css`, with its own size budget.
+- [ ] Each one checked at 16, 24 and 48 px in light and dark mode next to the
+  other icons; a test that every name in `StilIcons` has a drawing; the
+  docs' Icons page lists them.
+
+### Detour W2: StilWeather
+
+- [ ] `StilWeather`: an icon and a temperature in a line, for a calendar
+  day, a table cell or a card. `Condition` (`StilWeatherCondition`: Clear,
+  PartlyCloudy, Cloudy, Fog, Drizzle, Rain, Sleet, Snow, Thunder),
+  `Temperature`, and `Low` for a day's range ("−2 / 4 °C"). `Night` shows the
+  moon for clear and partly cloudy. `Time` puts a label first, such as
+  "08" and "15" for drop-off and pick-up. `Unit` is Celsius or Fahrenheit,
+  rounded to whole degrees; `Compact` shows "4°". `Label` replaces the
+  condition's name.
+- [ ] Screen readers hear one text ("Rain, 4 °C"; with a time, "08: rain,
+  4 °C"); the condition names are built in for the five languages.
+- [ ] `StilWeatherCodes.FromSmhi(symbol)` (SMHI's 27 symbols) and
+  `FromWmo(code)` (the WMO table that Open-Meteo uses) give a condition, or
+  null for a code they do not know. Tests for every code.
+- [ ] Classes in Stil CSS (`stil-weather`), so the markup works without
+  Blazor; bUnit tests.
+
+### Detour W3: StilWeatherForecast
+
+- [ ] `StilWeatherForecast`: days or hours in a row that scrolls sideways on
+  a narrow screen, or as a list (`Layout`). Each item
+  (`StilForecastItem`) has a time, a condition, a temperature and, if
+  given, a low, rain in mm and wind in m/s. Days are named ("Mon",
+  "Today"), hours shown as "08:00", in the current culture. A list
+  (`<ul>`) for screen readers, each item one text. `Source` names where the
+  data comes from (SMHI and MET Norway ask for it).
+- [ ] bUnit tests; checked at 375 px and in dark mode.
+
+### Detour W4: Docs and demo
+
+- [ ] A docs page "Weather" (Content): `StilWeather` in a week schedule
+  (Monday to Friday, with drop-off and pick-up), `StilWeatherForecast` as a
+  row and a list, the codes, and how to fetch and cache a forecast on the
+  server (SMHI and Open-Meteo, with their terms); the icons on the Icons
+  page. The demo's dashboard gets the week's weather. README, CHANGELOG
+  and "Where we are".
+
+---
+
 ## Phase 23: Filter and sort builder
 
 Goal: users build their own filters, such as "status is Open and the amount
