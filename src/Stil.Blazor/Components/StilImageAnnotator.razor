@@ -1,0 +1,320 @@
+@inherits StilDrawingInput
+
+@* Marks up an image: arrows, rectangles, ellipses, texts, numbers and lines by hand, which can be
+   chosen, moved, changed and deleted, and a crop. The value is null until something is drawn. Needs
+   an interactive render mode. *@
+@Frame(@<text>
+    @if (_cropping)
+    {
+        <div class="stil-drawing-tools">
+            <div class="stil-drawing-group" role="group" aria-label="@Localize(null, "Drawing.Ratio")">
+                @foreach (var (name, ratio) in Ratios)
+                {
+                    <StilButton Size="StilSize.Small" Variant="StilVariant.Secondary" Appearance="StilButtonAppearance.Ghost"
+                                Pressed="ratio == _ratio" OnClick="() => _ratio = ratio">@(name ?? Localize(null, "Drawing.RatioImage"))</StilButton>
+                }
+            </div>
+        </div>
+        <StilImageCropper @key="@(_ratio ?? 0)" @ref="_cropper" Source="@Picture" AspectRatio="@(_ratio ?? _imageWidth / _imageHeight)" AllowRotate="false" class="stil-drawing-crop" />
+        <div class="stil-drawing-tools">
+            <StilButton Size="StilSize.Small" Loading="_busy" OnClick="CropAsync">@Localize(null, "Drawing.Crop")</StilButton>
+            <StilButton Size="StilSize.Small" Variant="StilVariant.Secondary" Appearance="StilButtonAppearance.Outline" OnClick="() => _cropping = false">@Localize(null, "Drawing.Cancel")</StilButton>
+        </div>
+    }
+    else
+    {
+        @Toolbar(MoreTools)
+    }
+    @* Hidden, not removed, while cropping: the script listens on it. *@
+    <div class="stil-drawing-area stil-drawing-image" hidden="@_cropping">
+        @Canvas(string.IsNullOrEmpty(Picture) ? Localize(null, "Drawing.NoImage") : Shapes.Count == 0 ? Localize(null, "Drawing.Image")
+            : string.Format(System.Globalization.CultureInfo.CurrentCulture, Localize(null, "Drawing.MarksFormat"), Shapes.Count))
+        @if (string.IsNullOrEmpty(Picture))
+        {
+            <span class="stil-drawing-placeholder" aria-hidden="true">@Localize(Placeholder, "Drawing.NoImage")</span>
+        }
+        else if (_failed)
+        {
+            <span class="stil-drawing-placeholder" role="alert">@Localize(null, "Drawing.ImageFailed")</span>
+        }
+    </div>
+    @if (!_cropping && Selected is StilDrawingText text)
+    {
+        <textarea @key="text.Id" class="stil-input stil-drawing-text" rows="2" aria-label="@Localize(null, "Drawing.TextLabel")" disabled="@Locked"
+                  value="@(string.IsNullOrWhiteSpace(_text) ? _text : text.Text)" @oninput="e => OnTextAsync(text, e.Value?.ToString())" @onchange="() => OnTextDoneAsync(text)"></textarea>
+    }
+</text>)
+
+@code {
+    private const string DeleteIcon = "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5";
+    private const string CropIcon = "M6 2v16h16M2 6h16v16";
+
+    private static readonly (string? Name, double? Ratio)[] Ratios = [(null, null), ("1:1", 1), ("4:3", 4 / 3.0), ("3:4", 3 / 4.0), ("16:9", 16 / 9.0)];
+
+    private StilImageCropper? _cropper;
+    private string? _source;
+    private string? _measured;
+    private string? _marked;
+    private string? _text;
+    private double _imageWidth = 800;
+    private double _imageHeight = 450;
+    private double? _ratio;
+    private bool _cropping;
+    private bool _busy;
+    private bool _failed;
+    private bool _focusText;
+
+    /// <summary>The image to mark up: a URL or a data URL (for example from StilCameraCapture or an uploaded file).</summary>
+    [Parameter, EditorRequired]
+    public string? Source { get; set; }
+
+    /// <summary>Raised with a data URL when the user crops the image, or undoes it. Bind it with @bind-Source.</summary>
+    [Parameter]
+    public EventCallback<string?> SourceChanged { get; set; }
+
+    /// <summary>Shows a button that crops the image. The default is true.</summary>
+    [Parameter]
+    public bool AllowCrop { get; set; } = true;
+
+    /// <summary>The text when there is no image. The default is the localized "No image yet".</summary>
+    [Parameter]
+    public string? Placeholder { get; set; }
+
+    private protected override IReadOnlyList<StilDrawingTool> Tools { get; } =
+    [
+        StilDrawingTool.Arrow, StilDrawingTool.Rectangle, StilDrawingTool.Ellipse, StilDrawingTool.Text,
+        StilDrawingTool.Marker, StilDrawingTool.Pen, StilDrawingTool.Highlighter, StilDrawingTool.Select
+    ];
+
+    // Black and white instead of the text color: an image is the same in light and dark mode.
+    private protected override IReadOnlyList<StilDrawingColor> DefaultColors =>
+    [
+        new(StilDrawingColor.Danger, Localize(null, "Drawing.ColorDanger")),
+        new(StilDrawingColor.Warning, Localize(null, "Drawing.ColorWarning")),
+        new(StilDrawingColor.Success, Localize(null, "Drawing.ColorSuccess")),
+        new(StilDrawingColor.Info, Localize(null, "Drawing.ColorInfo")),
+        new(StilDrawingColor.Dark, Localize(null, "Drawing.ColorBlack")),
+        new(StilDrawingColor.Light, Localize(null, "Drawing.ColorWhite")),
+    ];
+
+    private protected override (double Width, double Height) NewSize => (_imageWidth, _imageHeight);
+
+    // Lines are as thick on the page for a large photo as for a small screenshot.
+    private protected override double Unit => Math.Max(DrawingWidth, DrawingHeight) / 800;
+
+    private protected override bool Locked => Disabled || _cropping || _failed || string.IsNullOrEmpty(Picture) || _measured != Picture;
+
+    private RenderFragment MoreTools =>
+        @<text>
+            @IconButton("Delete", DeleteIcon, Selected is null, DeleteAsync)
+            @if (AllowCrop)
+            {
+                @IconButton("Crop", CropIcon, false, StartCropAsync)
+            }
+        </text>;
+
+    protected override void OnParametersSet()
+    {
+        if (Source != _source)
+        {
+            _source = Source;
+            if (Source != Picture)
+            {
+                // Another image than the one cropped here.
+                Picture = Source;
+                _cropping = false;
+                SelectedId = null;
+                ForgetSteps();
+            }
+        }
+
+        base.OnParametersSet();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (Picture != _measured && !string.IsNullOrEmpty(Picture))
+        {
+            var picture = Picture;
+            var size = await CallAsync<double[]?>("pictureSize");
+            if (picture != Picture)
+            {
+                // Another image came meanwhile, and its render measures it.
+                return;
+            }
+
+            _measured = picture;
+            _failed = size is not [> 0, > 0];
+            if (!_failed)
+            {
+                (_imageWidth, _imageHeight) = (size![0], size[1]);
+            }
+
+            Resize();
+            StateHasChanged();
+            return;
+        }
+
+        // Around the chosen shape, where it is now.
+        var mark = Selected is { } shape && !_cropping ? shape.Id + shape.Markup : null;
+        if (mark != _marked)
+        {
+            _marked = mark;
+            await CallAsync<object?>("markShape", mark is null ? null : SelectedId);
+        }
+
+        if (_focusText)
+        {
+            _focusText = false;
+            await CallAsync<object?>("focusText");
+        }
+    }
+
+    private protected override StilDrawingShape? Create(StilDrawingTool tool, StilDrawingPoint[] points)
+    {
+        var (from, to) = (points[0], points[^1]);
+        var (x, y, width, height) = (Math.Min(from.X, to.X), Math.Min(from.Y, to.Y), Math.Round(Math.Abs(to.X - from.X), 2), Math.Round(Math.Abs(to.Y - from.Y), 2));
+        return tool switch
+        {
+            StilDrawingTool.Arrow => new StilDrawingArrow(from.X, from.Y, to.X, to.Y),
+            StilDrawingTool.Rectangle => new StilDrawingRectangle(x, y, width, height),
+            StilDrawingTool.Ellipse => new StilDrawingEllipse(x, y, width, height),
+            StilDrawingTool.Text => new StilDrawingText(to.X, to.Y, Localize(null, "Drawing.Text")),
+            StilDrawingTool.Marker => new StilDrawingMarker(to.X, to.Y, Shapes.OfType<StilDrawingMarker>().Select(m => m.Number).DefaultIfEmpty().Max() + 1),
+            _ => base.Create(tool, points)
+        };
+    }
+
+    private protected override async Task AddAsync(StilDrawingShape shape)
+    {
+        if (shape is not StilDrawingText)
+        {
+            await base.AddAsync(shape);
+            return;
+        }
+
+        // A text is written next, so it is chosen, and the next click does not place another one.
+        await ChangeAsync([.. Shapes, shape], TextKey(shape));
+        ChooseTool(StilDrawingTool.Select);
+        Select(shape.Id);
+        _focusText = true;
+    }
+
+    private static string TextKey(StilDrawingShape shape) => "text " + shape.Id;
+
+    private void Select(string? id)
+    {
+        SelectedId = id;
+        _text = (Selected as StilDrawingText)?.Text;
+    }
+
+    /// <summary>Called by stil-drawing.js when the user chooses a shape, or none.</summary>
+    [JSInvokable, System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public void OnSelect(string? id)
+    {
+        if (!Locked)
+        {
+            Select(id);
+            StateHasChanged();
+        }
+    }
+
+    /// <summary>Called by stil-drawing.js when the user has dragged a shape.</summary>
+    [JSInvokable, System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public async Task OnMove(string id, double x, double y)
+    {
+        if (!Locked && Shapes.FirstOrDefault(s => s.Id == id) is { } shape)
+        {
+            await ReplaceAsync(shape.Move(x, y));
+            StateHasChanged();
+        }
+    }
+
+    /// <summary>Called by stil-drawing.js for the Delete key.</summary>
+    [JSInvokable, System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public async Task OnDelete()
+    {
+        await DeleteAsync();
+        StateHasChanged();
+    }
+
+    private Task DeleteAsync() => SelectedId is { } id ? RemoveAsync([id]) : Task.CompletedTask;
+
+    private Task OnTextAsync(StilDrawingText text, string? value)
+    {
+        _text = value;
+        // An empty text would be a shape that nobody sees, so it stays as it was until something is written.
+        return string.IsNullOrWhiteSpace(value) || Locked || Shapes.OfType<StilDrawingText>().FirstOrDefault(s => s.Id == text.Id) is not { } shape
+            ? Task.CompletedTask
+            : ReplaceAsync(shape with { Text = value }, TextKey(shape));
+    }
+
+    // The field is left empty, so the text is not wanted.
+    private Task OnTextDoneAsync(StilDrawingText text) => string.IsNullOrWhiteSpace(_text) ? RemoveAsync([text.Id]) : Task.CompletedTask;
+
+    private Task StartCropAsync()
+    {
+        SelectedId = null;
+        _ratio = null;
+        _cropping = true;
+        return Task.CompletedTask;
+    }
+
+    private async Task CropAsync()
+    {
+        if (_cropper is null || _busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            if (await _cropper.GetAreaAsync() is not [var x, var y, var width, var height])
+            {
+                return;
+            }
+
+            // Whole pixels, inside the image.
+            (x, y) = (Math.Max(0, Math.Round(x)), Math.Max(0, Math.Round(y)));
+            (width, height) = (Math.Clamp(Math.Round(width), 1, _imageWidth - x), Math.Clamp(Math.Round(height), 1, _imageHeight - y));
+            if ((width, height) == (_imageWidth, _imageHeight))
+            {
+                _cropping = false;
+                return;
+            }
+
+            var picture = ImageOf(await FileAsync("cropPicture", x, y, width, height), width, height).DataUrl;
+            // The drawing's units need not be the image's pixels: a saved drawing may be shown on a smaller copy.
+            var (unitX, unitY) = (DrawingWidth / _imageWidth, DrawingHeight / _imageHeight);
+            var (newWidth, newHeight) = (Math.Round(width * unitX, 2), Math.Round(height * unitY, 2));
+            var shapes = Shapes.Select(s => s.Move(-x * unitX, -y * unitY)).Where(s => s.Bounds.IsIn(newWidth, newHeight)).ToList();
+            _cropping = false;
+            await ChangeAsync(new StilDrawingState(newWidth, newHeight, shapes, picture));
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private protected override Task PictureChangedAsync() => SourceChanged.InvokeAsync(Picture);
+
+    /// <summary>The image with everything on it, as a new image, or null when there is no image.</summary>
+    /// <param name="maxWidth">The most pixels it is wide. The default is as wide as the image.</param>
+    /// <param name="type">image/png (default), image/jpeg or image/webp. A photo is much smaller as a JPEG.</param>
+    /// <param name="quality">The quality of image/jpeg and image/webp, from 0 to 1.</param>
+    /// <exception cref="JSException">The image is from another site that does not let pages read it (CORS).</exception>
+    public async Task<StilImageData?> ToImageAsync(int? maxWidth = null, string type = "image/png", double quality = 0.9)
+    {
+        if (_failed || string.IsNullOrEmpty(Picture) || _measured != Picture)
+        {
+            return null;
+        }
+
+        var scale = Math.Min(_imageWidth, Math.Max(1, maxWidth ?? int.MaxValue)) / DrawingWidth;
+        var svg = new StilDrawing(DrawingWidth, DrawingHeight, Shapes).ToSvg();
+        return ImageOf(await FileAsync("exportDrawing", svg, type, scale, quality), DrawingWidth * scale, DrawingHeight * scale);
+    }
+}

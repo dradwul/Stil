@@ -1,15 +1,17 @@
-// The script of StilDrawingPad: a module of its own, loaded only by the components that draw.
+// The script of StilDrawingPad and StilImageAnnotator: a module of its own, loaded only by them.
 //
-// Blazor draws the finished shapes as SVG. This script draws the stroke under the pen, in a group
-// that Blazor leaves alone, and sends it to .NET when the pen lifts. The eraser hides the shapes
-// it touches and sends their ids. Coordinates are the drawing's own (the viewBox).
+// Blazor draws the finished shapes as SVG. This script draws the shape under the pointer, in a
+// group that Blazor leaves alone, and sends it to .NET when the pointer lifts. The eraser hides the
+// shapes it touches and sends their ids. Select sends the shape under the pointer, and how far it
+// was dragged. Coordinates are the drawing's own (the viewBox).
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
 const pads = new WeakSet();
 const round = n => Math.round(n * 10) / 10;
 
-// Points closer than this to the one before say nothing new, and make the drawing large.
-const spacing = 1.5;
+// The tools that make a shape from where the pointer went down and up, and those from a click.
+const outlined = ['arrow', 'rectangle', 'ellipse'];
+const placed = ['text', 'marker'];
 // Blazor Server takes messages of at most 32 kB, so a long stroke goes in parts.
 const partLength = 1500;
 
@@ -41,15 +43,24 @@ export function initDrawing(host, dotnet) {
         svg.setPointerCapture(event.pointerId);
         // For Ctrl+Z, without a ring around everything.
         host.focus({ preventScroll: true });
-        const { stilColor: color, stilStroke: stroke, stilSize: size } = svg.dataset;
+        const { stilColor: color, stilStroke: stroke, stilEdge: edge, stilSize: size } = svg.dataset;
         // The other end of some pens is an eraser.
         const tool = event.buttons & 32 ? 'eraser' : svg.dataset.stilTool;
-        current = { id: event.pointerId, tool, color, stroke, size: Number(size), points: [], erased: new Set(), at: [event.clientX, event.clientY] };
+        current = { id: event.pointerId, tool, color, stroke, edge, size: Number(size), points: [], erased: new Set(), at: [event.clientX, event.clientY] };
         if (tool === 'eraser') {
             erase(svg, current, event);
             return;
         }
         current.points.push(...pointOf(event));
+        if (tool === 'select') {
+            // A finger is less exact than a mouse.
+            const shape = shapesAt(svg, event.clientX, event.clientY, event.pointerType === 'mouse' ? 5 : 12)[0];
+            const id = shape?.dataset.stilShape ?? null;
+            current.shape = shape;
+            send(() => dotnet.invokeMethodAsync('OnSelect', id));
+            return;
+        }
+        if (placed.includes(tool)) return;
         current.group = document.createElementNS(svgNamespace, 'g');
         live.append(current.group);
         draw(current);
@@ -58,6 +69,14 @@ export function initDrawing(host, dotnet) {
     svg.addEventListener('pointermove', event => {
         if (event.pointerType === 'pen') penAt = event.timeStamp;
         if (current?.id !== event.pointerId) return;
+        if (current.shape) {
+            const [x, y] = pointOf(event);
+            current.end = [round(x - current.points[0]), round(y - current.points[1])];
+            for (const element of [current.shape, svg.querySelector('.stil-drawing-selection')]) element.setAttribute('transform', `translate(${current.end})`);
+            return;
+        }
+        // Points closer than this to the one before say nothing new, and make the drawing large.
+        const spacing = 1.5 * Math.max(svg.viewBox.baseVal.width, svg.viewBox.baseVal.height) / 800;
         const coalesced = event.getCoalescedEvents?.() ?? [];
         for (const e of coalesced.length ? coalesced : [event]) {
             if (current.tool === 'eraser') {
@@ -67,28 +86,48 @@ export function initDrawing(host, dotnet) {
             const next = pointOf(e);
             current.end = next;
             const [x, y] = current.points.slice(-3);
-            if (Math.hypot(next[0] - x, next[1] - y) >= spacing) current.points.push(...next);
+            if (Math.hypot(next[0] - x, next[1] - y) >= spacing && !outlined.includes(current.tool)) current.points.push(...next);
         }
         if (current.group) draw(current);
     });
 
     const finish = event => {
         if (current?.id !== event.pointerId) return;
-        const { tool, color, size, points, group, end, erased } = current;
+        const { tool, color, size, points, group, end, erased, shape } = current;
         current = null;
         if (tool === 'eraser') {
             if (erased.size) send(() => dotnet.invokeMethodAsync('OnErase', [...erased]));
             return;
         }
+        if (tool === 'select') {
+            if (!shape || !end) return;
+            const id = shape.dataset.stilShape;
+            const moved = event.type === 'pointerup' && (Math.abs(end[0]) >= 1 || Math.abs(end[1]) >= 1);
+            send(async () => {
+                try {
+                    if (moved) await dotnet.invokeMethodAsync('OnMove', id, ...end);
+                } finally {
+                    for (const element of [shape, svg.querySelector('.stil-drawing-selection')]) element.removeAttribute('transform');
+                }
+            });
+            return;
+        }
+        // The browser took the pointer, to scroll or zoom: a shape that is half made is not wanted.
+        const cancelled = event.type === 'pointercancel' && !points.slice(3).length;
+        if (cancelled || (outlined.includes(tool) && !(end && Math.hypot(end[0] - points[0], end[1] - points[1]) >= size))) {
+            group?.remove();
+            return;
+        }
+        if (placed.includes(tool)) points.splice(0, 3, ...pointOf(event));
         if (end && isNew(end, points)) points.push(...end);
         send(async () => {
             try {
                 for (let i = 0; i < points.length; i += partLength) {
-                    await dotnet.invokeMethodAsync('OnStroke', tool, color, size, points.slice(i, i + partLength), i + partLength >= points.length);
+                    await dotnet.invokeMethodAsync('OnDraw', tool, color, size, points.slice(i, i + partLength), i + partLength >= points.length);
                 }
             } finally {
                 // Blazor has drawn the stroke by now.
-                group.remove();
+                group?.remove();
             }
         });
     };
@@ -96,6 +135,13 @@ export function initDrawing(host, dotnet) {
     svg.addEventListener('pointercancel', finish);
 
     host.addEventListener('keydown', event => {
+        // The field of a text has its own undo.
+        if (event.target.closest('textarea')) return;
+        if (['Delete', 'Backspace'].includes(event.key) && svg.querySelector('.stil-drawing-selection').firstChild) {
+            event.preventDefault();
+            send(() => dotnet.invokeMethodAsync('OnDelete'));
+            return;
+        }
         if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
         const key = event.key.toLowerCase();
         const method = key === 'z' ? (event.shiftKey ? 'OnRedo' : 'OnUndo') : key === 'y' ? 'OnRedo' : null;
@@ -107,15 +153,40 @@ export function initDrawing(host, dotnet) {
 
 const isNew = ([x, y], points) => x !== points.at(-3) || y !== points.at(-2);
 
-function draw({ group, points, tool, stroke, size, end }) {
+function draw({ group, points, tool, stroke, edge, size, end }) {
     const all = end && isNew(end, points) ? [...points, ...end] : points;
-    group.replaceChildren(...lines(all, size, tool === 'highlighter').map(([d, width]) => {
-        const path = document.createElementNS(svgNamespace, 'path');
-        const attributes = { d, fill: 'none', stroke, 'stroke-width': width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
-        if (tool === 'highlighter') attributes['stroke-opacity'] = 0.4;
-        for (const [name, value] of Object.entries(attributes)) path.setAttribute(name, value);
+    const shape = outlined.includes(tool) ? outline(tool, all, size) : null;
+    const paths = shape !== null ? [[shape, size * 2, edge], [shape, size]] : lines(all, size, tool === 'highlighter');
+    group.replaceChildren(...paths.map(([d, width, color = stroke]) => {
+        const path = element('path', { d, fill: 'none', stroke: color, 'stroke-width': width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        if (tool === 'highlighter') path.setAttribute('stroke-opacity', 0.4);
         return path;
     }));
+}
+
+function element(name, attributes) {
+    const result = document.createElementNS(svgNamespace, name);
+    for (const [key, value] of Object.entries(attributes)) result.setAttribute(key, value);
+    return result;
+}
+
+const at = (x, y) => `${Math.round(x * 100) / 100} ${Math.round(y * 100) / 100}`;
+
+// The same as Draw of StilDrawingArrow, StilDrawingRectangle and StilDrawingEllipse in C#.
+export function outline(tool, points, size) {
+    const [x1, y1] = points;
+    const [x2, y2] = points.slice(-3);
+    const [x, y, width, height] = [Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)];
+    const n = value => Math.round(value * 100) / 100;
+    if (tool === 'rectangle') return `M${at(x, y)}h${n(width)}v${n(height)}h${n(-width)}z`;
+    if (tool === 'ellipse') {
+        const radii = `a${at(width / 2, height / 2)} 0 1 0 `;
+        return `M${at(x, y + height / 2)}${radii}${n(width)} 0${radii}${n(-width)} 0z`;
+    }
+    const length = Math.min(size * 5, Math.hypot(width, height));
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const head = turn => at(x2 - length * Math.cos(angle + turn), y2 - length * Math.sin(angle + turn));
+    return `M${at(x1, y1)}L${at(x2, y2)}M${head(0.5)}L${at(x2, y2)}L${head(-0.5)}`;
 }
 
 // The same as StilDrawingStroke.Lines in C#: paths of one width each, that curve through the
@@ -126,8 +197,7 @@ export function lines(numbers, size, highlighter) {
     const step = Math.max(size / 8, 0.25);
     const widthAt = ([, , pressure]) => highlighter ? size * 4 : Math.max(step, Math.floor(size * (0.4 + 1.2 * pressure) / step + 0.5) * step);
     const middle = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    const at = ([x, y]) => `${Math.round(x * 100) / 100} ${Math.round(y * 100) / 100}`;
-    let path = 'M' + at(points[0]);
+    let path = 'M' + at(...points[0]);
     let width = widthAt(points[0]);
     if (points.length === 1) return [[path + 'h0.01', width]];
     const result = [];
@@ -135,42 +205,106 @@ export function lines(numbers, size, highlighter) {
         const next = widthAt(points[i]);
         if (next !== width) {
             const start = middle(points[i - 1], points[i]);
-            if (i === 1) path += 'L' + at(start);
+            if (i === 1) path += 'L' + at(...start);
             result.push([path, width]);
-            path = 'M' + at(start);
+            path = 'M' + at(...start);
             width = next;
         }
-        path += `Q${at(points[i])} ${at(middle(points[i], points[i + 1]))}`;
+        path += `Q${at(...points[i])} ${at(...middle(points[i], points[i + 1]))}`;
     }
-    result.push([path + 'L' + at(points.at(-1)), width]);
+    result.push([path + 'L' + at(...points.at(-1)), width]);
     return result;
 }
 
-// Hides the shapes that the eraser touches on its way from the last point to this one. Lines can
-// be thinner than a pixel, so it looks every half pixel of the way, and around its edge at the end.
+// The shapes at a point, the topmost first. Lines can be thinner than a pixel, so with a radius it
+// also looks around the point.
+function shapesAt(svg, x, y, radius = 0) {
+    const found = new Set();
+    const touch = (x, y) => {
+        for (const element of document.elementsFromPoint(x, y)) {
+            const shape = element.closest('[data-stil-shape]');
+            if (shape && svg.contains(shape)) found.add(shape);
+        }
+    };
+    touch(x, y);
+    for (const r of radius ? [radius / 2, radius] : []) {
+        for (let angle = 0; angle < 2 * Math.PI; angle += 0.7 / r) touch(x + r * Math.cos(angle), y + r * Math.sin(angle));
+    }
+    return [...found];
+}
+
+// Hides the shapes that the eraser touches on its way from the last point to this one.
 function erase(svg, state, event) {
     const box = svg.getBoundingClientRect();
     const radius = Math.max(4, state.size * 1.5 * box.width / svg.viewBox.baseVal.width);
     const { clientX: toX, clientY: toY } = event;
     const [fromX, fromY] = state.at;
-    const touch = (x, y) => {
-        for (const element of document.elementsFromPoint(x, y)) {
-            const shape = element.closest('[data-stil-shape]');
-            if (!shape || !svg.contains(shape)) continue;
+    const hide = shapes => {
+        for (const shape of shapes) {
             shape.setAttribute('data-stil-erased', '');
             state.erased.add(shape.dataset.stilShape);
         }
     };
-    const steps = Math.max(1, Math.ceil(2 * Math.hypot(toX - fromX, toY - fromY)));
-    for (let i = 1; i <= steps; i++) touch(fromX + (toX - fromX) * i / steps, fromY + (toY - fromY) * i / steps);
-    for (const r of [radius / 2, radius]) {
-        for (let angle = 0; angle < 2 * Math.PI; angle += 0.7 / r) touch(toX + r * Math.cos(angle), toY + r * Math.sin(angle));
-    }
+    const steps = Math.ceil(2 * Math.hypot(toX - fromX, toY - fromY));
+    for (let i = 1; i < steps; i++) hide(shapesAt(svg, fromX + (toX - fromX) * i / steps, fromY + (toY - fromY) * i / steps));
+    hide(shapesAt(svg, toX, toY, radius));
     state.at = [toX, toY];
 }
 
+// Draws a frame around the chosen shape, or removes it.
+export function markShape(host, id) {
+    const svg = host.querySelector('.stil-drawing-svg');
+    const frame = svg.querySelector('.stil-drawing-selection');
+    frame.replaceChildren();
+    const shape = id && svg.querySelector(`[data-stil-shape="${CSS.escape(id)}"]`);
+    if (!shape) return;
+    const { x, y, width, height } = shape.getBBox();
+    const space = Math.max(svg.viewBox.baseVal.width, svg.viewBox.baseVal.height) / 80;
+    frame.append(element('rect', { x: x - space, y: y - space, width: width + 2 * space, height: height + 2 * space }));
+}
+
+// The field for a text that was just placed, with the text chosen, so that typing replaces it.
+export function focusText(host) {
+    const field = host.querySelector('.stil-drawing-text');
+    field?.focus();
+    field?.select();
+}
+
+// Not image.decode(), which can wait for as long as the page is in the background.
+const load = (source, readable) => new Promise((resolve, reject) => {
+    const image = new Image();
+    // Without this, a canvas with an image from another site cannot be read.
+    if (readable) image.crossOrigin = 'anonymous';
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('The image could not be read. An image from another site needs CORS.'));
+    image.src = source;
+});
+
+const loadPicture = (host, readable) => load(host.querySelector('.stil-drawing-picture').getAttribute('href'), readable);
+
+// The size of the image beneath, in pixels, or null when it cannot be shown.
+export async function pictureSize(host) {
+    try {
+        const { naturalWidth, naturalHeight } = await loadPicture(host);
+        return [naturalWidth, naturalHeight];
+    } catch {
+        return null;
+    }
+}
+
+// A part of the image beneath, as a file. A photo stays a JPEG.
+export async function cropPicture(host, x, y, width, height) {
+    const image = await loadPicture(host, true);
+    const canvas = Object.assign(document.createElement('canvas'), { width, height });
+    canvas.getContext('2d').drawImage(image, -x, -y);
+    return fileOf(canvas, /^data:image\/jpeg|\.jpe?g([?#]|$)/i.test(image.src) ? 'image/jpeg' : 'image/webp', 0.95);
+}
+
+const fileOf = (canvas, type, quality) => new Promise((resolve, reject) =>
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('The drawing is too large for an image.')), type, quality));
+
 // The drawing as a file: an SVG with the theme's colors, as they are in light mode, written as
-// plain colors, or an image of it (scale times its size). Returns a Blob, which .NET reads as a
+// plain colors, or an image of it (scale times its size), on the picture when there is one. Returns a Blob, which .NET reads as a
 // stream, so it can be larger than a message.
 export async function exportDrawing(host, markup, type, scale, quality) {
     const root = new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement;
@@ -193,14 +327,19 @@ export async function exportDrawing(host, markup, type, scale, quality) {
 
     const url = URL.createObjectURL(svg);
     try {
-        const image = new Image();
-        image.src = url;
-        await image.decode();
+        const image = await load(url);
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(width * scale);
         canvas.height = Math.round(height * scale);
-        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-        return await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('The drawing is too large for an image.')), type, quality));
+        const context = canvas.getContext('2d');
+        if (type === 'image/jpeg') {
+            // A JPEG has no transparency, and would be black there.
+            context.fillStyle = '#fff';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        if (host.querySelector('.stil-drawing-picture')) context.drawImage(await loadPicture(host, true), 0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        return await fileOf(canvas, type, quality);
     } finally {
         URL.revokeObjectURL(url);
     }

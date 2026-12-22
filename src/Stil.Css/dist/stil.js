@@ -1250,6 +1250,16 @@ export function rotateCropper(stage, degrees = 90) {
     drawCropper(stage);
 }
 
+// What the frame shows of an image that is not turned, in the image's pixels: x, y, width and height.
+export function cropArea(stage) {
+    const state = croppers.get(stage);
+    if (!state) return null;
+    const scale = coverScale(stage, state) * state.zoom;
+    const width = stage.clientWidth / scale;
+    const height = stage.clientHeight / scale;
+    return [(state.image.naturalWidth - width) / 2 - state.x / scale, (state.image.naturalHeight - height) / 2 - state.y / scale, width, height];
+}
+
 export function cropImage(stage, width, height, type = 'image/png', quality = 0.92) {
     const state = croppers.get(stage);
     if (!state) return null;

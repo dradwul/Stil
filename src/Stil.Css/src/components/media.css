@@ -548,6 +548,25 @@
 
 .stil-drawing-svg [data-stil-erased] { opacity: 0.15; }
 
+/* An image is the same in both modes, so what is drawn on it is too. */
+.stil-drawing-image .stil-drawing-svg { color-scheme: light; }
+
+.stil-drawing-svg[data-stil-tool="select"] { cursor: default; }
+
+.stil-drawing-svg[data-stil-tool="select"] [data-stil-shape] { cursor: move; }
+
+.stil-drawing-selection {
+    fill: none;
+    stroke: var(--stil-color-text);
+    stroke-width: 2px;
+    stroke-dasharray: 6 4;
+    pointer-events: none;
+}
+
+.stil-drawing-selection > rect { vector-effect: non-scaling-stroke; }
+
+.stil-drawing-crop { max-width: none; }
+
 .stil-drawing-placeholder {
     position: absolute;
     inset: 0;

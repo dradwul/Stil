@@ -94,6 +94,9 @@
         return string.IsNullOrEmpty(dataUrl) ? null : new StilImageData(dataUrl, width, height);
     }
 
+    /// <summary>What the frame shows of an image that is not turned, in the image's pixels: x, y, width and height.</summary>
+    internal async Task<double[]?> GetAreaAsync() => _module is null ? null : await _module.InvokeAsync<double[]?>("cropArea", _stage);
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (string.IsNullOrEmpty(Source) || _initialized == Source)

@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 namespace Stil.Blazor;
 
 /// <summary>
-/// A drawing from <c>StilDrawingPad</c>: its shapes, in the order they were drawn, in a coordinate
+/// A drawing from <c>StilDrawingPad</c> or <c>StilImageAnnotator</c>: its shapes, in the order they were drawn, in a coordinate
 /// system of its own. It is data, so it can be saved as JSON and changed later.
 /// </summary>
 /// <param name="Width">The width of the drawing, in its own units.</param>
@@ -60,6 +60,11 @@ public sealed record StilDrawing(double Width, double Height, IReadOnlyList<Stil
 // its default, so the properties turn those into the default.
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(StilDrawingStroke), "stroke")]
+[JsonDerivedType(typeof(StilDrawingArrow), "arrow")]
+[JsonDerivedType(typeof(StilDrawingRectangle), "rectangle")]
+[JsonDerivedType(typeof(StilDrawingEllipse), "ellipse")]
+[JsonDerivedType(typeof(StilDrawingText), "text")]
+[JsonDerivedType(typeof(StilDrawingMarker), "marker")]
 public abstract record StilDrawingShape
 {
     // The SVG of each shape, made once. Kept outside the record, since "with" copies fields.
@@ -78,6 +83,20 @@ public abstract record StilDrawingShape
     /// </summary>
     public string Color { get; init => field = value ?? StilDrawingColor.Text; } = StilDrawingColor.Text;
 
+    /// <summary>
+    /// The width of the lines, in the drawing's units; a text and a marker grow with it. A pen's line
+    /// is this wide at normal pressure. The default is 4.
+    /// </summary>
+    public double Size { get; init => field = value > 0 ? value : 4; } = 4;
+
+    /// <summary>The same shape somewhere else.</summary>
+    /// <param name="x">How far to the right, in the drawing's units.</param>
+    /// <param name="y">How far down.</param>
+    public abstract StilDrawingShape Move(double x, double y);
+
+    [JsonIgnore]
+    internal abstract StilDrawingBounds Bounds { get; }
+
     [JsonIgnore]
     internal string Markup => Markups.GetValue(this, static shape => shape.Draw());
 
@@ -88,6 +107,17 @@ public abstract record StilDrawingShape
 
     /// <summary>The shape as SVG elements, with everything in it encoded.</summary>
     private protected abstract string Draw();
+
+    /// <summary>A path in the shape's color, with an edge that shows it on any picture.</summary>
+    private protected string Outline(string path)
+    {
+        string Path(string color, double width) => string.Create(CultureInfo.InvariantCulture,
+            $"<path d=\"{path}\" fill=\"none\" stroke=\"{color}\" stroke-width=\"{width:0.##}\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>");
+        return Path(StilDrawingColor.EdgeOf(Color), Size * 2) + Path(StilDrawingColor.ToCss(Color), Size);
+    }
+
+    // Two decimals, so that a shape that is moved does not collect the errors of the additions.
+    private protected static double Add(double value, double distance) => Math.Round(value + distance, 2);
 }
 
 /// <summary>A point of a stroke, with the pressure of the pen from 0 to 1. A mouse or a finger gives 0.5.</summary>
@@ -97,13 +127,23 @@ public readonly record struct StilDrawingPoint(double X, double Y, double Pressu
 /// <param name="Points">The points of the line. A single point is a dot.</param>
 public sealed record StilDrawingStroke([property: JsonConverter(typeof(StilDrawingPointsConverter))] IReadOnlyList<StilDrawingPoint> Points) : StilDrawingShape
 {
-    /// <summary>The width of the line at normal pressure, in the drawing's units. The default is 4.</summary>
-    public double Size { get; init => field = value > 0 ? value : 4; } = 4;
-
     /// <summary>A wide, see-through line of even width.</summary>
     public bool Highlighter { get; init; }
 
     internal override bool IsValid => Points is { Count: > 0 };
+
+    internal override StilDrawingBounds Bounds
+    {
+        get
+        {
+            var (x, y) = (Points.Min(p => p.X), Points.Min(p => p.Y));
+            return new(x, y, Points.Max(p => p.X) - x, Points.Max(p => p.Y) - y);
+        }
+    }
+
+    /// <inheritdoc />
+    public override StilDrawingShape Move(double x, double y) =>
+        this with { Points = [.. Points.Select(p => p with { X = Add(p.X, x), Y = Add(p.Y, y) })] };
 
     private protected override string Draw()
     {
@@ -177,7 +217,7 @@ public sealed record StilDrawingStroke([property: JsonConverter(typeof(StilDrawi
     private static StilDrawingPoint Middle(StilDrawingPoint a, StilDrawingPoint b) => new((a.X + b.X) / 2, (a.Y + b.Y) / 2);
 }
 
-/// <summary>A color to choose in <c>StilDrawingPad</c>.</summary>
+/// <summary>A color to choose in <c>StilDrawingPad</c> and <c>StilImageAnnotator</c>.</summary>
 /// <param name="Value">A color of the theme (see the constants), or any CSS color.</param>
 /// <param name="Name">What the color is called, for a screen reader and the tooltip.</param>
 public sealed record StilDrawingColor(string Value, string Name)
@@ -199,6 +239,12 @@ public sealed record StilDrawingColor(string Value, string Name)
 
     /// <summary>The theme's info color, blue unless the theme changes it.</summary>
     public const string Info = "info";
+
+    internal const string Light = "#fff";
+    internal const string Dark = "#1f2328";
+
+    /// <summary>The color around a mark on an image: light, or dark around a white mark.</summary>
+    internal static string EdgeOf(string color) => color.ToLowerInvariant() is "#fff" or "#ffffff" or "white" ? Dark : Light;
 
     /// <summary>
     /// The CSS of a color, safe in an attribute. A line in a color of the theme is mixed with the

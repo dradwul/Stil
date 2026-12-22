@@ -23,7 +23,7 @@ public class StilDrawingPadTests
     }
 
     private static Task DrawAsync(IRenderedComponent<StilDrawingPad> cut, params double[] points) =>
-        cut.InvokeAsync(() => cut.Instance.OnStroke("pen", "text", 4, points, true));
+        cut.InvokeAsync(() => cut.Instance.OnDraw("pen", "text", 4, points, true));
 
     private static IElement Button(IRenderedComponent<StilDrawingPad> cut, string name) =>
         cut.FindAll("button").Single(b => (b.GetAttribute("aria-label") ?? b.TextContent.Trim()) == name);
@@ -43,7 +43,7 @@ public class StilDrawingPadTests
         Assert.Equal("Draw here", cut.Find(".stil-drawing-placeholder").TextContent);
         Assert.Equal("Sketch", cut.Find(".stil-drawing").GetAttribute("aria-label"));
 
-        await cut.InvokeAsync(() => cut.Instance.OnStroke("highlighter", "warning", 8, [10, 20, 0.5, 30, 40, 1], true));
+        await cut.InvokeAsync(() => cut.Instance.OnDraw("highlighter", "warning", 8, [10, 20, 0.5, 30, 40, 1], true));
 
         Assert.NotNull(value);
         Assert.Equal((800d, 450d), (value.Width, value.Height));
@@ -64,9 +64,9 @@ public class StilDrawingPadTests
         var cut = context.Render<StilDrawingPad>(parameters => parameters
             .Add(component => component.ValueChanged, (StilDrawing? v) => values.Add(v)));
 
-        await cut.InvokeAsync(() => cut.Instance.OnStroke("pen", "text", 4, [1, 1, 0.5], false));
+        await cut.InvokeAsync(() => cut.Instance.OnDraw("pen", "text", 4, [1, 1, 0.5], false));
         Assert.Empty(values);
-        await cut.InvokeAsync(() => cut.Instance.OnStroke("pen", "text", 4, [2, 2, 0.5], true));
+        await cut.InvokeAsync(() => cut.Instance.OnDraw("pen", "text", 4, [2, 2, 0.5], true));
         await DrawAsync(cut, 9, 9, 0.5);
 
         Assert.Equal(2, values.Count);
@@ -265,7 +265,7 @@ public class StilDrawingPadTests
 
         var json = drawing.ToJson();
 
-        Assert.Equal("""{"width":800,"height":450,"shapes":[{"type":"stroke","points":[1.23,2,0.5,3,4,0.75],"size":2,"id":"a","color":"danger"},{"type":"stroke","points":[5,6,0.5],"size":4,"highlighter":true,"id":"b","color":"#123456"}]}""", json);
+        Assert.Equal("""{"width":800,"height":450,"shapes":[{"type":"stroke","points":[1.23,2,0.5,3,4,0.75],"id":"a","color":"danger","size":2},{"type":"stroke","points":[5,6,0.5],"highlighter":true,"id":"b","color":"#123456","size":4}]}""", json);
         Assert.Equal(json, StilDrawing.FromJson(json).ToJson());
         // The same with the default serializer, as in a web API or a database column.
         Assert.Equal(json, JsonSerializer.Deserialize<StilDrawing>(JsonSerializer.Serialize(drawing))!.ToJson());
