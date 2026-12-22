@@ -1,0 +1,169 @@
+@page "/inspections"
+@inject IStilToastService Toasts
+
+<PageTitle>Inspections · Stil for Blazor</PageTitle>
+
+<div class="stil-mb-4">
+    <h1 class="stil-mb-1">Vehicle inspections</h1>
+    <p class="stil-text-muted stil-mb-0">
+        A van comes back from the road. The damage that is already known is marked; add what is new, on the drawing of the
+        van or on a photo. The report keeps the finished image, and the marks as data, so it can be opened and changed.
+    </p>
+</div>
+
+<div class="stil-grid">
+    <div class="stil-col-lg-8 stil-stack">
+        <section class="stil-card">
+            <h2 class="stil-card-title">Damage</h2>
+            <div class="stil-d-flex stil-flex-wrap stil-gap-3 stil-align-items-end stil-mb-4">
+                <StilSelect @bind-Value="Van" Items="Known.Keys" Label="Van" />
+                <div class="stil-field">
+                    <label class="stil-label" for="photo">A photo instead</label>
+                    <InputFile id="photo" @key="_photoKey" class="stil-input" accept="image/*" OnChange="UsePhotoAsync" />
+                </div>
+                @if (_source != Drawing)
+                {
+                    <StilButton Variant="StilVariant.Secondary" Appearance="StilButtonAppearance.Outline" OnClick="Reset">Back to the drawing</StilButton>
+                }
+            </div>
+            <StilImageAnnotator @ref="_annotator" @bind-Source="_source" @bind-Value="_marks" @bind-Description="_description"
+                                Label="Where is the damage?" Hint="Circle the damage, point at it, or number it." />
+        </section>
+
+        <section class="stil-card">
+            <h2 class="stil-card-title">How did it happen?</h2>
+            <StilDrawingPad @bind-Value="_sketch" Height="360" Label="Sketch of the place" Hint="If it helps. A finger or a pen works best." />
+        </section>
+
+        <div>
+            <StilButton Loading="_saving" Disabled="_marks is null or { Shapes.Count: 0 }" OnClick="SaveAsync">Save the report</StilButton>
+        </div>
+    </div>
+
+    <div class="stil-col-lg-4">
+        <section class="stil-card">
+            <h2 class="stil-card-title">Reports</h2>
+            @if (_reports.Count == 0)
+            {
+                <p class="stil-text-muted stil-mb-0">None yet. The reports you save stay here until you leave the page.</p>
+            }
+            else
+            {
+                <ul class="stil-list">
+                    @foreach (var report in _reports)
+                    {
+                        <li class="stil-list-item" @key="report">
+                            <div class="stil-stack stil-w-100">
+                                <img src="@report.Image.DataUrl" alt="@report.Alt" class="stil-w-100" />
+                                <div>
+                                    <div class="stil-fw-bold">@report.Van</div>
+                                    <div class="stil-text-muted stil-fs-sm">
+                                        @report.Time.ToString("t"), @report.Marks.Shapes.Count @(report.Marks.Shapes.Count == 1 ? "mark" : "marks")@(report.Sketch is null ? "" : ", with a sketch")
+                                    </div>
+                                </div>
+                                <StilButton Size="StilSize.Small" Variant="StilVariant.Secondary" Appearance="StilButtonAppearance.Outline"
+                                            aria-label="@($"Open the report on {report.Van} from {report.Time:t}")" OnClick="() => Open(report)">Open</StilButton>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+</div>
+
+@code {
+    private const string Drawing = "van.svg";
+
+    /// <summary>A saved report: the image to look at, and the marks and the sketch as data.</summary>
+    private sealed record Report(string Van, DateTime Time, string Source, StilDrawing Marks, StilDrawing? Sketch, string? Description, StilImageData Image)
+    {
+        public string Alt => string.IsNullOrWhiteSpace(Description) ? $"{Van} with {Marks.Shapes.Count} marks" : Description;
+    }
+
+    // What the last inspection found, on the drawing of the van (1200 × 640).
+    private static readonly Dictionary<string, (StilDrawing? Marks, string? Description)> Known = new()
+    {
+        ["Van 12 · ABC 123"] = (new(1200, 640,
+        [
+            new StilDrawingEllipse(520, 380, 130, 70) { Color = StilDrawingColor.Danger, Size = 6 },
+            new StilDrawingMarker(520, 380, 1) { Color = StilDrawingColor.Danger, Size = 6 },
+            new StilDrawingArrow(1010, 200, 1040, 330) { Color = StilDrawingColor.Danger, Size = 6 },
+            new StilDrawingText(900, 180, "Cracked light") { Color = StilDrawingColor.Danger, Size = 6 },
+        ]), "A dent low on the side door, and a crack in the front light."),
+        ["Van 14 · DEF 456"] = (null, null),
+        ["Van 21 · GHJ 789"] = (new(1200, 640,
+        [
+            new StilDrawingRectangle(150, 270, 90, 170) { Color = StilDrawingColor.Danger, Size = 6 },
+        ]), "Scratches by the rear light."),
+    };
+
+    private readonly List<Report> _reports = [];
+    private StilImageAnnotator? _annotator;
+    private string? _source;
+    private StilDrawing? _marks;
+    private StilDrawing? _sketch;
+    private string? _description;
+    private bool _saving;
+    private int _photoKey;
+
+    private string Van
+    {
+        get;
+        set
+        {
+            field = value;
+            Reset();
+        }
+    } = Known.Keys.First();
+
+    protected override void OnInitialized() => Reset();
+
+    // The van as the last inspection left it. The file field gets a new key, which empties it.
+    private void Reset()
+    {
+        _source = Drawing;
+        (_marks, _description) = Known[Van];
+        _sketch = null;
+        _photoKey++;
+    }
+
+    private async Task UsePhotoAsync(InputFileChangeEventArgs e)
+    {
+        const int Max = 10_000_000;
+        if (!e.File.ContentType.StartsWith("image/", StringComparison.Ordinal) || e.File.Size > Max)
+        {
+            Toasts.Show("Choose an image of at most 10 MB.", "Not a photo we can use", StilVariant.Danger);
+            return;
+        }
+
+        await using var stream = e.File.OpenReadStream(Max);
+        using var bytes = new MemoryStream();
+        await stream.CopyToAsync(bytes);
+        _source = $"data:{e.File.ContentType};base64,{Convert.ToBase64String(bytes.ToArray())}";
+        (_marks, _description) = (null, null);
+    }
+
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        try
+        {
+            if (await _annotator!.ToImageAsync(maxWidth: 1200, type: "image/jpeg") is { } image)
+            {
+                _reports.Insert(0, new Report(Van, DateTime.Now, _source!, _marks!, _sketch, _description, image));
+                Toasts.Show($"The report on {Van} is saved.", "Saved", StilVariant.Success);
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private void Open(Report report)
+    {
+        Van = report.Van;
+        (_source, _marks, _sketch, _description) = (report.Source, report.Marks, report.Sketch, report.Description);
+    }
+}

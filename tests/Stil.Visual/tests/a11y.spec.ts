@@ -38,6 +38,16 @@ const targets: Target[] = [
         },
     },
     {
+        name: 'demo inspections, a mark chosen and a report saved',
+        open: async (page, mode) => {
+            await openDemo(page, '/inspections', mode);
+            await page.getByRole('button', { name: /^Text: Cracked light/ }).click();
+            await expect(page.getByRole('textbox', { name: 'Text on the image' })).toBeVisible();
+            await page.getByRole('button', { name: 'Save the report' }).click();
+            await expect(page.getByRole('button', { name: /^Open the report on Van 12/ })).toBeVisible();
+        },
+    },
+    {
         name: 'demo orders, new order row being edited',
         open: async (page, mode) => {
             await openDemo(page, '/orders', mode);
