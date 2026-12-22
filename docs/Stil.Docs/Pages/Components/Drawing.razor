@@ -2,7 +2,7 @@
 @using Stil.Docs.Examples.Drawing
 
 <DocsHeader Title="Drawing" Eyebrow="Capture"
-            Description="An area to draw in with a finger, a pen or a mouse. The app gets the drawing as data, and as an image when it wants one." />
+            Description="Draw with a finger, a pen or a mouse, or mark up a photo or a screenshot. The app gets the drawing as data, and as an image when it wants one." />
 
 <h2 id="pad">A sketch</h2>
 <DocExample Type="typeof(Sketch)">
@@ -25,12 +25,29 @@
     </p>
 </DocExample>
 
+<h2 id="image">Marks on an image</h2>
+<DocExample Type="typeof(BugReport)">
+    <p>
+        <code>StilImageAnnotator</code> puts arrows, rectangles, ellipses, texts, numbers and lines by hand on a photo or a
+        screenshot. <strong>Select and move</strong> chooses a shape: drag it, give it another color or width, change its
+        text, or remove it with <kbd>Delete</kbd>. Every mark has a light edge, so it shows on any picture, and the colors
+        are the same in dark mode.
+    </p>
+    <p>
+        <strong>Crop</strong> uses the <a href="components/media">image cropper</a>. The marks stay where they were on the
+        image, and undo brings the rest back. Bind <code>Source</code>, since a crop gives a new image. For another image,
+        set <code>Value</code> to the marks of that image, or to null. An image from another site can be marked, but only
+        saved or cropped when that site allows it (CORS).
+    </p>
+</DocExample>
+
 <h2 id="saving">Saving it</h2>
 <div class="stil-table-responsive" tabindex="0" role="group" aria-labelledby="saving">
     <table class="stil-table">
         <thead><tr><th scope="col">Call</th><th scope="col">Gives</th></tr></thead>
         <tbody>
             <tr><td><code>drawing.ToJson()</code>, <code>StilDrawing.FromJson(json)</code></td><td>The shapes, to change later. Works on the server too.</td></tr>
+            <tr><td><code>annotator.ToImageAsync(maxWidth, type, quality)</code></td><td>A <code>StilImageData</code>: the image with the marks on it, as wide as the image unless you set <code>maxWidth</code>.</td></tr>
             <tr><td><code>drawing.ToSvg(background)</code></td><td>An SVG for a page of the app. The theme's colors stay CSS variables, so it follows dark mode. Works on the server too.</td></tr>
             <tr><td><code>pad.ToSvgAsync(background)</code></td><td>An SVG file for other programs, with the colors of light mode written out.</td></tr>
             <tr><td><code>pad.ToPngAsync(scale, background)</code></td><td>A <code>StilImageData</code>, twice the drawing's size unless you set <code>scale</code>.</td></tr>
@@ -42,6 +59,26 @@
     color is drawn in the text color, so a drawing from a user is safe to show.
 </p>
 
+<h2 id="shapes">The shapes</h2>
+<p>
+    A <code>StilDrawing</code> has a <code>Width</code>, a <code>Height</code> and a list of <code>Shapes</code>, the last
+    one on top. Each has an <code>Id</code>, a <code>Color</code> and a <code>Size</code> (the width of its lines, in the
+    drawing's units), and <code>Move(x, y)</code> gives a moved copy. You can make them in C#, for example to point out what
+    a check found.
+</p>
+<div class="stil-table-responsive" tabindex="0" role="group" aria-labelledby="shapes">
+    <table class="stil-table">
+        <thead><tr><th scope="col">Shape</th><th scope="col">Holds</th></tr></thead>
+        <tbody>
+            <tr><td><code>StilDrawingStroke</code></td><td><code>Points</code> (<code>X</code>, <code>Y</code>, <code>Pressure</code>) and <code>Highlighter</code></td></tr>
+            <tr><td><code>StilDrawingArrow</code></td><td><code>X1</code>, <code>Y1</code>, <code>X2</code>, <code>Y2</code>; it points at the second point</td></tr>
+            <tr><td><code>StilDrawingRectangle</code>, <code>StilDrawingEllipse</code></td><td><code>X</code>, <code>Y</code>, <code>Width</code>, <code>Height</code></td></tr>
+            <tr><td><code>StilDrawingText</code></td><td><code>X</code>, <code>Y</code> (the first line's baseline) and <code>Text</code></td></tr>
+            <tr><td><code>StilDrawingMarker</code></td><td><code>X</code>, <code>Y</code> (the middle) and <code>Number</code></td></tr>
+        </tbody>
+    </table>
+</div>
+
 <h2 id="accessibility">Accessibility</h2>
 <p>
     The tools are buttons with names, and work with the keyboard. Drawing itself needs a pointer, so do not make a drawing
@@ -50,3 +87,4 @@
 
 <h2 id="api">API</h2>
 <ApiTable Type="typeof(StilDrawingPad)" />
+<ApiTable Type="typeof(StilImageAnnotator)" />

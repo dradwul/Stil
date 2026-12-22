@@ -1,0 +1,44 @@
+@* A screenshot marked up for a bug report, sent as one image and as shapes to change later. *@
+<div class="stil-field stil-mb-4">
+    <label class="stil-label" for="own-image">Your own image</label>
+    <InputFile id="own-image" class="stil-input" accept="image/*" OnChange="OpenAsync" />
+</div>
+
+<StilImageAnnotator @ref="_annotator" @bind-Source="_screenshot" @bind-Value="_marks" Label="Screenshot"
+                    Hint="Point out what is wrong." />
+
+<StilButton class="stil-mt-4" OnClick="SendAsync">Send the report</StilButton>
+
+@if (_sent is not null)
+{
+    <figure class="stil-mt-4 stil-mx-0">
+        <img src="@_sent.DataUrl" alt="The screenshot with the marks on it" class="stil-drawing-area stil-w-100" />
+        <figcaption>@_sent.Width × @_sent.Height pixels, @((_sent.Bytes.Length / 1024.0).ToString("N0")) KiB, and @(_marks?.Shapes.Count ?? 0) shapes as data</figcaption>
+    </figure>
+}
+
+@code {
+    private StilImageAnnotator? _annotator;
+    private string? _screenshot = "images/screenshot-orders.svg";
+    private StilImageData? _sent;
+
+    // The report can open with marks already on it, such as those of the last version.
+    private StilDrawing? _marks = new(1200, 750,
+    [
+        new StilDrawingRectangle(200, 340, 490, 56) { Color = StilDrawingColor.Danger, Size = 6 },
+        new StilDrawingMarker(200, 340, 1) { Color = StilDrawingColor.Danger, Size = 6 },
+        new StilDrawingArrow(900, 640, 1000, 470) { Color = StilDrawingColor.Danger, Size = 6 },
+        new StilDrawingText(620, 680, "Less than zero?") { Color = StilDrawingColor.Danger, Size = 6 },
+    ]);
+
+    private async Task OpenAsync(InputFileChangeEventArgs e)
+    {
+        await using var stream = e.File.OpenReadStream(maxAllowedSize: 20_000_000);
+        using var bytes = new MemoryStream();
+        await stream.CopyToAsync(bytes);
+        _marks = null;
+        _screenshot = $"data:{e.File.ContentType};base64,{Convert.ToBase64String(bytes.ToArray())}";
+    }
+
+    private async Task SendAsync() => _sent = await _annotator!.ToImageAsync(maxWidth: 1600, type: "image/jpeg");
+}
