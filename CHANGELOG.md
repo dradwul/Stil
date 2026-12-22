@@ -11,6 +11,14 @@ version could contain breaking changes; they are marked **Breaking**.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-22
+
+Drawing. `StilDrawingPad` is an area to draw in, and `StilImageAnnotator`
+puts arrows, boxes, texts and numbers on a photo or a screenshot. Both give a
+finished image, and the shapes as data to change later. AI assistants now
+also learn which methods a component has. Nothing is renamed or removed:
+`1.6` apps update without changes.
+
 ### Added
 
 - **Stil for Blazor**: `StilDrawingPad`, an area to draw in with a finger, a
@@ -36,6 +44,18 @@ version could contain breaking changes; they are marked **Breaking**.
   `StilDrawingMarker`) can also be made in C#.
 - **Stil for Blazor**: `stil-drawing.js` (under 6 kB gzipped), a script of its
   own that loads with the first drawing, so `stil.js` hardly grows.
+- **Stil.Mcp**: `get_component` also lists the methods to call on a component,
+  such as `ToImageAsync`, with what they take and return.
+- **Docs site**: a "Drawing" page. The API tables list a component's methods
+  too, and `StilComments`, `StilMegaMenuColumn`, `StilPostList`,
+  `StilStatsBand`, `StilTeam` and `StilTestimonials` got the tables they
+  lacked. The demo has an "Inspections" page, where damage on a van is marked
+  on a drawing or a photo.
+
+### Fixed
+
+- **Stil for Blazor**: 19 parameters had no description in the editor and the
+  API tables, most of them the `…Changed` half of a `@bind-…`.
 
 ## [1.6.0] - 2026-12-22
 
@@ -955,7 +975,8 @@ Tagged but not published: the release failed. These changes ship in
 - A documentation site with live examples, API tables and a theme builder.
 - A guide for migrating from Bootstrap.
 
-[Unreleased]: https://github.com/dradwul/Stil/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/dradwul/Stil/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/dradwul/Stil/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/dradwul/Stil/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/dradwul/Stil/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/dradwul/Stil/compare/v1.4.0...v1.4.1

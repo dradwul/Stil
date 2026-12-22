@@ -34,7 +34,7 @@ something usable.
 | 22 | Why Stil?: a docs page on what Stil does differently, with proof for every claim, and when it is not the right choice | ✅ Done (in the READMEs from `1.5.0`) |
 | 23 | Filter and sort builder: filters with AND and OR groups and sorting on several columns, in the data grid, saved and shared as links | ✅ Done (released in `1.5.0`, with the weather detour) |
 | 24 | Maps without a map service: regions colored by data, points and bubbles, in a new package `Stil.Maps` | ✅ Done (released in `1.6.0`) |
-| 25 | Drawing and image annotation: a drawing pad, and arrows, boxes and text on a photo or screenshot | Planned |
+| 25 | Drawing and image annotation: a drawing pad, and arrows, boxes and text on a photo or screenshot | ✅ Done (released in `1.7.0`) |
 | 26 | Forms from JSON: forms as data, validated on both sides, with a generated editor | Planned |
 | 27 | Compare versions: what changed in a text, a JSON document or a record | Planned |
 | 28 | Guided tour: steps that show a new user around an app | Planned |
@@ -48,11 +48,11 @@ A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
 end, so they never keep a phase open.
 
-## Where we are (1.6.0, Phases 0–17 and 19–24, V2.1 and V2.2 done, 18 in part)
+## Where we are (1.7.0, Phases 0–17 and 19–25, V2.1 and V2.2 done, 18 in part)
 
 Every package is published: `Stil`, `Stil.Charts`, `Stil.Maps`,
 `Stil.Markdown`, `Stil.RichText`, `Stil.Mcp` and `Stil.Templates` on
-nuget.org, at `1.6.0` once its tag is pushed, and `stil-css` on npm, still at
+nuget.org, at `1.7.0` once its tag is pushed, and `stil-css` on npm, still at
 `1.4.1` (see the owner tasks). The docs site is hosted at
 <https://dradwul.github.io/Stil/> as static pages rendered by
 `docs/Stil.Docs.Host`, with a sitemap, and as Markdown for AI assistants
@@ -112,7 +112,8 @@ link to check each point, and when it may not be the right choice.
     and PDF viewer.
   - Capture and records: QR codes and barcodes, scanning with the camera or
     a handheld scanner, signature pad, activity log and timeline, chat and
-    comments.
+    comments; a drawing pad and an image annotator, whose drawings are images
+    and data (`StilDrawing`).
   - Boards and workspace: kanban board, command palette, notification
     center, recurring events, resource schedule and Gantt chart.
   - Websites (`Stil.Blazor.Blocks`): page blocks (hero, sections, features,
@@ -121,7 +122,7 @@ link to check each point, and when it may not be the right choice.
     (`StilPageJson`, `StilPage`, a generated `StilBlockEditor`, a site's
     theme and languages); and SEO (`StilSeo`, structured data, a sitemap and
     robots.txt).
-  - 1309 bUnit tests in `Stil.Blazor.Tests`, and a public API baseline that
+  - 1356 bUnit tests in `Stil.Blazor.Tests`, and a public API baseline that
     the build guards.
 - **Stil.Charts:** SVG line, area, bar (also with a line and a second value
   axis), donut, scatter, bubble and sparkline charts, heat maps and gauges
@@ -138,7 +139,8 @@ link to check each point, and when it may not be the right choice.
   and `dotnet new stil-site`, a website whose pages are JSON in a SQLite
   database, with a sitemap and robots.txt.
 - **Docs:** `docs/Stil.Docs`, a documentation site with live examples, API
-  tables and a theme builder. Its search (Ctrl+K or "/") finds every page
+  tables (parameters and methods) and a theme builder. A test fails when a
+  public component has no API table. Its search (Ctrl+K or "/") finds every page
   and the sections of each, and a list of all pages works without
   JavaScript.
 - **Samples:**
@@ -148,8 +150,8 @@ link to check each point, and when it may not be the right choice.
     product site and a blog built only from the page blocks.
   - `samples/Stil.Demo` is an interactive Blazor app with a component
     gallery and an orders CRUD page built on `StilDataGrid`, with a
-    dashboard and the week's delivery weather, and a page with stores on a
-    map.
+    dashboard and the week's delivery weather, a page with stores on a
+    map, and one that marks damage on a van.
 - **Groundwork:** [CONTRIBUTING.md](CONTRIBUTING.md) holds the conventions.
   CI checks the CSS build and contrast, then builds, tests and packs. It also
   tests the templates and runs the axe checks. Playwright screenshot tests run
@@ -2922,7 +2924,7 @@ tasks.
 
 ---
 
-## Phase 25: Drawing and image annotation
+## Phase 25: Drawing and image annotation ✅ Done
 
 Goal: users draw by hand, or mark up a photo or screenshot with arrows,
 boxes, text and freehand (for bug reports, inspections or damage reports),
@@ -2982,14 +2984,24 @@ description is a parameter that the app saves, not a part of `StilDrawing`. The
 pad has the description but no list, since lines by hand need a pointer. Not
 tried with a real screen reader.
 
-### Phase 25.4: Docs and release
+### Phase 25.4: Docs and release ✅ Done
 
-- [ ] A docs page, a demo page, README, CHANGELOG, "Where we are" and a
+- [x] A docs page, a demo page, README, CHANGELOG, "Where we are" and a
   release.
-- [ ] `Stil.Mcp` and the docs' API tables also list a component's public
-  methods, such as `ToImageAsync`; today they list only its parameters.
-- [ ] A test that fails when a public component has no docs page, since both
+- [x] `Stil.Mcp` and the docs' API tables also list a component's public
+  methods, such as `ToImageAsync`; before, they listed only its parameters.
+- [x] A test that fails when a public component has no docs page, since both
   `Stil.Mcp` and `llms.txt` are made from the docs.
+
+Result: the demo's "Inspections" page (`/inspections`) marks damage on a
+drawing of a van or on a photo, and is the first page to run the drawing
+components on Blazor Server. The API tables and `Stil.Mcp` share the list of
+methods (`ApiDocs`), which leaves out those only Stil's scripts call. The new
+project `Stil.Docs.Tests` found six components without an API table and 19
+parameters without a description; all are fixed. CI was red on `1.6.0` for a
+test of the grid's groups that clicked before the grid was done, about once in
+5,000 runs; the test now waits. Released as `1.7.0`: the 235 lines of public
+API moved to `PublicAPI.Shipped.txt`, and the tag is among the owner tasks.
 
 ---
 
@@ -3365,10 +3377,13 @@ These need the repository or package owner.
   `NPM_TOKEN`, and run the npm workflow with the latest tag.
 - [ ] Update the visual baseline of the demo's orders page (`npm run
   test:update` in `tests/Stil.Visual`): it shows the delivery weather, and
-  the menu has "Order views" and "Stores".
-- [ ] Push the `v1.6.0` tag, after CI passes on `main` (the MCP tests and
-  the axe checks of the maps run only there). It is the first release of
-  `Stil.Maps`; the trusted publishing pattern `Stil*` covers it.
+  the menu has "Order views", "Stores" and "Inspections".
+- [x] Push the `v1.6.0` tag (2026-12-22): `release.yml` published the seven
+  NuGet packages, `Stil.Maps` among them for the first time.
+- [ ] Push the `v1.7.0` tag, after CI passes on `main` (the MCP tests and
+  the axe checks of the drawing pages run only there).
+- [ ] Try the drawing pad and the image annotator with a real pen, on a
+  phone and with a screen reader.
 
 ## CSS backlog (no phase yet)
 

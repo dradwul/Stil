@@ -27,7 +27,7 @@ Its home page asks whether you build with plain HTML or with Blazor, every examp
 HTML, and each component page says whether it works with Stil CSS alone.
 For AI assistants, the docs are also Markdown: [`llms.txt`](https://dradwul.github.io/Stil/llms.txt)
 lists every page, and [`llms-full.txt`](https://dradwul.github.io/Stil/llms-full.txt) holds them all
-in one file. `Stil.Mcp` is an MCP server that gives assistants Stil's components, parameters, classes, tokens and
+in one file. `Stil.Mcp` is an MCP server that gives assistants Stil's components, parameters, methods, classes, tokens and
 examples ([`src/Stil.Mcp`](src/Stil.Mcp/README.md)). The docs page
 [AI assistants](https://dradwul.github.io/Stil/ai-assistants) shows how to use both.
 
@@ -42,7 +42,7 @@ Choosing a UI library? [Why Stil?](https://dradwul.github.io/Stil/why-stil)
 says what Stil does differently, with a link to check each point, and when it
 may not be the right choice.
 
-> **Status:** stable (`1.6`). Class names, token names and component APIs
+> **Status:** stable (`1.7`). Class names, token names and component APIs
 > change only in a major version ([Semantic Versioning](https://semver.org/));
 > CI checks the public .NET API against a baseline. Coming from a `0.1`
 > preview? The [migration notes](MIGRATING-TO-1.0.md) list every rename. See
@@ -132,8 +132,8 @@ templates/           dotnet new stil-app (Stil.Templates) and its test script
 docs/Stil.Docs/      Documentation site: its pages, examples and theme builder (WebAssembly)
 docs/Stil.Docs.Host/ The docs site's server: renders each page first, exported to GitHub Pages
 samples/Stil.Html/   Plain-HTML showcase of every CSS class, an admin page and a product site built with Stil
-samples/Stil.Demo/   Blazor web app: gallery, orders with a dashboard, stores on a map, budget, check-in, task board, rooms, a project plan and files
-tests/               bUnit tests (Stil.Blazor.Tests, Stil.Charts.Tests, Stil.Maps.Tests, Stil.Markdown.Tests, Stil.RichText.Tests), MCP tests (Stil.Mcp.Tests) and Playwright tests (Stil.Visual)
+samples/Stil.Demo/   Blazor web app: gallery, orders with a dashboard, stores on a map, budget, check-in, vehicle inspections with a drawing, task board, rooms, a project plan and files
+tests/               bUnit tests (Stil.Blazor.Tests, Stil.Charts.Tests, Stil.Maps.Tests, Stil.Markdown.Tests, Stil.RichText.Tests), docs tests (Stil.Docs.Tests), MCP tests (Stil.Mcp.Tests) and Playwright tests (Stil.Visual)
 tools/               CI checks (WCAG contrast, size budget), update-public-api.mjs, and the scripts for map data
 CHANGELOG.md         Changes in every package
 CONTRIBUTING.md      Naming rules, scope model, browser support, workflow, the public API

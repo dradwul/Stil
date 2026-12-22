@@ -25,7 +25,7 @@ run next to Bootstrap, Tailwind or your own CSS without clashing. If you are
 coming from Bootstrap, see the [migration guide](MIGRATING-FROM-BOOTSTRAP.md)
 (also on the [docs site](https://dradwul.github.io/Stil/css/from-bootstrap)).
 
-> **Status:** stable (`1.6`). Class names, token names and the `stil.js`
+> **Status:** stable (`1.7`). Class names, token names and the `stil.js`
 > API ([listed on the docs site](https://dradwul.github.io/Stil/css/javascript)) change only in a major version
 > ([Semantic Versioning](https://semver.org/)). See the
 > [roadmap](../../ROADMAP.md).
@@ -41,7 +41,7 @@ Use one of these options:
 - **CDN:** jsDelivr serves the files from a release tag:
 
   ```html
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dradwul/Stil@v1.6.0/src/Stil.Css/dist/stil.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dradwul/Stil@v1.7.0/src/Stil.Css/dist/stil.min.css" />
   ```
 
 - **npm:** `npm install stil-css`, then import `stil-css` (the stylesheet),

@@ -21,7 +21,7 @@
 <p>
     The server runs locally and talks to the assistant over stdio. It reads nothing from your project, sends nothing
     anywhere and changes no files. There is nothing to install but the .NET 10 SDK: the assistant starts it with
-    <code>dnx</code>, which fetches the package from nuget.org the first time. Write <code>Stil.Mcp@@1.6.0</code>
+    <code>dnx</code>, which fetches the package from nuget.org the first time. Write <code>Stil.Mcp@@1.7.0</code>
     instead of <code>Stil.Mcp</code> to pin a version.
 </p>
 <StilAlert Variant="StilVariant.Info" Subtle Title="On a work computer">
@@ -86,7 +86,7 @@
     private static readonly (string Tool, string Answer)[] Tools =
     [
         ("list_components", "Every component, grouped by docs page, optionally for one package."),
-        ("get_component", "A component's package, namespace, parameters, enum values, docs page and examples."),
+        ("get_component", "A component's package, namespace, parameters, methods, enum values, docs page and examples."),
         ("get_type", "An enum's values, or the members of an option, model or service."),
         ("search", "Components, types, docs pages, CSS classes and tokens that match a word."),
         ("list_css_classes", "The class families, or every class with a prefix such as stil-btn."),

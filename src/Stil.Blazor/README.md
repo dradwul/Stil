@@ -9,7 +9,7 @@ and theme both with the same `--stil-*` tokens.
 [Why Stil?](https://dradwul.github.io/Stil/why-stil) says what it does
 differently, and when it may not be the right choice.
 
-> **Status:** stable (`1.6`). Requires .NET 10. The API changes only in a
+> **Status:** stable (`1.7`). Requires .NET 10. The API changes only in a
 > major version ([Semantic Versioning](https://semver.org/)), except the
 > components marked *experimental* below. Coming from a `0.1` preview? See the
 > [migration notes](https://github.com/dradwul/Stil/blob/main/MIGRATING-TO-1.0.md).

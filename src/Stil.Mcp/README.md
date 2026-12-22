@@ -6,7 +6,7 @@ Copilot and Cursor can ask it about Stil, so the code they write uses Stil's rea
 components, parameters and classes instead of guesses or Bootstrap.
 
 - **What it knows:**
-  - every component and its parameters (types, defaults, descriptions and the values of the enums they take);
+  - every component and its parameters (types, defaults, descriptions and the values of the enums they take), and the methods to call on it;
   - the other public types, such as `StilVariant`, `StilTheme` and `IStilDialogService`;
   - every CSS class and `--stil-*` token;
   - the docs site's examples;
@@ -23,7 +23,7 @@ components, parameters and classes instead of guesses or Bootstrap.
 ## Add it to your assistant
 
 The server is started with `dnx Stil.Mcp --yes`, which fetches the package from
-nuget.org the first time. Add `@1.6.0` to the package ID to pin a version. The
+nuget.org the first time. Add `@1.7.0` to the package ID to pin a version. The
 docs page [AI assistants](https://dradwul.github.io/Stil/ai-assistants) has the
 same setup, and tips.
 
@@ -70,7 +70,7 @@ claude mcp add stil -- dnx Stil.Mcp --yes
 | Tool | What it answers |
 | --- | --- |
 | `list_components` | Every component, grouped by docs page, optionally for one package. |
-| `get_component` | A component's package, namespace, parameters, enum values, docs page and examples. |
+| `get_component` | A component's package, namespace, parameters, methods, enum values, docs page and examples. |
 | `get_type` | An enum's values, or the members of an option, model or service. |
 | `search` | Components, types, docs pages, CSS classes and tokens that match a word. |
 | `list_css_classes` | The class families, or every class with a prefix such as `stil-btn`. |
