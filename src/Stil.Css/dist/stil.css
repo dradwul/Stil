@@ -4555,6 +4555,7 @@
     height: var(--_size);
     background-color: currentColor;
     border-radius: 50%;
+    flex: none;
   }
 
   .stil-drawing-area {
@@ -4609,6 +4610,30 @@
 
   .stil-drawing-crop {
     max-width: none;
+  }
+
+  .stil-drawing-body {
+    align-items: start;
+    gap: var(--stil-space-3);
+    flex-wrap: wrap;
+    display: flex;
+  }
+
+  .stil-drawing-body > .stil-drawing-area {
+    flex: 999 26rem;
+    min-width: 0;
+  }
+
+  .stil-drawing-marks {
+    gap: var(--stil-space-2);
+    flex: 11rem;
+    min-width: 0;
+    display: grid;
+  }
+
+  .stil-drawing-list {
+    max-height: 16rem;
+    overflow-y: auto;
   }
 
   .stil-drawing-placeholder {

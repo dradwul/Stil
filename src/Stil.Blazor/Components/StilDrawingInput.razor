@@ -37,6 +37,17 @@
     [Parameter]
     public IReadOnlyList<double> Sizes { get; set; } = DefaultSizes;
 
+    /// <summary>
+    /// What the drawing shows, for those who cannot see it: its text alternative on the page. With
+    /// @bind-Description the user writes it, in a field below the drawing. Save it with the drawing.
+    /// </summary>
+    [Parameter]
+    public string? Description { get; set; }
+
+    /// <summary>Raised when the user changes the description. Set by @bind-Description.</summary>
+    [Parameter]
+    public EventCallback<string?> DescriptionChanged { get; set; }
+
     /// <summary>The tools, in the order of their buttons. The first one is chosen at the start.</summary>
     private protected abstract IReadOnlyList<StilDrawingTool> Tools { get; }
 
@@ -69,10 +80,10 @@
 
     private bool Highlighting => Tool == StilDrawingTool.Highlighter;
 
-    private IReadOnlyList<StilDrawingColor> Palette => Colors is { Count: > 0 } colors ? colors : DefaultColors;
+    private protected IReadOnlyList<StilDrawingColor> Palette => Colors is { Count: > 0 } colors ? colors : DefaultColors;
 
     // The pen and the highlighter remember a color each: yellow is a good highlighter, and a poor pen.
-    private string CurrentColor
+    private protected string CurrentColor
     {
         get
         {
@@ -85,16 +96,27 @@
     // The middle one until the user chooses.
     private int SizeIndex => Math.Min(_size ?? (Sizes.Count - 1) / 2, Sizes.Count - 1);
 
+    private protected double CurrentSize => SizeOf(SizeIndex);
+
     private double SizeOf(int index) => Math.Round(Sizes[index] * Unit, 2);
 
     /// <summary>The frame around the tools and the drawing, which the script listens on.</summary>
     private protected RenderFragment Frame(RenderFragment content) =>
-        @<StilField Label="@Label" Hint="@Hint" InputId="@InputId" Messages="@Messages" Class="@FieldClass" Style="@FieldStyle">
+        @<text>
+        <StilField Label="@Label" Hint="@Hint" InputId="@InputId" Messages="@Messages" Class="@FieldClass" Style="@FieldStyle">
             <div @ref="_host" class="stil-drawing" tabindex="-1" role="group" aria-label="@(Label ?? Localize(null, "Drawing.Drawing"))"
                  data-stil-invalid="@(Messages.Count > 0 ? "" : null)">
                 @content
             </div>
-        </StilField>;
+        </StilField>
+        @if (DescriptionChanged.HasDelegate)
+        {
+            <StilField Label="@Localize(null, "Drawing.Description")" Hint="@Localize(null, "Drawing.DescriptionHint")" InputId="@($"{InputId}-description")" Class="stil-mt-3">
+                <input id="@($"{InputId}-description")" class="stil-input" value="@Description" disabled="@Disabled" aria-describedby="@($"{InputId}-description-hint")"
+                       @onchange="e => DescriptionChanged.InvokeAsync(e.Value?.ToString())" />
+            </StilField>
+        }
+        </text>;
 
     /// <summary>The buttons above the drawing.</summary>
     private protected RenderFragment Toolbar(RenderFragment? more = null) =>
@@ -139,8 +161,8 @@
     /// <summary>The shapes, on the picture when there is one.</summary>
     private protected RenderFragment Canvas(string label) =>
         @<svg id="@InputId" class="stil-drawing-svg" viewBox="@($"0 0 {N(DrawingWidth)} {N(DrawingHeight)}")" role="img" aria-describedby="@DescribedBy"
-              aria-label="@label" data-stil-disabled="@(Locked ? "" : null)"
-              data-stil-tool="@Tool.ToString().ToLowerInvariant()" data-stil-size="@N(SizeOf(SizeIndex))" data-stil-color="@CurrentColor"
+              aria-label="@(string.IsNullOrWhiteSpace(Description) ? label : Description)" data-stil-disabled="@(Locked ? "" : null)"
+              data-stil-tool="@Tool.ToString().ToLowerInvariant()" data-stil-size="@N(CurrentSize)" data-stil-color="@CurrentColor"
               data-stil-stroke="@StilDrawingColor.ToCss(CurrentColor, Highlighting)" data-stil-edge="@StilDrawingColor.EdgeOf(CurrentColor)">
             @if (!string.IsNullOrEmpty(Picture))
             {
@@ -389,7 +411,7 @@
 
     private async Task<IJSObjectReference> ModuleAsync() => _module ??= await JS.InvokeAsync<IJSObjectReference>("import", ModulePath);
 
-    private string NameOf(StilDrawingTool tool) => Localize(null, $"Drawing.{tool}");
+    private protected string NameOf(StilDrawingTool tool) => Localize(null, $"Drawing.{tool}");
 
     private static string IconOf(StilDrawingTool tool) => tool switch
     {

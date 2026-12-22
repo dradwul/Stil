@@ -178,7 +178,20 @@
     "MarksFormat": "Kuva, merkintöjä: {0}",
     "NoImage": "Ei vielä kuvaa",
     "ImageFailed": "Kuvaa ei voitu näyttää.",
-    "TextLabel": "Teksti kuvassa"
+    "TextLabel": "Teksti kuvassa",
+    "Line": "Viiva",
+    "Marks": "Merkinnät",
+    "Add": "Lisää keskelle",
+    "Move": "Siirrä",
+    "Resize": "Muuta kokoa",
+    "Left": "Vasemmalle",
+    "Up": "Ylös",
+    "Down": "Alas",
+    "Right": "Oikealle",
+    "PlaceStatusFormat": "{0} % vasemmalta, {1} % ylhäältä",
+    "SizeStatusFormat": "Leveys {0} %, korkeus {1} %",
+    "Description": "Kuvaus",
+    "DescriptionHint": "Mitä siinä näkyy, niille jotka eivät näe sitä."
   },
   "Chat": {
     "Conversation": "Keskustelu",

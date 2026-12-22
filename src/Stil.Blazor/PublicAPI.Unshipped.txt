@@ -3,6 +3,10 @@ Stil.Blazor.Components.StilDrawingInput
 Stil.Blazor.Components.StilDrawingInput.ClearAsync() -> System.Threading.Tasks.Task!
 Stil.Blazor.Components.StilDrawingInput.Colors.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.StilDrawingColor!>?
 Stil.Blazor.Components.StilDrawingInput.Colors.set -> void
+Stil.Blazor.Components.StilDrawingInput.Description.get -> string?
+Stil.Blazor.Components.StilDrawingInput.Description.set -> void
+Stil.Blazor.Components.StilDrawingInput.DescriptionChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string?>
+Stil.Blazor.Components.StilDrawingInput.DescriptionChanged.set -> void
 Stil.Blazor.Components.StilDrawingInput.OnDraw(string! tool, string! color, double size, double[]! points, bool last) -> System.Threading.Tasks.Task!
 Stil.Blazor.Components.StilDrawingInput.OnErase(string![]! ids) -> System.Threading.Tasks.Task!
 Stil.Blazor.Components.StilDrawingInput.OnRedo() -> System.Threading.Tasks.Task!
@@ -27,6 +31,7 @@ Stil.Blazor.Components.StilImageAnnotator.AllowCrop.get -> bool
 Stil.Blazor.Components.StilImageAnnotator.AllowCrop.set -> void
 Stil.Blazor.Components.StilImageAnnotator.OnDelete() -> System.Threading.Tasks.Task!
 Stil.Blazor.Components.StilImageAnnotator.OnMove(string! id, double x, double y) -> System.Threading.Tasks.Task!
+Stil.Blazor.Components.StilImageAnnotator.OnNudge(int x, int y, bool resize) -> System.Threading.Tasks.Task!
 Stil.Blazor.Components.StilImageAnnotator.OnSelect(string? id) -> void
 Stil.Blazor.Components.StilImageAnnotator.Placeholder.get -> string?
 Stil.Blazor.Components.StilImageAnnotator.Placeholder.set -> void
@@ -46,7 +51,7 @@ Stil.Blazor.StilDrawing.Shapes.get -> System.Collections.Generic.IReadOnlyList<S
 Stil.Blazor.StilDrawing.Shapes.init -> void
 Stil.Blazor.StilDrawing.StilDrawing(double Width, double Height, System.Collections.Generic.IReadOnlyList<Stil.Blazor.StilDrawingShape!>! Shapes) -> void
 Stil.Blazor.StilDrawing.ToJson() -> string!
-Stil.Blazor.StilDrawing.ToSvg(string? background = null) -> string!
+Stil.Blazor.StilDrawing.ToSvg(string? background = null, string? description = null) -> string!
 Stil.Blazor.StilDrawing.Width.get -> double
 Stil.Blazor.StilDrawing.Width.init -> void
 Stil.Blazor.StilDrawingArrow

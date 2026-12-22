@@ -62,5 +62,5 @@
 
     private async Task<byte[]?> ExportAsync(string type, string? background, double scale) => Shapes.Count == 0
         ? null
-        : await FileAsync("exportDrawing", new StilDrawing(DrawingWidth, DrawingHeight, Shapes).ToSvg(background), type, scale, 1);
+        : await FileAsync("exportDrawing", new StilDrawing(DrawingWidth, DrawingHeight, Shapes).ToSvg(background, Description), type, scale, 1);
 }

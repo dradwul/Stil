@@ -26,23 +26,63 @@
         @Toolbar(MoreTools)
     }
     @* Hidden, not removed, while cropping: the script listens on it. *@
-    <div class="stil-drawing-area stil-drawing-image" hidden="@_cropping">
-        @Canvas(string.IsNullOrEmpty(Picture) ? Localize(null, "Drawing.NoImage") : Shapes.Count == 0 ? Localize(null, "Drawing.Image")
-            : string.Format(System.Globalization.CultureInfo.CurrentCulture, Localize(null, "Drawing.MarksFormat"), Shapes.Count))
-        @if (string.IsNullOrEmpty(Picture))
+    <div class="stil-drawing-body">
+        <div class="stil-drawing-area stil-drawing-image" hidden="@_cropping">
+            @Canvas(string.IsNullOrEmpty(Picture) ? Localize(null, "Drawing.NoImage") : Shapes.Count == 0 ? Localize(null, "Drawing.Image")
+                : string.Format(System.Globalization.CultureInfo.CurrentCulture, Localize(null, "Drawing.MarksFormat"), Shapes.Count))
+            @if (string.IsNullOrEmpty(Picture))
+            {
+                <span class="stil-drawing-placeholder" aria-hidden="true">@Localize(Placeholder, "Drawing.NoImage")</span>
+            }
+            else if (_failed)
+            {
+                <span class="stil-drawing-placeholder" role="alert">@Localize(null, "Drawing.ImageFailed")</span>
+            }
+        </div>
+        @if (!_cropping && !string.IsNullOrEmpty(Picture))
         {
-            <span class="stil-drawing-placeholder" aria-hidden="true">@Localize(Placeholder, "Drawing.NoImage")</span>
-        }
-        else if (_failed)
-        {
-            <span class="stil-drawing-placeholder" role="alert">@Localize(null, "Drawing.ImageFailed")</span>
+            @* The marks as a list: what the mouse does on the image can be done here with the keyboard. *@
+            <div class="stil-drawing-marks" role="group" aria-label="@Localize(null, "Drawing.Marks")">
+                <StilButton Size="StilSize.Small" Variant="StilVariant.Secondary" Appearance="StilButtonAppearance.Outline" Disabled="@(Locked || !CanAdd)"
+                            OnClick="AddInMiddleAsync"><StilIcon Name="@StilIcons.Plus" />@Localize(null, "Drawing.Add")</StilButton>
+                @if (Shapes.Count > 0)
+                {
+                    <ul class="stil-drawing-list stil-list-unstyled">
+                        @foreach (var shape in Shapes)
+                        {
+                            <li @key="shape.Id">
+                                <StilButton Size="StilSize.Small" Variant="StilVariant.Secondary" Appearance="StilButtonAppearance.Ghost" Disabled="Locked" Pressed="shape.Id == SelectedId"
+                                            class="stil-w-100 stil-justify-content-start" OnClick="() => SelectInList(shape.Id)">
+                                    <span class="stil-drawing-dot" style="@($"--_size: 10px; color: {StilDrawingColor.ToCss(shape.Color)}")"></span>
+                                    <span class="stil-text-truncate">@DescribeShape(shape)<span class="stil-visually-hidden">@ColorName(shape)</span></span>
+                                </StilButton>
+                            </li>
+                        }
+                    </ul>
+                }
+                @if (Selected is { } selected)
+                {
+                    <div class="stil-drawing-group" role="group" aria-label="@Localize(null, _resizing ? "Drawing.Resize" : "Drawing.Move")">
+                        @IconButton("Left", "M15 5l-7 7 7 7", false, () => NudgeAsync(-1, 0, _resizing))
+                        @IconButton("Up", "M5 15l7-7 7 7", false, () => NudgeAsync(0, -1, _resizing))
+                        @IconButton("Down", "M5 9l7 7 7-7", false, () => NudgeAsync(0, 1, _resizing))
+                        @IconButton("Right", "M9 5l7 7-7 7", false, () => NudgeAsync(1, 0, _resizing))
+                        @if (selected.Stretch(0, 0) is not null)
+                        {
+                            <StilButton Size="StilSize.Small" Variant="StilVariant.Secondary" Appearance="StilButtonAppearance.Ghost" Disabled="Locked"
+                                        Pressed="_resizing" OnClick="() => _resizing = !_resizing">@Localize(null, "Drawing.Resize")</StilButton>
+                        }
+                    </div>
+                }
+                @if (Selected is StilDrawingText text)
+                {
+                    <textarea @key="text.Id" class="stil-input stil-drawing-text" rows="2" aria-label="@Localize(null, "Drawing.TextLabel")" disabled="@Locked"
+                              value="@(string.IsNullOrWhiteSpace(_text) ? _text : text.Text)" @oninput="e => OnTextAsync(text, e.Value?.ToString())" @onchange="() => OnTextDoneAsync(text)"></textarea>
+                }
+                <span class="stil-visually-hidden" role="status">@_status</span>
+            </div>
         }
     </div>
-    @if (!_cropping && Selected is StilDrawingText text)
-    {
-        <textarea @key="text.Id" class="stil-input stil-drawing-text" rows="2" aria-label="@Localize(null, "Drawing.TextLabel")" disabled="@Locked"
-                  value="@(string.IsNullOrWhiteSpace(_text) ? _text : text.Text)" @oninput="e => OnTextAsync(text, e.Value?.ToString())" @onchange="() => OnTextDoneAsync(text)"></textarea>
-    }
 </text>)
 
 @code {
@@ -63,6 +103,9 @@
     private bool _busy;
     private bool _failed;
     private bool _focusText;
+    private bool _resizing;
+    private int? _focusItem;
+    private string? _status;
 
     /// <summary>The image to mark up: a URL or a data URL (for example from StilCameraCapture or an uploaded file).</summary>
     [Parameter, EditorRequired]
@@ -169,6 +212,12 @@
             _focusText = false;
             await CallAsync<object?>("focusText");
         }
+
+        if (_focusItem is { } index)
+        {
+            _focusItem = null;
+            await CallAsync<object?>("focusItem", index);
+        }
     }
 
     private protected override StilDrawingShape? Create(StilDrawingTool tool, StilDrawingPoint[] points)
@@ -190,6 +239,7 @@
     {
         if (shape is not StilDrawingText)
         {
+            Select(null);
             await base.AddAsync(shape);
             return;
         }
@@ -207,7 +257,72 @@
     {
         SelectedId = id;
         _text = (Selected as StilDrawingText)?.Text;
+        _resizing = false;
+        _status = null;
     }
+
+    private void SelectInList(string id)
+    {
+        ChooseTool(StilDrawingTool.Select);
+        Select(id);
+    }
+
+    private bool CanAdd => Tool is StilDrawingTool.Arrow or StilDrawingTool.Rectangle or StilDrawingTool.Ellipse or StilDrawingTool.Text or StilDrawingTool.Marker;
+
+    // Without a pointer: the shape of the chosen tool, to move and resize from there.
+    private async Task AddInMiddleAsync()
+    {
+        // Several in a row do not hide each other.
+        var offset = Shapes.Count % 6 * 20;
+        StilDrawingPoint At(double x, double y) => new(Math.Round(DrawingWidth / 2 + (x + offset) * Unit, 1), Math.Round(DrawingHeight / 2 + (y + offset) * Unit, 1));
+        var points = Tool is StilDrawingTool.Text or StilDrawingTool.Marker ? new[] { At(0, 0) } : [At(-80, 50), At(80, -50)];
+        if (!Locked && CanAdd && Create(Tool, points) is { } shape)
+        {
+            await AddAsync(shape with { Color = CurrentColor, Size = CurrentSize });
+            Select(Shapes[^1].Id);
+        }
+    }
+
+    private string DescribeShape(StilDrawingShape shape) => shape switch
+    {
+        StilDrawingArrow => NameOf(StilDrawingTool.Arrow),
+        StilDrawingRectangle => NameOf(StilDrawingTool.Rectangle),
+        StilDrawingEllipse => NameOf(StilDrawingTool.Ellipse),
+        StilDrawingText text => $"{NameOf(StilDrawingTool.Text)}: {text.Text}",
+        StilDrawingMarker marker => $"{NameOf(StilDrawingTool.Marker)} {marker.Number}",
+        StilDrawingStroke { Highlighter: true } => NameOf(StilDrawingTool.Highlighter),
+        _ => Localize(null, "Drawing.Line")
+    };
+
+    private string? ColorName(StilDrawingShape shape) => Palette.FirstOrDefault(c => c.Value == shape.Color) is { } color ? $", {color.Name}" : null;
+
+    /// <summary>Called by stil-drawing.js for the arrow keys: a step that way, or with Shift another size.</summary>
+    [JSInvokable, System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public async Task OnNudge(int x, int y, bool resize)
+    {
+        await NudgeAsync(x, y, resize || _resizing);
+        StateHasChanged();
+    }
+
+    private async Task NudgeAsync(int x, int y, bool resize)
+    {
+        // A hundredth of the longer side.
+        var step = 8 * Unit;
+        if (Locked || Selected is not { } shape || (resize ? shape.Stretch(x * step, y * step) : shape.Move(x * step, y * step)) is not { } changed
+            || !changed.Bounds.IsIn(DrawingWidth, DrawingHeight))
+        {
+            return;
+        }
+
+        await ReplaceAsync(changed, (resize ? "size " : "move ") + shape.Id);
+        var bounds = changed.Bounds;
+        _status = resize
+            ? Percent("Drawing.SizeStatusFormat", bounds.Width, bounds.Height)
+            : Percent("Drawing.PlaceStatusFormat", bounds.X, bounds.Y);
+    }
+
+    private string Percent(string key, double x, double y) => string.Format(System.Globalization.CultureInfo.CurrentCulture, Localize(null, key),
+        Math.Round(100 * x / DrawingWidth), Math.Round(100 * y / DrawingHeight));
 
     /// <summary>Called by stil-drawing.js when the user chooses a shape, or none.</summary>
     [JSInvokable, System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
@@ -239,7 +354,18 @@
         StateHasChanged();
     }
 
-    private Task DeleteAsync() => SelectedId is { } id ? RemoveAsync([id]) : Task.CompletedTask;
+    private Task DeleteAsync()
+    {
+        if (Locked || Selected is not { } shape)
+        {
+            return Task.CompletedTask;
+        }
+
+        // The button that had focus goes away, or cannot be used any more, so focus goes to the next mark.
+        _focusItem = Shapes.TakeWhile(s => s != shape).Count();
+        Select(null);
+        return RemoveAsync([shape.Id]);
+    }
 
     private Task OnTextAsync(StilDrawingText text, string? value)
     {

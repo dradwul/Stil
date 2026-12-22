@@ -37,10 +37,12 @@ public sealed record StilDrawing(double Width, double Height, IReadOnlyList<Stil
     /// them, and <c>StilDrawingPad.ToSvgAsync</c> writes them as plain colors.
     /// </summary>
     /// <param name="background">A CSS color behind the drawing. The default is none.</param>
-    public string ToSvg(string? background = null)
+    /// <param name="description">What the drawing shows, for those who cannot see it.</param>
+    public string ToSvg(string? background = null, string? description = null)
     {
         var svg = new StringBuilder();
-        svg.Append(CultureInfo.InvariantCulture, $"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {Width:0.##} {Height:0.##}\">");
+        svg.Append(CultureInfo.InvariantCulture, $"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {Width:0.##} {Height:0.##}\"");
+        svg.Append(string.IsNullOrWhiteSpace(description) ? ">" : $" role=\"img\"><title>{StilDrawingText.Encode(description)}</title>");
         if (background is not null)
         {
             svg.Append($"<rect width=\"100%\" height=\"100%\" fill=\"{StilDrawingColor.ToCss(background)}\"/>");
@@ -93,6 +95,9 @@ public abstract record StilDrawingShape
     /// <param name="x">How far to the right, in the drawing's units.</param>
     /// <param name="y">How far down.</param>
     public abstract StilDrawingShape Move(double x, double y);
+
+    /// <summary>The same shape with its far corner somewhere else, or null for a shape that has none.</summary>
+    internal virtual StilDrawingShape? Stretch(double x, double y) => null;
 
     [JsonIgnore]
     internal abstract StilDrawingBounds Bounds { get; }

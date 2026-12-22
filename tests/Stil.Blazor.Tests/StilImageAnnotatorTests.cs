@@ -23,6 +23,7 @@ public class StilImageAnnotatorTests
         _module.SetupVoid("initDrawing", _ => true).SetVoidResult();
         _module.Setup<object?>("markShape", _ => true).SetResult(null);
         _module.Setup<object?>("focusText", _ => true).SetResult(null);
+        _module.Setup<object?>("focusItem", _ => true).SetResult(null);
         _module.Setup<double[]?>("pictureSize", _ => true).SetResult([1600, 1200]);
         var stil = _context.JSInterop.SetupModule("./_content/Stil/stil.js");
         stil.SetupVoid("initCropper", _ => true).SetVoidResult();
@@ -142,6 +143,131 @@ public class StilImageAnnotatorTests
         Assert.Single(_value.Shapes);
         Button(cut, "Undo").Click();
         Assert.Equal(["a", "b"], _value.Shapes.Select(s => s.Id));
+    }
+
+    [Fact]
+    public async Task TheMarksAreAListToChooseFrom()
+    {
+        var cut = Render(new StilDrawing(1600, 1200,
+        [
+            new StilDrawingArrow(0, 0, 9, 9) { Id = "a", Color = "danger" }, new StilDrawingText(10, 50, "<Dent>") { Id = "b", Color = "#abc" },
+            new StilDrawingMarker(5, 5, 7) { Id = "c", Color = "success" }, new StilDrawingStroke([new(1, 1)]) { Id = "d", Color = "info" },
+            new StilDrawingStroke([new(1, 1)]) { Id = "e", Color = "warning", Highlighter = true },
+        ]));
+        List<IElement> Items() => [.. cut.FindAll(".stil-drawing-list button")];
+
+        Assert.Equal(["Arrow, Red", "Text: <Dent>", "Number 7, Green", "Line, Blue", "Highlighter, Yellow"], Items().Select(i => i.TextContent.Trim()));
+        Assert.Empty(cut.FindAll("textarea"));
+
+        Items()[1].Click();
+
+        Assert.Equal(["false", "true", "false", "false", "false"], Items().Select(i => i.GetAttribute("aria-pressed")));
+        Assert.Equal("b", _module.Invocations["markShape"][^1].Arguments[1]);
+        cut.Find("textarea").Input("Scratch");
+        Assert.Equal("Text: Scratch", Items()[1].TextContent.Trim());
+
+        // The next mark gets focus, since the button that had it is gone.
+        await cut.InvokeAsync(() => cut.Instance.OnDelete());
+        Assert.Equal(4, Items().Count);
+        Assert.Equal(1, _module.Invocations["focusItem"].Single().Arguments[1]);
+    }
+
+    [Fact]
+    public async Task ArrowKeysMoveAndResizeTheChosenMark()
+    {
+        var cut = Render(new StilDrawing(1600, 1200, [new StilDrawingRectangle(160, 120, 320, 240) { Id = "a" }]));
+        StilDrawingRectangle Shape() => (StilDrawingRectangle)_value!.Shapes.Single();
+
+        // Nothing is chosen yet.
+        await cut.InvokeAsync(() => cut.Instance.OnNudge(1, 0, false));
+        Assert.Null(_value);
+
+        cut.Find(".stil-drawing-list button").Click();
+        await cut.InvokeAsync(() => cut.Instance.OnNudge(1, 0, false));
+        await cut.InvokeAsync(() => cut.Instance.OnNudge(0, -1, false));
+        Assert.Equal((176d, 104d, 320d, 240d), (Shape().X, Shape().Y, Shape().Width, Shape().Height));
+        Assert.Equal("11% from the left, 9% from the top", cut.Find("[role=status]").TextContent);
+
+        await cut.InvokeAsync(() => cut.Instance.OnNudge(1, 0, true));
+        Assert.Equal((176d, 336d, 240d), (Shape().X, Shape().Width, Shape().Height));
+        Assert.Equal("21% wide, 20% high", cut.Find("[role=status]").TextContent);
+
+        // Steps in a row are one step to undo.
+        Button(cut, "Undo").Click();
+        Assert.Equal((176d, 320d), (Shape().X, Shape().Width));
+        Button(cut, "Undo").Click();
+        Assert.Equal((160d, 120d), (Shape().X, Shape().Y));
+    }
+
+    [Fact]
+    public async Task ButtonsMoveAndResizeWithoutDragging()
+    {
+        var cut = Render(new StilDrawing(1600, 1200, [new StilDrawingArrow(100, 100, 200, 200) { Id = "a" }, new StilDrawingMarker(50, 50, 1) { Id = "b" }]));
+        StilDrawingArrow Arrow() => (StilDrawingArrow)_value!.Shapes[0];
+        cut.FindAll(".stil-drawing-list button")[0].Click();
+
+        Button(cut, "Right").Click();
+        Assert.Equal((116d, 216d), (Arrow().X1, Arrow().X2));
+        Button(cut, "Change size").Click();
+        Button(cut, "Down").Click();
+        Assert.Equal((100d, 216d), (Arrow().Y1, Arrow().Y2));
+        // The arrow keys do the same as the buttons.
+        await cut.InvokeAsync(() => cut.Instance.OnNudge(0, -1, false));
+        Assert.Equal((100d, 200d), (Arrow().Y1, Arrow().Y2));
+
+        // A number has no size of its own.
+        cut.FindAll(".stil-drawing-list button")[1].Click();
+        Assert.DoesNotContain(cut.FindAll("button"), b => b.TextContent.Trim() == "Change size");
+    }
+
+    [Fact]
+    public async Task AMarkStaysOnTheImage()
+    {
+        var cut = Render(new StilDrawing(1600, 1200, [new StilDrawingRectangle(-90, 0, 100, 100) { Id = "a" }]));
+        cut.Find(".stil-drawing-list button").Click();
+
+        await cut.InvokeAsync(() => cut.Instance.OnNudge(-1, 0, false));
+
+        Assert.Null(_value);
+    }
+
+    [Fact]
+    public void MarksCanBeAddedWithTheKeyboard()
+    {
+        var cut = Render();
+
+        Button(cut, "Add in the middle").Click();
+        var arrow = Assert.IsType<StilDrawingArrow>(_value!.Shapes.Single());
+        Assert.Equal((640d, 700d, 960d, 500d), (arrow.X1, arrow.Y1, arrow.X2, arrow.Y2));
+        Assert.Equal(("danger", 8d), (arrow.Color, arrow.Size));
+        Assert.Equal("true", cut.Find(".stil-drawing-list button").GetAttribute("aria-pressed"));
+
+        Button(cut, "Text").Click();
+        Button(cut, "Add in the middle").Click();
+        Assert.Single(_module.Invocations["focusText"]);
+        cut.Find("textarea").Input("Here");
+        Assert.Equal("Here", Assert.IsType<StilDrawingText>(_value.Shapes[1]).Text);
+
+        // Drawing by hand needs a pointer, and Select adds nothing.
+        Button(cut, "Pen").Click();
+        Assert.True(Button(cut, "Add in the middle").HasAttribute("disabled"));
+    }
+
+    [Fact]
+    public void ADescriptionIsTheTextAlternative()
+    {
+        string? description = null;
+        var cut = Render();
+        Assert.Empty(cut.FindAll("input"));
+
+        cut.Render(parameters => parameters
+            .Add(component => component.Description, "A dent on the door")
+            .Add(component => component.DescriptionChanged, (string? d) => description = d));
+
+        Assert.Equal("A dent on the door", cut.Find(".stil-drawing-svg").GetAttribute("aria-label"));
+        cut.Find("input").Change("Two dents");
+        Assert.Equal("Two dents", description);
+        Assert.Contains("role=\"img\"><title>Two &lt;dents&gt;</title>", new StilDrawing(1, 1, []).ToSvg(description: "Two <dents>"));
     }
 
     [Fact]

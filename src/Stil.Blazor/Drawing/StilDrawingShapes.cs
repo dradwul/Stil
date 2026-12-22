@@ -18,6 +18,8 @@ public sealed record StilDrawingArrow(double X1, double Y1, double X2, double Y2
     /// <inheritdoc />
     public override StilDrawingShape Move(double x, double y) => this with { X1 = Add(X1, x), Y1 = Add(Y1, y), X2 = Add(X2, x), Y2 = Add(Y2, y) };
 
+    internal override StilDrawingShape Stretch(double x, double y) => this with { X2 = Add(X2, x), Y2 = Add(Y2, y) };
+
     // The outlines of the arrow, the rectangle and the ellipse are the same as outline() in
     // stil-drawing.js, which draws them while they are made.
     private protected override string Draw()
@@ -43,6 +45,8 @@ public sealed record StilDrawingRectangle(double X, double Y, double Width, doub
     /// <inheritdoc />
     public override StilDrawingShape Move(double x, double y) => this with { X = Add(X, x), Y = Add(Y, y) };
 
+    internal override StilDrawingShape Stretch(double x, double y) => this with { Width = Math.Max(1, Add(Width, x)), Height = Math.Max(1, Add(Height, y)) };
+
     private protected override string Draw() =>
         Outline(string.Create(CultureInfo.InvariantCulture, $"M{X:0.##} {Y:0.##}h{Width:0.##}v{Height:0.##}h{-Width:0.##}z"));
 }
@@ -60,6 +64,8 @@ public sealed record StilDrawingEllipse(double X, double Y, double Width, double
 
     /// <inheritdoc />
     public override StilDrawingShape Move(double x, double y) => this with { X = Add(X, x), Y = Add(Y, y) };
+
+    internal override StilDrawingShape Stretch(double x, double y) => this with { Width = Math.Max(1, Add(Width, x)), Height = Math.Max(1, Add(Height, y)) };
 
     private protected override string Draw()
     {
@@ -95,13 +101,16 @@ public sealed record StilDrawingText(double X, double Y, string Text) : StilDraw
         svg.Append(CultureInfo.InvariantCulture, $"fill=\"{StilDrawingColor.ToCss(Color)}\" stroke=\"{StilDrawingColor.EdgeOf(Color)}\" stroke-width=\"{Size:0.##}\" stroke-linejoin=\"round\" paint-order=\"stroke\">");
         foreach (var (line, index) in TextLines.Select((l, i) => (l, i)))
         {
-            // Characters that XML does not allow would make the whole drawing unreadable.
-            var text = WebUtility.HtmlEncode(new string([.. line.Where(c => !char.IsControl(c) && c is not ('\uFFFE' or '\uFFFF'))]));
+            var text = Encode(line);
             svg.Append(CultureInfo.InvariantCulture, $"<tspan x=\"{X:0.##}\" dy=\"{(index == 0 ? 0 : FontSize * 1.25):0.##}\">{(text.Length == 0 ? "&#160;" : text)}</tspan>");
         }
 
         return svg.Append("</text>").ToString();
     }
+
+    // Without the characters that XML does not allow, which would make the whole drawing unreadable.
+    internal static string Encode(string text) =>
+        WebUtility.HtmlEncode(new string([.. text.Where(c => !char.IsControl(c) && c is not ('\uFFFE' or '\uFFFF'))]));
 }
 
 /// <summary>A number in a circle, to refer to from a text. Its radius is 3.5 times <see cref="StilDrawingShape.Size"/>.</summary>

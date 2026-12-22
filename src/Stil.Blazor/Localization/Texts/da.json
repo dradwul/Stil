@@ -178,7 +178,20 @@
     "MarksFormat": "Billede, markeringer på det: {0}",
     "NoImage": "Intet billede endnu",
     "ImageFailed": "Billedet kunne ikke vises.",
-    "TextLabel": "Tekst på billedet"
+    "TextLabel": "Tekst på billedet",
+    "Line": "Linje",
+    "Marks": "Markeringer",
+    "Add": "Tilføj i midten",
+    "Move": "Flyt",
+    "Resize": "Skift størrelse",
+    "Left": "Venstre",
+    "Up": "Op",
+    "Down": "Ned",
+    "Right": "Højre",
+    "PlaceStatusFormat": "{0} % fra venstre, {1} % fra toppen",
+    "SizeStatusFormat": "{0} % bred, {1} % høj",
+    "Description": "Beskrivelse",
+    "DescriptionHint": "Hvad den viser, for dem der ikke kan se den."
   },
   "Chat": {
     "Conversation": "Samtale",

@@ -135,12 +135,19 @@ export function initDrawing(host, dotnet) {
     svg.addEventListener('pointercancel', finish);
 
     host.addEventListener('keydown', event => {
-        // The field of a text has its own undo.
-        if (event.target.closest('textarea')) return;
-        if (['Delete', 'Backspace'].includes(event.key) && svg.querySelector('.stil-drawing-selection').firstChild) {
-            event.preventDefault();
-            send(() => dotnet.invokeMethodAsync('OnDelete'));
-            return;
+        // The fields have their own undo and arrow keys.
+        if (event.target.closest('input, textarea')) return;
+        if (svg.querySelector('.stil-drawing-selection').firstChild && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            const call = {
+                Delete: ['OnDelete'], Backspace: ['OnDelete'], Escape: ['OnSelect', null],
+                ArrowLeft: ['OnNudge', -1, 0, event.shiftKey], ArrowRight: ['OnNudge', 1, 0, event.shiftKey],
+                ArrowUp: ['OnNudge', 0, -1, event.shiftKey], ArrowDown: ['OnNudge', 0, 1, event.shiftKey],
+            }[event.key];
+            if (call) {
+                event.preventDefault();
+                send(() => dotnet.invokeMethodAsync(...call));
+                return;
+            }
         }
         if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
         const key = event.key.toLowerCase();
@@ -268,6 +275,13 @@ export function focusText(host) {
     const field = host.querySelector('.stil-drawing-text');
     field?.focus();
     field?.select();
+}
+
+// The mark in the list that took the place of a deleted one. Not for the Delete key on the image.
+export function focusItem(host, index) {
+    if (document.activeElement === host) return;
+    const items = host.querySelectorAll('.stil-drawing-list button');
+    (items[Math.min(index, items.length - 1)] ?? host).focus({ preventScroll: true });
 }
 
 // Not image.decode(), which can wait for as long as the page is in the background.

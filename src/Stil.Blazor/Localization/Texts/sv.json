@@ -178,7 +178,20 @@
     "MarksFormat": "Bild, markeringar på den: {0}",
     "NoImage": "Ingen bild än",
     "ImageFailed": "Bilden kunde inte visas.",
-    "TextLabel": "Text på bilden"
+    "TextLabel": "Text på bilden",
+    "Line": "Linje",
+    "Marks": "Markeringar",
+    "Add": "Lägg till i mitten",
+    "Move": "Flytta",
+    "Resize": "Ändra storlek",
+    "Left": "Vänster",
+    "Up": "Upp",
+    "Down": "Ner",
+    "Right": "Höger",
+    "PlaceStatusFormat": "{0} % från vänster, {1} % uppifrån",
+    "SizeStatusFormat": "{0} % bred, {1} % hög",
+    "Description": "Beskrivning",
+    "DescriptionHint": "Vad den visar, för den som inte kan se den."
   },
   "Chat": {
     "Conversation": "Konversation",

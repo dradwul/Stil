@@ -178,7 +178,20 @@
     "MarksFormat": "Image, marks on it: {0}",
     "NoImage": "No image yet",
     "ImageFailed": "The image could not be shown.",
-    "TextLabel": "Text on the image"
+    "TextLabel": "Text on the image",
+    "Line": "Line",
+    "Marks": "Marks",
+    "Add": "Add in the middle",
+    "Move": "Move",
+    "Resize": "Change size",
+    "Left": "Left",
+    "Up": "Up",
+    "Down": "Down",
+    "Right": "Right",
+    "PlaceStatusFormat": "{0}% from the left, {1}% from the top",
+    "SizeStatusFormat": "{0}% wide, {1}% high",
+    "Description": "Description",
+    "DescriptionHint": "What it shows, for those who cannot see it."
   },
   "Chat": {
     "Conversation": "Conversation",
