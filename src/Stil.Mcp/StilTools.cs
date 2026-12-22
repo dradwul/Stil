@@ -15,8 +15,8 @@ internal static partial class StilTools
 {
     /// <summary>Sent to the assistant when it connects.</summary>
     public const string Instructions = """
-        Stil is a themeable CSS library (stil-css) and a Blazor component library (Stil, Stil.Charts, Stil.Markdown,
-        Stil.RichText) built on it. When you write UI code in a project that uses Stil:
+        Stil is a themeable CSS library (stil-css) and a Blazor component library (Stil, Stil.Charts, Stil.Maps,
+        Stil.Markdown, Stil.RichText) built on it. When you write UI code in a project that uses Stil:
         - Use Stil components (StilButton, StilTextBox, StilDataGrid<TItem> and so on) and stil-* CSS classes. Do not
           use Bootstrap classes, another component library or inline styles for what Stil has.
         - Look a component up with get_component before you use it: use only the parameters it lists, and the enum
@@ -30,7 +30,7 @@ internal static partial class StilTools
     [McpServerTool(Name = "list_components", ReadOnly = true, Idempotent = true)]
     [Description("Lists every Stil Blazor component, grouped by the docs page that documents it, with the page's summary. Call it to find the component for a task; then call get_component for its parameters.")]
     public static string ListComponents(
-        [Description("Only the components of this package: Stil, Stil.Charts, Stil.Markdown or Stil.RichText. Leave empty for all.")] string? package = null)
+        [Description("Only the components of this package: Stil, Stil.Charts, Stil.Maps, Stil.Markdown or Stil.RichText. Leave empty for all.")] string? package = null)
     {
         var knowledge = StilKnowledge.Instance;
         var components = knowledge.Components
@@ -505,9 +505,9 @@ internal static partial class StilTools
             @using Stil.Blazor.Components
             ```
 
-            Charts, Markdown and rich text are the packages `Stil.Charts`, `Stil.Markdown` and `Stil.RichText`, with
-            `@using Stil.Charts`, `@using Stil.Markdown` and `@using Stil.RichText`. Interactive components (dialogs,
-            toasts, the data grid) need an interactive render mode. The whole page: {page.MarkdownUrl}
+            Charts, maps, Markdown and rich text are the packages `Stil.Charts`, `Stil.Maps`, `Stil.Markdown` and
+            `Stil.RichText`, each with a `@using` of the same name; charts and maps also have a stylesheet, which their
+            docs pages show. Interactive components (dialogs, toasts, the data grid) need an interactive render mode. The whole page: {page.MarkdownUrl}
             """;
     }
 

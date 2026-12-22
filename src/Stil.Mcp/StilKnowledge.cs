@@ -45,6 +45,7 @@ internal sealed partial class StilKnowledge
     [
         (typeof(Stil.Blazor.Components.StilButton).Assembly, "Stil"),
         (typeof(Stil.Charts.StilLineChart<>).Assembly, "Stil.Charts"),
+        (typeof(Stil.Maps.StilMap).Assembly, "Stil.Maps"),
         (typeof(Stil.Markdown.StilMarkdown).Assembly, "Stil.Markdown"),
         (typeof(Stil.RichText.StilRichTextEditor).Assembly, "Stil.RichText"),
     ];

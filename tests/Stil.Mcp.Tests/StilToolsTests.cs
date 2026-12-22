@@ -48,6 +48,7 @@ public sealed class StilToolsTests(StilServerFixture server)
 
         Assert.Contains("`StilLineChart<TItem>`", text);
         Assert.DoesNotContain("`StilButton`", text);
+        Assert.Contains("`StilMap`", await server.CallAsync("list_components", new() { ["package"] = "Stil.Maps" }));
         Assert.Contains("The packages are", await server.CallAsync("list_components", new() { ["package"] = "Nope" }));
     }
 

@@ -30,6 +30,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Stil.Blazor\Stil.Blazor.csproj" />
     <ProjectReference Include="..\Stil.Charts\Stil.Charts.csproj" />
+    <ProjectReference Include="..\Stil.Maps\Stil.Maps.csproj" />
     <ProjectReference Include="..\Stil.Markdown\Stil.Markdown.csproj" />
     <ProjectReference Include="..\Stil.RichText\Stil.RichText.csproj" />
   </ItemGroup>
