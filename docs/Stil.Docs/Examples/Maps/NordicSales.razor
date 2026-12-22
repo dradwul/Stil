@@ -1,0 +1,10 @@
+<StilMap Area="StilMapArea.Nordics" Values="_sales" Title="Sales by region" Description="Thousand euros, last quarter"
+         ValueText="Sales" Format="N0" />
+
+@code {
+    // One value per region key: SE-AB is Stockholm, NO-03 is Oslo. These are made up.
+    private static readonly Dictionary<string, double> _sales = StilMapArea.Nordics.RegionKeys
+        .Where(key => key is not ("SE-I" or "FO"))
+        .Select((key, i) => (key, value: 40 + i * 397 % 940))
+        .ToDictionary(r => r.key, r => (double)r.value);
+}

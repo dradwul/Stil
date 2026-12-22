@@ -1,0 +1,11 @@
+<StilMap Area="StilMapArea.Europe" Values="_change" Scale="StilMapScale.Diverging" Format="+0.#' %';−0.#' %';0' %'"
+         Title="Change in orders" Description="Compared with last year" ValueText="Change" />
+
+@code {
+    private readonly Dictionary<string, double> _change = new()
+    {
+        ["SE"] = 12.4, ["NO"] = 8.1, ["DK"] = 3.2, ["FI"] = -2.5, ["IS"] = 5, ["DE"] = -6.8, ["NL"] = 9.7, ["BE"] = 1.4,
+        ["FR"] = -11.2, ["ES"] = 14.6, ["PT"] = 10.3, ["IT"] = -4.1, ["AT"] = 2.2, ["CH"] = 0.6, ["PL"] = 13.8,
+        ["CZ"] = 6.4, ["SK"] = -1.2, ["HU"] = -8.9, ["GB"] = -13.5, ["IE"] = 7.3, ["EE"] = 4.4, ["LV"] = -3.6, ["LT"] = 5.9,
+    };
+}

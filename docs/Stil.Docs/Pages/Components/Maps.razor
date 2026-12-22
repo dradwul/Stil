@@ -1,0 +1,123 @@
+@page "/components/maps"
+@using Stil.Docs.Examples.Maps
+
+<DocsHeader Title="Maps" Eyebrow="Data"
+            Description="Regions colored by a value or a category, on a map of the world, Europe, the Nordic countries or one country. No map service, no key and no cost." />
+
+<StilAlert Variant="StilVariant.Info">
+    <strong>Coming in 1.6.</strong> <code>Stil.Maps</code> is not on NuGet yet. This page shows it as it is being built.
+</StilAlert>
+
+<p>
+    The maps are in a separate package, <code>Stil.Maps</code>, since the shapes of the regions ship with it. A map is SVG
+    that renders on the server, so it also works in static server rendering, and nothing is fetched from another service.
+    The maps show borders and regions, not streets.
+</p>
+
+<h2 id="setup">Setup</h2>
+<p>Reference <code>Stil.Maps</code> next to <code>Stil</code>, link its stylesheet after <code>&lt;StilHead /&gt;</code> and add the namespace to <code>_Imports.razor</code>:</p>
+<CodeBlock Code="@Setup" />
+
+<h2 id="values">Values by region</h2>
+<DocExample Type="typeof(NordicSales)">
+    <p>
+        <code>Area</code> is what the map shows and <code>Values</code> has a number per region key: the ISO code of a
+        country (<code>SE</code>) or of a region (<code>SE-AB</code>). The colors go in at most five steps with round limits,
+        which are easier to match with the legend than a smooth scale; <code>Steps</code> changes how many. A region
+        without a value is gray. Point at a region, or move between them with the arrow keys, to see its name and value.
+    </p>
+</DocExample>
+
+<h2 id="select">Choosing a region</h2>
+<DocExample Type="typeof(SelectRegion)">
+    <p>
+        <code>@@bind-SelectedRegion</code> lets users choose a region with a click, or with Enter or Space, and choosing it
+        again clears it. <code>OnRegionClick</code> gives the region instead, for example to open a page.
+        <code>Labels</code> writes the names or the values on the regions where they fit.
+    </p>
+</DocExample>
+
+<h2 id="change">Up and down from a midpoint</h2>
+<DocExample Type="typeof(EuropeChange)">
+    <p>
+        <code>Scale="StilMapScale.Diverging"</code> suits changes and differences: one color below <code>Midpoint</code>
+        (0 by default) and another above it.
+    </p>
+</DocExample>
+
+<h2 id="categories">Categories</h2>
+<DocExample Type="typeof(Territories)">
+    <p>
+        <code>Categories</code> gives each region a category instead, with a color of its own. <code>CategoryColors</code>
+        sets the colors and <code>CategoryOrder</code> the order. Few categories work best: with more than about four, the
+        colors are hard to tell apart.
+    </p>
+</DocExample>
+
+<h2 id="limits">Your own limits</h2>
+<DocExample Type="typeof(WorldLimits)">
+    <p>
+        When a few regions are much higher than the rest, equal steps put all the others in the first one. Set the limits
+        between the steps with <code>Limits</code>. Without an <code>Area</code>, the map is the world.
+    </p>
+</DocExample>
+
+<h2 id="areas">Areas and keys</h2>
+<div class="stil-table-responsive">
+    <table class="stil-table">
+        <thead><tr><th>Area</th><th>Regions</th><th>Keys</th></tr></thead>
+        <tbody>
+            <tr><td><code>World</code></td><td>The world's countries</td><td><code>SE</code>, <code>US</code></td></tr>
+            <tr><td><code>Europe</code></td><td>Europe's countries</td><td><code>SE</code>, <code>DE</code></td></tr>
+            <tr><td><code>Nordics</code></td><td>The regions of all five countries, and the Faroe Islands (<code>FO</code>)</td><td><code>SE-AB</code>, <code>NO-03</code></td></tr>
+            <tr><td><code>Sweden</code></td><td>21 counties (län)</td><td><code>SE-AB</code> … <code>SE-Z</code></td></tr>
+            <tr><td><code>Norway</code></td><td>15 counties (fylker) of 2024</td><td><code>NO-03</code> … <code>NO-56</code></td></tr>
+            <tr><td><code>Denmark</code></td><td>4 regions of 2027</td><td><code>DK-81</code>, <code>DK-82</code>, <code>DK-83</code>, <code>DK-OST</code></td></tr>
+            <tr><td><code>Finland</code></td><td>19 regions (maakunnat), with Åland</td><td><code>FI-01</code> … <code>FI-19</code></td></tr>
+            <tr><td><code>Iceland</code></td><td>8 regions</td><td><code>IS-1</code> … <code>IS-8</code></td></tr>
+            <tr><td><code>Country("DE")</code></td><td>One country, without regions of its own</td><td><code>DE</code></td></tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    <code>StilMapArea.Nordics.RegionKeys</code> lists an area's keys, and <code>StilMapArea.RegionName("SE-AB")</code> gives
+    a region's name in English, Swedish, Norwegian, Danish or Finnish, by the current language. The shapes come from
+    Natural Earth, which is in the public domain. They are simplified for screens, so do not measure with them.
+</p>
+
+<h2 id="accessibility">Accessibility</h2>
+<ul>
+    <li>Color is never the only way to read a value: every map has the same data as a table, under "Show as table". With <code>ShowTable="false"</code> it is still there for screen readers.</li>
+    <li>The map is one stop for the Tab key. The arrow keys move to the nearest region in that direction, and Home and End to the first and the last.</li>
+    <li>Each region is named with its value, and the map has a summary with the highest and the lowest. Set <code>Title</code>, which names the map.</li>
+</ul>
+
+<h2 id="theming">Theming</h2>
+<p>
+    Values use the theme's primary color. <code>--stil-map-color</code> sets another one, <code>--stil-map-low</code> and
+    <code>--stil-map-high</code> are the two colors of a diverging scale, and <code>--stil-map-1</code> to
+    <code>--stil-map-6</code> are the categories' colors. <code>--stil-map-border</code> is the color of the lines between
+    regions; set it to the page background when a map is not on a card.
+</p>
+<CodeBlock Code="@Tokens" Language="css" />
+
+<h2 id="api">API</h2>
+<ApiTable Type="typeof(StilMap)" />
+
+@code {
+    private const string Setup = """
+        @* Components/App.razor *@
+        <StilHead />
+        <link rel="stylesheet" href="@Assets["_content/Stil.Maps/stil-maps.css"]" />
+
+        @* _Imports.razor *@
+        @using Stil.Maps
+        """;
+
+    private const string Tokens = """
+        :root {
+            --stil-map-color: #6741d9;
+            --stil-map-border: var(--stil-color-body-bg);
+        }
+        """;
+}

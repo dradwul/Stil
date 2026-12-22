@@ -1,0 +1,11 @@
+<StilMap Values="_visitors" Limits="[100, 1000, 10_000]" Title="Visitors by country" ValueText="Visitors" LegendTitle="Visitors" />
+
+@code {
+    // A few countries have most of the visitors, so equal steps would make all the others look the same.
+    private readonly Dictionary<string, double> _visitors = new()
+    {
+        ["SE"] = 48_200, ["NO"] = 12_900, ["DK"] = 9_400, ["FI"] = 8_100, ["DE"] = 6_300, ["GB"] = 4_100, ["US"] = 3_800,
+        ["NL"] = 1_900, ["FR"] = 1_250, ["PL"] = 980, ["ES"] = 860, ["IT"] = 640, ["CA"] = 590, ["AU"] = 420, ["IN"] = 380,
+        ["JP"] = 210, ["BR"] = 190, ["CN"] = 160, ["ZA"] = 85, ["MX"] = 74, ["KR"] = 61, ["AR"] = 38, ["NZ"] = 33, ["KE"] = 12,
+    };
+}

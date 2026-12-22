@@ -1,0 +1,28 @@
+<div class="stil-grid" style="--stil-grid-min: 16rem">
+    <StilMap Area="StilMapArea.Sweden" Values="_customers" Labels="StilMapLabels.Names" Title="Customers by county"
+             ValueText="Customers" Height="560" @bind-SelectedRegion="_selected" />
+
+    <StilCard>
+        @if (_selected is null)
+        {
+            <p>Choose a county on the map: click it, or use the arrow keys and Enter.</p>
+        }
+        else
+        {
+            <h3>@StilMapArea.RegionName(_selected)</h3>
+            <p>@_customers.GetValueOrDefault(_selected).ToString("N0") customers</p>
+            <StilButton Variant="StilVariant.Secondary" OnClick="() => _selected = null">Clear</StilButton>
+        }
+    </StilCard>
+</div>
+
+@code {
+    private string? _selected = "SE-AB";
+
+    private readonly Dictionary<string, double> _customers = new()
+    {
+        ["SE-AB"] = 940, ["SE-O"] = 720, ["SE-M"] = 610, ["SE-E"] = 340, ["SE-C"] = 310, ["SE-F"] = 260, ["SE-N"] = 245,
+        ["SE-T"] = 230, ["SE-D"] = 220, ["SE-X"] = 215, ["SE-W"] = 210, ["SE-U"] = 205, ["SE-S"] = 190, ["SE-AC"] = 185,
+        ["SE-H"] = 180, ["SE-BD"] = 170, ["SE-Y"] = 165, ["SE-G"] = 150, ["SE-K"] = 120, ["SE-Z"] = 95, ["SE-I"] = 45,
+    };
+}
