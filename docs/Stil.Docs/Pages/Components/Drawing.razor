@@ -48,7 +48,7 @@
         <tbody>
             <tr><td><code>drawing.ToJson()</code>, <code>StilDrawing.FromJson(json)</code></td><td>The shapes, to change later. Works on the server too.</td></tr>
             <tr><td><code>annotator.ToImageAsync(maxWidth, type, quality)</code></td><td>A <code>StilImageData</code>: the image with the marks on it, as wide as the image unless you set <code>maxWidth</code>.</td></tr>
-            <tr><td><code>drawing.ToSvg(background)</code></td><td>An SVG for a page of the app. The theme's colors stay CSS variables, so it follows dark mode. Works on the server too.</td></tr>
+            <tr><td><code>drawing.ToSvg(background, description)</code></td><td>An SVG for a page of the app. The theme's colors stay CSS variables, so it follows dark mode. Works on the server too.</td></tr>
             <tr><td><code>pad.ToSvgAsync(background)</code></td><td>An SVG file for other programs, with the colors of light mode written out.</td></tr>
             <tr><td><code>pad.ToPngAsync(scale, background)</code></td><td>A <code>StilImageData</code>, twice the drawing's size unless you set <code>scale</code>.</td></tr>
         </tbody>
@@ -81,8 +81,19 @@
 
 <h2 id="accessibility">Accessibility</h2>
 <p>
-    The tools are buttons with names, and work with the keyboard. Drawing itself needs a pointer, so do not make a drawing
-    the only way to tell something: put a text field next to it.
+    <code>StilImageAnnotator</code> works without a pointer, except for the pen and the highlighter:
+</p>
+<ul>
+    <li><strong>Add in the middle</strong> places the shape of the chosen tool on the image.</li>
+    <li>The marks are also a list beside the image. Choosing one there is the same as clicking it on the image.</li>
+    <li>The arrow keys move the chosen mark, and with <kbd>Shift</kbd> they change its size. <kbd>Delete</kbd> removes it, and <kbd>Escape</kbd> lets it go. The buttons below the list do the same with single clicks, for those who cannot drag.</li>
+    <li>A screen reader is told where the mark is after each step.</li>
+</ul>
+<p>
+    Drawing by hand needs a pointer, so do not make a drawing the only way to tell something. Both components have a
+    <code>Description</code>, the text alternative of the drawing. With <code>@@bind-Description</code> the user writes it, in
+    a field below. Save it with the drawing: <code>ToSvg</code> takes it as the title of the image, and an
+    <code>&lt;img&gt;</code> as its <code>alt</code>.
 </p>
 
 <h2 id="api">API</h2>

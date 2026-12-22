@@ -4,15 +4,15 @@
     <InputFile id="own-image" class="stil-input" accept="image/*" OnChange="OpenAsync" />
 </div>
 
-<StilImageAnnotator @ref="_annotator" @bind-Source="_screenshot" @bind-Value="_marks" Label="Screenshot"
-                    Hint="Point out what is wrong." />
+<StilImageAnnotator @ref="_annotator" @bind-Source="_screenshot" @bind-Value="_marks" @bind-Description="_description"
+                    Label="Screenshot" Hint="Point out what is wrong." />
 
 <StilButton class="stil-mt-4" OnClick="SendAsync">Send the report</StilButton>
 
 @if (_sent is not null)
 {
     <figure class="stil-mt-4 stil-mx-0">
-        <img src="@_sent.DataUrl" alt="The screenshot with the marks on it" class="stil-drawing-area stil-w-100" />
+        <img src="@_sent.DataUrl" alt="@_description" class="stil-drawing-area stil-w-100" />
         <figcaption>@_sent.Width × @_sent.Height pixels, @((_sent.Bytes.Length / 1024.0).ToString("N0")) KiB, and @(_marks?.Shapes.Count ?? 0) shapes as data</figcaption>
     </figure>
 }
@@ -20,6 +20,7 @@
 @code {
     private StilImageAnnotator? _annotator;
     private string? _screenshot = "images/screenshot-orders.svg";
+    private string? _description = "The order list. The name of customer 1043 runs into the date, and order 1044 has a total below zero.";
     private StilImageData? _sent;
 
     // The report can open with marks already on it, such as those of the last version.
@@ -37,6 +38,7 @@
         using var bytes = new MemoryStream();
         await stream.CopyToAsync(bytes);
         _marks = null;
+        _description = null;
         _screenshot = $"data:{e.File.ContentType};base64,{Convert.ToBase64String(bytes.ToArray())}";
     }
 
