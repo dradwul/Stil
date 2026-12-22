@@ -1216,6 +1216,10 @@
     color: var(--stil-color-text);
   }
 
+  .stil-alert:not(.stil-alert-subtle) code {
+    background-color: #0000;
+  }
+
   .stil-alert-title {
     margin: 0 0 var(--stil-space-1);
     font-size: var(--stil-font-size-md);

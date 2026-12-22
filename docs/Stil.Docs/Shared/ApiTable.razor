@@ -5,7 +5,8 @@
     {
         <div class="docs-api-description">@ChildContent</div>
     }
-    <div class="stil-table-responsive">
+    @* It scrolls sideways on a narrow screen, so the keyboard must reach it. *@
+    <div class="stil-table-responsive" tabindex="0" role="group" aria-labelledby="@_headingId">
         <table class="stil-table stil-table-compact docs-api-table">
             <thead>
                 <tr>

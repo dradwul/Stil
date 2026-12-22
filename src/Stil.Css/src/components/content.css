@@ -79,6 +79,9 @@
     color: var(--stil-color-text);
 }
 
+/* Code keeps the alert's text color, so it needs the alert's background too. */
+.stil-alert:not(.stil-alert-subtle) code { background-color: transparent; }
+
 .stil-alert-title {
     margin: 0 0 var(--stil-space-1);
     font-size: var(--stil-font-size-md);
