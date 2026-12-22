@@ -1,0 +1,359 @@
+@inherits StilInputBase<StilDrawing?>
+@inject IJSRuntime JS
+
+@* A drawing area with a pen, a highlighter and an eraser. The value is null until something is drawn,
+   so [Required] makes it required. The finished shapes are SVG drawn here; stil-drawing.js draws the
+   stroke under the pen, in the empty group after them. Needs an interactive render mode to draw. *@
+<StilField Label="@Label" Hint="@Hint" InputId="@InputId" Messages="@Messages" Class="@FieldClass" Style="@FieldStyle">
+    <div @ref="_host" class="stil-drawing" tabindex="-1" role="group" aria-label="@(Label ?? Localize(null, "Drawing.Drawing"))"
+         data-stil-invalid="@(Messages.Count > 0 ? "" : null)">
+        <div class="stil-drawing-tools">
+            <div class="stil-drawing-group" role="group" aria-label="@Localize(null, "Drawing.Tool")">
+                @foreach (var tool in Enum.GetValues<StilDrawingTool>())
+                {
+                    <StilButton IconOnly Size="StilSize.Small" Variant="StilVariant.Secondary" Appearance="StilButtonAppearance.Ghost" Disabled="Disabled"
+                                Pressed="tool == _tool" OnClick="() => _tool = tool" aria-label="@NameOf(tool)" title="@NameOf(tool)">@Icon(ToolIcon(tool))</StilButton>
+                }
+            </div>
+            <div class="stil-drawing-group" role="group" aria-label="@Localize(null, "Drawing.Color")">
+                @foreach (var color in Palette)
+                {
+                    <button type="button" class="stil-drawing-swatch" style="@($"--_color: {StilDrawingColor.ToCss(color.Value, Highlighting)}")" disabled="@Disabled"
+                            aria-pressed="@(color.Value == CurrentColor ? "true" : "false")" aria-label="@color.Name" title="@color.Name" @onclick="() => ChooseColor(color.Value)"></button>
+                }
+            </div>
+            <div class="stil-drawing-group" role="group" aria-label="@Localize(null, "Drawing.Size")">
+                @foreach (var (size, index) in Sizes.Select((s, i) => (s, i)))
+                {
+                    var name = string.Format(System.Globalization.CultureInfo.CurrentCulture, Localize(null, "Drawing.SizeFormat"), index + 1, Sizes.Count);
+                    <StilButton IconOnly Size="StilSize.Small" Variant="StilVariant.Secondary" Appearance="StilButtonAppearance.Ghost" Disabled="Disabled"
+                                Pressed="index == SizeIndex" OnClick="() => _size = index" aria-label="@name" title="@name">
+                        <span class="stil-drawing-dot" style="@($"--_size: {Math.Min(18, 4 + index * 14 / Math.Max(1, Sizes.Count - 1))}px")"></span>
+                    </StilButton>
+                }
+            </div>
+            <div class="stil-drawing-group">
+                <StilButton IconOnly Size="StilSize.Small" Variant="StilVariant.Secondary" Appearance="StilButtonAppearance.Ghost" Disabled="@(Disabled || _undo.Count == 0)"
+                            OnClick="UndoAsync" aria-label="@Localize(null, "Drawing.Undo")" title="@Localize(null, "Drawing.Undo")">@Icon("M9 14L4 9l5-5M4 9h10a5.5 5.5 0 0 1 0 11h-3")</StilButton>
+                <StilButton IconOnly Size="StilSize.Small" Variant="StilVariant.Secondary" Appearance="StilButtonAppearance.Ghost" Disabled="@(Disabled || _redo.Count == 0)"
+                            OnClick="RedoAsync" aria-label="@Localize(null, "Drawing.Redo")" title="@Localize(null, "Drawing.Redo")">@Icon("M15 14l5-5-5-5M20 9H10a5.5 5.5 0 0 0 0 11h3")</StilButton>
+                <StilButton Size="StilSize.Small" Variant="StilVariant.Secondary" Appearance="StilButtonAppearance.Ghost" Disabled="@(Disabled || _shapes.Count == 0)"
+                            OnClick="ClearAsync">@Localize(null, "Drawing.Clear")</StilButton>
+            </div>
+        </div>
+        <div class="stil-drawing-area">
+            <svg id="@InputId" class="stil-drawing-svg" viewBox="@($"0 0 {N(_width)} {N(_height)}")" role="img" aria-describedby="@DescribedBy"
+                 aria-label="@Localize(null, _shapes.Count > 0 ? "Drawing.Drawn" : "Drawing.Empty")" data-stil-disabled="@(Disabled ? "" : null)"
+                 data-stil-tool="@_tool.ToString().ToLowerInvariant()" data-stil-size="@N(Sizes[SizeIndex])"
+                 data-stil-color="@CurrentColor" data-stil-stroke="@StilDrawingColor.ToCss(CurrentColor, Highlighting)">
+                @foreach (var shape in _shapes)
+                {
+                    <g @key="shape.Id" data-stil-shape="@shape.Id">@((MarkupString)shape.Markup)</g>
+                }
+                <g class="stil-drawing-live"></g>
+            </svg>
+            @if (_shapes.Count == 0)
+            {
+                <span class="stil-drawing-placeholder" aria-hidden="true">@Localize(Placeholder, "Drawing.Placeholder")</span>
+            }
+        </div>
+    </div>
+</StilField>
+
+@code {
+    private const string ModulePath = "./_content/Stil/stil-drawing.js";
+    private const int MaxSteps = 100;
+    private const int MaxPoints = 20_000;
+
+    private static readonly double[] DefaultSizes = [2, 4, 8];
+
+    private ElementReference _host;
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<StilDrawingPad>? _reference;
+    private IReadOnlyList<StilDrawingShape> _shapes = [];
+    private readonly List<IReadOnlyList<StilDrawingShape>> _undo = [];
+    private readonly List<IReadOnlyList<StilDrawingShape>> _redo = [];
+    private readonly List<double> _points = [];
+    private StilDrawing? _shown;
+    private double _width;
+    private double _height;
+    private StilDrawingTool _tool;
+    private int? _size;
+    private string? _penColor;
+    private string? _highlighterColor;
+
+    /// <summary>
+    /// The width of a new drawing, in its own units. On the page the drawing is as wide as its
+    /// container, and everything in it is scaled. The default is 800.
+    /// </summary>
+    [Parameter]
+    public double Width { get; set; } = 800;
+
+    /// <summary>The height of a new drawing, in the same units. The default is 450.</summary>
+    [Parameter]
+    public double Height { get; set; } = 450;
+
+    /// <summary>The colors to choose from. The default is the theme's: text, primary, red, yellow, green and blue.</summary>
+    [Parameter]
+    public IReadOnlyList<StilDrawingColor>? Colors { get; set; }
+
+    /// <summary>The widths of the pen to choose from, in the drawing's units. The highlighter is four times as wide. The default is 2, 4 and 8.</summary>
+    [Parameter]
+    public IReadOnlyList<double> Sizes { get; set; } = DefaultSizes;
+
+    /// <summary>The text in the empty drawing area. The default is the localized "Draw here".</summary>
+    [Parameter]
+    public string? Placeholder { get; set; }
+
+    private bool Highlighting => _tool == StilDrawingTool.Highlighter;
+
+    private IReadOnlyList<StilDrawingColor> Palette => Colors is { Count: > 0 } colors ? colors :
+    [
+        new(StilDrawingColor.Text, Localize(null, "Drawing.ColorText")),
+        new(StilDrawingColor.Primary, Localize(null, "Drawing.ColorPrimary")),
+        new(StilDrawingColor.Danger, Localize(null, "Drawing.ColorDanger")),
+        new(StilDrawingColor.Warning, Localize(null, "Drawing.ColorWarning")),
+        new(StilDrawingColor.Success, Localize(null, "Drawing.ColorSuccess")),
+        new(StilDrawingColor.Info, Localize(null, "Drawing.ColorInfo")),
+    ];
+
+    // The pen and the highlighter remember a color each: yellow is a good highlighter, and a poor pen.
+    private string CurrentColor
+    {
+        get
+        {
+            var colors = Palette;
+            var chosen = Highlighting ? _highlighterColor ?? StilDrawingColor.Warning : _penColor;
+            return colors.Any(c => c.Value == chosen) ? chosen! : colors[0].Value;
+        }
+    }
+
+    // The middle one until the user chooses.
+    private int SizeIndex => Math.Min(_size ?? (Sizes.Count - 1) / 2, Sizes.Count - 1);
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (Sizes is not { Count: > 0 })
+        {
+            Sizes = DefaultSizes;
+        }
+
+        if (!ReferenceEquals(Value, _shown))
+        {
+            // Another drawing than the one made here, so there is nothing to undo.
+            _shown = Value;
+            _shapes = WithOwnIds(Value?.Shapes ?? []);
+            _undo.Clear();
+            _redo.Clear();
+        }
+
+        (_width, _height) = Value is { } value ? (value.Width, value.Height) : (Width, Height);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _reference = DotNetObjectReference.Create(this);
+            await (await ModuleAsync()).InvokeVoidAsync("initDrawing", _host, _reference);
+        }
+    }
+
+    /// <summary>Called by stil-drawing.js with a finished stroke, in parts when it is long: x, y and pressure for each point.</summary>
+    [JSInvokable, System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public async Task OnStroke(string tool, string color, double size, double[] points, bool last)
+    {
+        if (_points.Count + points.Length <= MaxPoints * 3)
+        {
+            _points.AddRange(points);
+        }
+
+        if (!last)
+        {
+            return;
+        }
+
+        var stroke = new StilDrawingStroke(StilDrawingPointsConverter.ToPoints(_points)) { Color = color, Size = size, Highlighter = tool == "highlighter" };
+        _points.Clear();
+        if (!Disabled && stroke.IsValid)
+        {
+            await ChangeAsync([.. _shapes, stroke]);
+            // A call from JavaScript is not an event, so nothing re-renders by itself.
+            StateHasChanged();
+        }
+    }
+
+    /// <summary>Called by stil-drawing.js with the shapes that the eraser touched.</summary>
+    [JSInvokable, System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public async Task OnErase(string[] ids)
+    {
+        var left = _shapes.Where(s => !ids.Contains(s.Id)).ToList();
+        if (!Disabled && left.Count < _shapes.Count)
+        {
+            await ChangeAsync(left);
+            StateHasChanged();
+        }
+    }
+
+    /// <summary>Called by stil-drawing.js for Ctrl+Z.</summary>
+    [JSInvokable, System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public async Task OnUndo()
+    {
+        await UndoAsync();
+        StateHasChanged();
+    }
+
+    /// <summary>Called by stil-drawing.js for Ctrl+Y and Ctrl+Shift+Z.</summary>
+    [JSInvokable, System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public async Task OnRedo()
+    {
+        await RedoAsync();
+        StateHasChanged();
+    }
+
+    /// <summary>
+    /// The drawing as an SVG file, or null when it is empty. The theme's colors are written as plain
+    /// colors, as they are in light mode, so other programs show them too.
+    /// </summary>
+    /// <param name="background">A CSS color behind the drawing, or null for none. The default is white.</param>
+    public async Task<string?> ToSvgAsync(string? background = "#fff") =>
+        await ExportAsync("image/svg+xml", background, 1) is { } bytes ? System.Text.Encoding.UTF8.GetString(bytes) : null;
+
+    /// <summary>The drawing as a PNG image, or null when it is empty. The theme's colors are as in light mode.</summary>
+    /// <param name="scale">How many pixels a unit of the drawing gets. The default is 2.</param>
+    /// <param name="background">A CSS color behind the drawing, or null for none. The default is white.</param>
+    public async Task<StilImageData?> ToPngAsync(double scale = 2, string? background = "#fff")
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(scale);
+        return await ExportAsync("image/png", background, scale) is { } bytes
+            ? new StilImageData($"data:image/png;base64,{Convert.ToBase64String(bytes)}", (int)Math.Round(_width * scale), (int)Math.Round(_height * scale))
+            : null;
+    }
+
+    private async Task<byte[]?> ExportAsync(string type, string? background, double scale)
+    {
+        if (_shapes.Count == 0)
+        {
+            return null;
+        }
+
+        var svg = new StilDrawing(_width, _height, _shapes).ToSvg(background);
+        await using var file = await (await ModuleAsync()).InvokeAsync<IJSStreamReference>("exportDrawing", _host, svg, type, scale, 1);
+        await using var stream = await file.OpenReadStreamAsync(maxAllowedSize: 100_000_000);
+        using var bytes = new MemoryStream();
+        await stream.CopyToAsync(bytes);
+        return bytes.ToArray();
+    }
+
+    private async Task<IJSObjectReference> ModuleAsync() => _module ??= await JS.InvokeAsync<IJSObjectReference>("import", ModulePath);
+
+    /// <summary>Takes back the last change.</summary>
+    public Task UndoAsync() => StepAsync(_undo, _redo);
+
+    /// <summary>Makes a change again that was undone.</summary>
+    public Task RedoAsync() => StepAsync(_redo, _undo);
+
+    /// <summary>Removes everything. It can be undone.</summary>
+    public Task ClearAsync() => Disabled || _shapes.Count == 0 ? Task.CompletedTask : ChangeAsync([]);
+
+    // The ids tell the shapes apart on the page, so two shapes cannot share one.
+    private static IReadOnlyList<StilDrawingShape> WithOwnIds(IReadOnlyList<StilDrawingShape> shapes)
+    {
+        var ids = new HashSet<string>();
+        return shapes.All(s => ids.Add(s.Id))
+            ? shapes
+            : [.. shapes.Select((s, i) => shapes.Take(i).Any(other => other.Id == s.Id) ? s with { Id = StilDrawingShape.NewId() } : s)];
+    }
+
+    private Task StepAsync(List<IReadOnlyList<StilDrawingShape>> from, List<IReadOnlyList<StilDrawingShape>> to)
+    {
+        if (Disabled || from.Count == 0)
+        {
+            return Task.CompletedTask;
+        }
+
+        to.Add(_shapes);
+        _shapes = from[^1];
+        from.RemoveAt(from.Count - 1);
+        return PublishAsync();
+    }
+
+    private Task ChangeAsync(IReadOnlyList<StilDrawingShape> shapes)
+    {
+        _undo.Add(_shapes);
+        if (_undo.Count > MaxSteps)
+        {
+            _undo.RemoveAt(0);
+        }
+
+        _redo.Clear();
+        _shapes = shapes;
+        return PublishAsync();
+    }
+
+    private Task PublishAsync()
+    {
+        _shown = _shapes.Count == 0 ? null : new StilDrawing(_width, _height, _shapes);
+        return SetValueAsync(_shown);
+    }
+
+    private void ChooseColor(string color)
+    {
+        if (Highlighting)
+        {
+            _highlighterColor = color;
+            return;
+        }
+
+        // A color is for drawing, so it puts the eraser away.
+        _tool = StilDrawingTool.Pen;
+        _penColor = color;
+    }
+
+    private string NameOf(StilDrawingTool tool) => Localize(null, tool switch
+    {
+        StilDrawingTool.Highlighter => "Drawing.Highlighter",
+        StilDrawingTool.Eraser => "Drawing.Eraser",
+        _ => "Drawing.Pen"
+    });
+
+    private static string ToolIcon(StilDrawingTool tool) => tool switch
+    {
+        StilDrawingTool.Highlighter => "M4 21h8M9 12l-4 4v2h3l1-1h3l1.5-1.5M9 12l7.5-8 4 4L13.5 15.5zM9 12l4.5 3.5",
+        StilDrawingTool.Eraser => "M20 20H9.5l-5-5a2 2 0 0 1 0-2.8l8-8a2 2 0 0 1 2.8 0l4.5 4.5a2 2 0 0 1 0 2.8L12 19.5M8.5 8.2l7.3 7.3",
+        _ => "M4 20l1-4.5L16.5 4a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.5 19zM14 6.5l3.5 3.5"
+    };
+
+    private static RenderFragment Icon(string path) =>
+        @<svg class="stil-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="@path"></path></svg>;
+
+    private static string N(double value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+    protected override void DisposeField()
+    {
+        _reference?.Dispose();
+        if (_module is not null)
+        {
+            _ = DisposeModuleAsync(_module);
+        }
+    }
+
+    private static async Task DisposeModuleAsync(IJSObjectReference module)
+    {
+        try
+        {
+            await module.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    private enum StilDrawingTool
+    {
+        Pen,
+        Highlighter,
+        Eraser
+    }
+}

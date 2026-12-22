@@ -140,6 +140,28 @@
     "Undo": "Angre",
     "Clear": "Tøm"
   },
+  "Drawing": {
+    "Drawing": "Tegning",
+    "Tool": "Verktøy",
+    "Pen": "Penn",
+    "Highlighter": "Merkepenn",
+    "Eraser": "Viskelær",
+    "Color": "Farge",
+    "ColorText": "Tekstfarge",
+    "ColorPrimary": "Temafarge",
+    "ColorDanger": "Rød",
+    "ColorWarning": "Gul",
+    "ColorSuccess": "Grønn",
+    "ColorInfo": "Blå",
+    "Size": "Tykkelse",
+    "SizeFormat": "Tykkelse {0} av {1}",
+    "Undo": "Angre",
+    "Redo": "Gjør om",
+    "Clear": "Tøm",
+    "Empty": "Tegneflate, tom. Tegn med finger, penn eller mus.",
+    "Drawn": "Tegneflate, med en tegning",
+    "Placeholder": "Tegn her"
+  },
   "Chat": {
     "Conversation": "Samtale",
     "Comments": "Kommentarer",

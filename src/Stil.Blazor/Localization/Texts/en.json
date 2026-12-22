@@ -140,6 +140,28 @@
     "Undo": "Undo",
     "Clear": "Clear"
   },
+  "Drawing": {
+    "Drawing": "Drawing",
+    "Tool": "Tool",
+    "Pen": "Pen",
+    "Highlighter": "Highlighter",
+    "Eraser": "Eraser",
+    "Color": "Color",
+    "ColorText": "Text color",
+    "ColorPrimary": "Theme color",
+    "ColorDanger": "Red",
+    "ColorWarning": "Yellow",
+    "ColorSuccess": "Green",
+    "ColorInfo": "Blue",
+    "Size": "Thickness",
+    "SizeFormat": "Thickness {0} of {1}",
+    "Undo": "Undo",
+    "Redo": "Redo",
+    "Clear": "Clear",
+    "Empty": "Drawing area, empty. Draw with a finger, pen or mouse.",
+    "Drawn": "Drawing area, with a drawing",
+    "Placeholder": "Draw here"
+  },
   "Chat": {
     "Conversation": "Conversation",
     "Comments": "Comments",

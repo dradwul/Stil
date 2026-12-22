@@ -1,1 +1,113 @@
 #nullable enable
+Stil.Blazor.Components.StilDrawingPad
+Stil.Blazor.Components.StilDrawingPad.ClearAsync() -> System.Threading.Tasks.Task!
+Stil.Blazor.Components.StilDrawingPad.Colors.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.StilDrawingColor!>?
+Stil.Blazor.Components.StilDrawingPad.Colors.set -> void
+Stil.Blazor.Components.StilDrawingPad.Height.get -> double
+Stil.Blazor.Components.StilDrawingPad.Height.set -> void
+Stil.Blazor.Components.StilDrawingPad.OnErase(string![]! ids) -> System.Threading.Tasks.Task!
+Stil.Blazor.Components.StilDrawingPad.OnRedo() -> System.Threading.Tasks.Task!
+Stil.Blazor.Components.StilDrawingPad.OnStroke(string! tool, string! color, double size, double[]! points, bool last) -> System.Threading.Tasks.Task!
+Stil.Blazor.Components.StilDrawingPad.OnUndo() -> System.Threading.Tasks.Task!
+Stil.Blazor.Components.StilDrawingPad.Placeholder.get -> string?
+Stil.Blazor.Components.StilDrawingPad.Placeholder.set -> void
+Stil.Blazor.Components.StilDrawingPad.RedoAsync() -> System.Threading.Tasks.Task!
+Stil.Blazor.Components.StilDrawingPad.Sizes.get -> System.Collections.Generic.IReadOnlyList<double>!
+Stil.Blazor.Components.StilDrawingPad.Sizes.set -> void
+Stil.Blazor.Components.StilDrawingPad.StilDrawingPad() -> void
+Stil.Blazor.Components.StilDrawingPad.ToPngAsync(double scale = 2, string? background = "#fff") -> System.Threading.Tasks.Task<Stil.Blazor.Components.StilImageData?>!
+Stil.Blazor.Components.StilDrawingPad.ToSvgAsync(string? background = "#fff") -> System.Threading.Tasks.Task<string?>!
+Stil.Blazor.Components.StilDrawingPad.UndoAsync() -> System.Threading.Tasks.Task!
+Stil.Blazor.Components.StilDrawingPad.Width.get -> double
+Stil.Blazor.Components.StilDrawingPad.Width.set -> void
+Stil.Blazor.StilDrawing
+Stil.Blazor.StilDrawing.<Clone>$() -> Stil.Blazor.StilDrawing!
+Stil.Blazor.StilDrawing.Deconstruct(out double Width, out double Height, out System.Collections.Generic.IReadOnlyList<Stil.Blazor.StilDrawingShape!>! Shapes) -> void
+Stil.Blazor.StilDrawing.Equals(Stil.Blazor.StilDrawing? other) -> bool
+Stil.Blazor.StilDrawing.Height.get -> double
+Stil.Blazor.StilDrawing.Height.init -> void
+Stil.Blazor.StilDrawing.Shapes.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.StilDrawingShape!>!
+Stil.Blazor.StilDrawing.Shapes.init -> void
+Stil.Blazor.StilDrawing.StilDrawing(double Width, double Height, System.Collections.Generic.IReadOnlyList<Stil.Blazor.StilDrawingShape!>! Shapes) -> void
+Stil.Blazor.StilDrawing.ToJson() -> string!
+Stil.Blazor.StilDrawing.ToSvg(string? background = null) -> string!
+Stil.Blazor.StilDrawing.Width.get -> double
+Stil.Blazor.StilDrawing.Width.init -> void
+Stil.Blazor.StilDrawingColor
+Stil.Blazor.StilDrawingColor.<Clone>$() -> Stil.Blazor.StilDrawingColor!
+Stil.Blazor.StilDrawingColor.Deconstruct(out string! Value, out string! Name) -> void
+Stil.Blazor.StilDrawingColor.Equals(Stil.Blazor.StilDrawingColor? other) -> bool
+Stil.Blazor.StilDrawingColor.Name.get -> string!
+Stil.Blazor.StilDrawingColor.Name.init -> void
+Stil.Blazor.StilDrawingColor.StilDrawingColor(string! Value, string! Name) -> void
+Stil.Blazor.StilDrawingColor.Value.get -> string!
+Stil.Blazor.StilDrawingColor.Value.init -> void
+Stil.Blazor.StilDrawingPoint
+Stil.Blazor.StilDrawingPoint.Deconstruct(out double X, out double Y, out double Pressure) -> void
+Stil.Blazor.StilDrawingPoint.Equals(Stil.Blazor.StilDrawingPoint other) -> bool
+Stil.Blazor.StilDrawingPoint.Pressure.get -> double
+Stil.Blazor.StilDrawingPoint.Pressure.init -> void
+Stil.Blazor.StilDrawingPoint.StilDrawingPoint() -> void
+Stil.Blazor.StilDrawingPoint.StilDrawingPoint(double X, double Y, double Pressure = 0.5) -> void
+Stil.Blazor.StilDrawingPoint.X.get -> double
+Stil.Blazor.StilDrawingPoint.X.init -> void
+Stil.Blazor.StilDrawingPoint.Y.get -> double
+Stil.Blazor.StilDrawingPoint.Y.init -> void
+Stil.Blazor.StilDrawingShape
+Stil.Blazor.StilDrawingShape.Color.get -> string!
+Stil.Blazor.StilDrawingShape.Color.init -> void
+Stil.Blazor.StilDrawingShape.Id.get -> string!
+Stil.Blazor.StilDrawingShape.Id.init -> void
+Stil.Blazor.StilDrawingShape.StilDrawingShape(Stil.Blazor.StilDrawingShape! original) -> void
+Stil.Blazor.StilDrawingStroke
+Stil.Blazor.StilDrawingStroke.Deconstruct(out System.Collections.Generic.IReadOnlyList<Stil.Blazor.StilDrawingPoint>! Points) -> void
+Stil.Blazor.StilDrawingStroke.Equals(Stil.Blazor.StilDrawingStroke? other) -> bool
+Stil.Blazor.StilDrawingStroke.Highlighter.get -> bool
+Stil.Blazor.StilDrawingStroke.Highlighter.init -> void
+Stil.Blazor.StilDrawingStroke.Points.get -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.StilDrawingPoint>!
+Stil.Blazor.StilDrawingStroke.Points.init -> void
+Stil.Blazor.StilDrawingStroke.Size.get -> double
+Stil.Blazor.StilDrawingStroke.Size.init -> void
+Stil.Blazor.StilDrawingStroke.StilDrawingStroke(System.Collections.Generic.IReadOnlyList<Stil.Blazor.StilDrawingPoint>! Points) -> void
+abstract Stil.Blazor.StilDrawingShape.<Clone>$() -> Stil.Blazor.StilDrawingShape!
+const Stil.Blazor.StilDrawingColor.Danger = "danger" -> string!
+const Stil.Blazor.StilDrawingColor.Info = "info" -> string!
+const Stil.Blazor.StilDrawingColor.Primary = "primary" -> string!
+const Stil.Blazor.StilDrawingColor.Success = "success" -> string!
+const Stil.Blazor.StilDrawingColor.Text = "text" -> string!
+const Stil.Blazor.StilDrawingColor.Warning = "warning" -> string!
+override Stil.Blazor.Components.StilDrawingPad.DisposeField() -> void
+override Stil.Blazor.Components.StilDrawingPad.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override Stil.Blazor.Components.StilDrawingPad.OnParametersSet() -> void
+override Stil.Blazor.StilDrawing.Equals(object? obj) -> bool
+override Stil.Blazor.StilDrawing.GetHashCode() -> int
+override Stil.Blazor.StilDrawing.ToString() -> string!
+override Stil.Blazor.StilDrawingColor.Equals(object? obj) -> bool
+override Stil.Blazor.StilDrawingColor.GetHashCode() -> int
+override Stil.Blazor.StilDrawingColor.ToString() -> string!
+override Stil.Blazor.StilDrawingPoint.GetHashCode() -> int
+override Stil.Blazor.StilDrawingShape.Equals(object? obj) -> bool
+override Stil.Blazor.StilDrawingShape.GetHashCode() -> int
+override Stil.Blazor.StilDrawingShape.ToString() -> string!
+override Stil.Blazor.StilDrawingStroke.<Clone>$() -> Stil.Blazor.StilDrawingStroke!
+override Stil.Blazor.StilDrawingStroke.Equals(object? obj) -> bool
+override Stil.Blazor.StilDrawingStroke.GetHashCode() -> int
+override Stil.Blazor.StilDrawingStroke.ToString() -> string!
+override sealed Stil.Blazor.StilDrawingStroke.Equals(Stil.Blazor.StilDrawingShape? other) -> bool
+static Stil.Blazor.StilDrawing.FromJson(string! json) -> Stil.Blazor.StilDrawing!
+static Stil.Blazor.StilDrawing.operator !=(Stil.Blazor.StilDrawing? left, Stil.Blazor.StilDrawing? right) -> bool
+static Stil.Blazor.StilDrawing.operator ==(Stil.Blazor.StilDrawing? left, Stil.Blazor.StilDrawing? right) -> bool
+static Stil.Blazor.StilDrawingColor.operator !=(Stil.Blazor.StilDrawingColor? left, Stil.Blazor.StilDrawingColor? right) -> bool
+static Stil.Blazor.StilDrawingColor.operator ==(Stil.Blazor.StilDrawingColor? left, Stil.Blazor.StilDrawingColor? right) -> bool
+static Stil.Blazor.StilDrawingPoint.operator !=(Stil.Blazor.StilDrawingPoint left, Stil.Blazor.StilDrawingPoint right) -> bool
+static Stil.Blazor.StilDrawingPoint.operator ==(Stil.Blazor.StilDrawingPoint left, Stil.Blazor.StilDrawingPoint right) -> bool
+static Stil.Blazor.StilDrawingShape.operator !=(Stil.Blazor.StilDrawingShape? left, Stil.Blazor.StilDrawingShape? right) -> bool
+static Stil.Blazor.StilDrawingShape.operator ==(Stil.Blazor.StilDrawingShape? left, Stil.Blazor.StilDrawingShape? right) -> bool
+static Stil.Blazor.StilDrawingStroke.operator !=(Stil.Blazor.StilDrawingStroke? left, Stil.Blazor.StilDrawingStroke? right) -> bool
+static Stil.Blazor.StilDrawingStroke.operator ==(Stil.Blazor.StilDrawingStroke? left, Stil.Blazor.StilDrawingStroke? right) -> bool
+virtual Stil.Blazor.StilDrawingShape.EqualityContract.get -> System.Type!
+virtual Stil.Blazor.StilDrawingShape.Equals(Stil.Blazor.StilDrawingShape? other) -> bool
+virtual Stil.Blazor.StilDrawingShape.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~override Stil.Blazor.Components.StilDrawingPad.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Stil.Blazor.StilDrawingPoint.Equals(object obj) -> bool
+~override Stil.Blazor.StilDrawingPoint.ToString() -> string

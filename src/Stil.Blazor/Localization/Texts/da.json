@@ -140,6 +140,28 @@
     "Undo": "Fortryd",
     "Clear": "Ryd"
   },
+  "Drawing": {
+    "Drawing": "Tegning",
+    "Tool": "Værktøj",
+    "Pen": "Pen",
+    "Highlighter": "Overstregningspen",
+    "Eraser": "Viskelæder",
+    "Color": "Farve",
+    "ColorText": "Tekstfarve",
+    "ColorPrimary": "Temafarve",
+    "ColorDanger": "Rød",
+    "ColorWarning": "Gul",
+    "ColorSuccess": "Grøn",
+    "ColorInfo": "Blå",
+    "Size": "Tykkelse",
+    "SizeFormat": "Tykkelse {0} af {1}",
+    "Undo": "Fortryd",
+    "Redo": "Gentag",
+    "Clear": "Ryd",
+    "Empty": "Tegneflade, tom. Tegn med finger, pen eller mus.",
+    "Drawn": "Tegneflade, med en tegning",
+    "Placeholder": "Tegn her"
+  },
   "Chat": {
     "Conversation": "Samtale",
     "Comments": "Kommentarer",

@@ -460,6 +460,108 @@
     border-color: var(--_ink);
 }
 
+/* StilDrawingPad: tools above an area to draw in.
+
+   <div class="stil-drawing">
+     <div class="stil-drawing-tools"><div class="stil-drawing-group">…</div></div>
+     <div class="stil-drawing-area"><svg class="stil-drawing-svg">…</svg></div>
+   </div>
+   stil-drawing.js draws the stroke under the pen. */
+
+.stil-drawing {
+    display: grid;
+    gap: var(--stil-space-2);
+}
+
+.stil-drawing:focus { outline: none; }
+
+.stil-drawing-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--stil-space-1) var(--stil-space-4);
+}
+
+.stil-drawing-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--stil-space-1);
+}
+
+.stil-drawing-tools .stil-btn-icon {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    font-size: 1.125rem;
+}
+
+.stil-drawing-swatch {
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 1px solid var(--stil-color-border-strong);
+    border-radius: 50%;
+    background-color: var(--_color);
+    cursor: pointer;
+}
+
+.stil-drawing-swatch[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 3px var(--stil-color-surface);
+    border: 2px solid var(--stil-color-text);
+}
+
+.stil-drawing-swatch:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* The colors are the content here, so they stay in forced colors too. */
+:is(.stil-drawing-swatch, .stil-drawing-svg) { forced-color-adjust: none; }
+
+.stil-drawing-dot {
+    width: var(--_size);
+    height: var(--_size);
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+.stil-drawing-area {
+    position: relative;
+    border: 1px solid var(--stil-color-border-strong);
+    border-radius: var(--stil-radius-md);
+    background-color: var(--stil-color-surface);
+}
+
+.stil-drawing-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+    cursor: crosshair;
+    user-select: none;
+}
+
+.stil-drawing-svg[data-stil-disabled] {
+    touch-action: auto;
+    cursor: not-allowed;
+}
+
+.stil-drawing-svg [data-stil-erased] { opacity: 0.15; }
+
+.stil-drawing-placeholder {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--stil-color-text-muted);
+    pointer-events: none;
+}
+
+.stil-drawing[data-stil-invalid] .stil-drawing-area {
+    --_bg: var(--stil-color-danger);
+    border-color: var(--_ink);
+}
+
 /* Shown instead of a code whose value does not fit the format. */
 .stil-code-invalid {
     color: var(--stil-color-text-muted);

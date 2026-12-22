@@ -140,6 +140,28 @@
     "Undo": "Kumoa",
     "Clear": "Tyhjennä"
   },
+  "Drawing": {
+    "Drawing": "Piirros",
+    "Tool": "Työkalu",
+    "Pen": "Kynä",
+    "Highlighter": "Korostuskynä",
+    "Eraser": "Pyyhekumi",
+    "Color": "Väri",
+    "ColorText": "Tekstin väri",
+    "ColorPrimary": "Teeman väri",
+    "ColorDanger": "Punainen",
+    "ColorWarning": "Keltainen",
+    "ColorSuccess": "Vihreä",
+    "ColorInfo": "Sininen",
+    "Size": "Paksuus",
+    "SizeFormat": "Paksuus {0}/{1}",
+    "Undo": "Kumoa",
+    "Redo": "Tee uudelleen",
+    "Clear": "Tyhjennä",
+    "Empty": "Piirtoalue, tyhjä. Piirrä sormella, kynällä tai hiirellä.",
+    "Drawn": "Piirtoalue, jossa on piirros",
+    "Placeholder": "Piirrä tähän"
+  },
   "Chat": {
     "Conversation": "Keskustelu",
     "Comments": "Kommentit",

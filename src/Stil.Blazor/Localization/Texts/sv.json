@@ -140,6 +140,28 @@
     "Undo": "Ångra",
     "Clear": "Rensa"
   },
+  "Drawing": {
+    "Drawing": "Teckning",
+    "Tool": "Verktyg",
+    "Pen": "Penna",
+    "Highlighter": "Överstrykningspenna",
+    "Eraser": "Suddgummi",
+    "Color": "Färg",
+    "ColorText": "Textfärg",
+    "ColorPrimary": "Temafärg",
+    "ColorDanger": "Röd",
+    "ColorWarning": "Gul",
+    "ColorSuccess": "Grön",
+    "ColorInfo": "Blå",
+    "Size": "Tjocklek",
+    "SizeFormat": "Tjocklek {0} av {1}",
+    "Undo": "Ångra",
+    "Redo": "Gör om",
+    "Clear": "Rensa",
+    "Empty": "Rityta, tom. Rita med finger, penna eller mus.",
+    "Drawn": "Rityta, med en teckning",
+    "Placeholder": "Rita här"
+  },
   "Chat": {
     "Conversation": "Konversation",
     "Comments": "Kommentarer",

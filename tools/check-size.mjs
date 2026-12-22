@@ -12,6 +12,8 @@ const budgets = [
     // [file, budget in KiB, gzipped]
     ['src/Stil.Css/dist/stil.min.css', 25],
     ['src/Stil.Css/dist/stil.js', 24],
+    // The drawing pad and the image annotator, loaded only where they are used.
+    ['src/Stil.Blazor/wwwroot/stil-drawing.js', 6],
     // The page blocks, all of Phase V2.1.
     ['src/Stil.Css/dist/stil-blocks.min.css', 8],
     // The weather icons and components (the weather detour).
