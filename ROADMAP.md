@@ -2811,8 +2811,8 @@ The rules:
   street map, so nothing reaches another service before a visitor clicks.
   Looking up an address is the app's job.
 - The map is SVG rendered on the server, so it works in static SSR and its
-  HTML works with Stil CSS alone; tooltips and the keyboard need Blazor or
-  `stil.js`.
+  HTML works with CSS alone; tooltips, the keyboard and zoom need the
+  package's script, which Blazor loads.
 
 **Done when (all parts):** an app shows the Nordic countries' regions, Europe
 or the world colored by its data, with a legend, points and bubbles, zoom,
@@ -2856,25 +2856,31 @@ the countries in an equal-area projection around their middle. Colors go in
 steps with round limits (five by default) and not in a smooth scale, since a
 step can be matched with the legend. A click selects the region and does not
 move the map, so zoom gets its own buttons in 24.3. The docs page "Maps" is
-there already, and grows until 24.5. `stil.js` is at 23.9 of 24 KiB: 24.3
-must start by moving the maps' script to a file of its own in `Stil.Maps`,
-or by raising the budget.
+there already, and grows until 24.5.
 
 ### Phase 24.3: Points, bubbles and zoom
 
-- [ ] Markers by latitude and longitude (label, value, variant), bubbles
+- [x] Markers by latitude and longitude (label, value, variant), bubbles
   sized by value, in the map's projection.
-- [ ] Pins for "here we are" (offices, shops, warehouses): each kind has its
+- [x] Pins for "here we are" (offices, shops, warehouses): each kind has its
   own color and shape, never color alone, and an app can show one kind. A
   chosen pin opens a card with the app's own content (address, opening
   hours, a link to a street map).
-- [ ] A list of the places tied to the map: choosing in one chooses in the
+- [x] A list of the places tied to the map: choosing in one chooses in the
   other, and the list has every place for the keyboard and a screen reader.
-- [ ] Pins close together become one with their number ("5"), and split as
+- [x] Pins close together become one with their number ("5"), and split as
   the map zooms in.
-- [ ] Zoom with buttons for in, out and the chosen region, and with keys (a
+- [x] Zoom with buttons for in, out and the chosen region, and with keys (a
   click chooses a region, 24.2). The mouse wheel zooms only with Ctrl, so
   the page still scrolls.
+
+Result: `Places` with `StilMapPlace` (which an app can derive from) and
+`StilMapKind`. The zoom and the clusters run in the browser, in the
+package's own script (`Stil.Maps.lib.module.js`, 6.9 KiB gzipped, for a
+`<stil-map>` element), so `stil.js` is as before the maps. The zoom ends at
+12 times, since the shapes have no more detail. Places at the same spot open
+in a ring. On a static page the map zooms and shows its tooltips, but
+choosing a place needs an interactive render mode.
 
 ### Phase 24.4: Your own map
 

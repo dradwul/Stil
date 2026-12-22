@@ -26,8 +26,14 @@ version could contain breaking changes; they are marked **Breaking**.
   `Limits`. It has a legend, labels where they fit, a tooltip, a selected
   region (`@bind-SelectedRegion`), `OnRegionClick`, and the same data as a
   table. The map is SVG drawn on the server, in the theme's colors.
-- **Stil CSS**: `stil.js` shows the tooltip of a map's regions and moves the
-  focus between them with the arrow keys, Home and End.
+- **Stil.Maps**: places on the map (`Places`), by latitude and longitude: pins
+  for offices, shops and the like, with a color and a shape per kind, a card
+  with your own content (`PlaceTemplate`), and a list that chooses the same
+  places. Pins close together are one with their number until the map is
+  zoomed in. `PlaceStyle` draws bubbles by value instead.
+- **Stil.Maps**: zoom, with buttons, the keys + - and 0, Ctrl and the mouse
+  wheel, or two fingers. It runs in the browser, without calls to the server.
+  The package has its own small script, which Blazor loads by itself.
 - **Docs site**: a "Maps" page.
 
 ## [1.5.0] - 2026-12-21
