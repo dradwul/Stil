@@ -11,6 +11,20 @@ version could contain breaking changes; they are marked **Breaking**.
 
 ## [Unreleased]
 
+### Added
+
+- **Stil for Blazor**: `StilDrawingPad`, an area to draw in with a finger, a
+  pen or a mouse: a pen, a highlighter and an eraser, colors from the theme or
+  your own, three widths, undo, redo and clear, also with Ctrl+Z and Ctrl+Y. A
+  line follows the pressure of a pen, and a hand resting beside the pen does
+  not draw. `ToPngAsync` and `ToSvgAsync` give files. The component is
+  *experimental*, like the other components that depend on a device.
+- **Stil for Blazor**: `StilDrawing`, a drawing as data: `ToJson` and
+  `FromJson` to save it and change it later, and `ToSvg`, which also works on
+  the server.
+- **Stil for Blazor**: `stil-drawing.js` (under 4 kB gzipped), a script of its
+  own that loads with the first drawing pad, so `stil.js` is no larger.
+
 ## [1.6.0] - 2026-12-22
 
 Maps without a map service. The new package `Stil.Maps` draws the world,

@@ -2940,11 +2940,19 @@ mouse, a pen and touch, undo and redo, and export an image and JSON; the
 shapes can be chosen and changed with the keyboard; and bUnit and the docs
 cover them. Released as a minor version.
 
-### Phase 25.1: The drawing pad
+### Phase 25.1: The drawing pad ✅ Done
 
-- [ ] `StilDrawingPad`: pen, highlighter and eraser, colors from the theme
+- [x] `StilDrawingPad`: pen, highlighter and eraser, colors from the theme
   or a palette, sizes, undo, redo and clear, pen pressure where the browser
   gives it; export as PNG, SVG and JSON.
+
+Result: the value is a `StilDrawing`, a size and a list of shapes, so 25.2 can
+add its shapes to the same model and JSON. Blazor draws the finished shapes as
+SVG, and `stil-drawing.js` (3.8 KiB of a budget of 6) draws the stroke under
+the pen. A drawing has a size of its own, so it looks the same on every screen.
+The eraser removes whole lines. A docs page "Drawing" has two examples. Tried
+with a mouse, and with made-up pen and touch events; not yet with a real pen or
+on a phone.
 
 ### Phase 25.2: The image annotator
 
