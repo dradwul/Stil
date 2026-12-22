@@ -214,8 +214,10 @@ All packages share the version in `Directory.Build.props` and are listed in
    `<DocExample Type="typeof(…)">`, so the code on the page is the code that
    runs. A new page goes in `DocsPages.cs`. `Stil.Mcp` reads the same pages,
    examples and XML docs, so a component documented this way is also known to
-   AI assistants; its tests (`tests/Stil.Mcp.Tests`) start the server and call
-   its tools. They run only on GitHub Actions (`GITHUB_ACTIONS=true`) and are
+   AI assistants. `tests/Stil.Docs.Tests` fails when a public component has no
+   `<ApiTable>`, or a parameter or a method no description. The MCP tests
+   (`tests/Stil.Mcp.Tests`) start the server and call its
+   tools. They run only on GitHub Actions (`GITHUB_ACTIONS=true`) and are
    skipped elsewhere, since security software on a managed computer may take a
    new program spoken to over stdio for a threat.
 4. Run `npm run check` (in `src/Stil.Css`), `dotnet build Stil.sln` and

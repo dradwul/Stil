@@ -90,6 +90,7 @@
     [Parameter]
     public IReadOnlyList<StilSort>? Sorts { get; set; }
 
+    /// <summary>Raised when the user changes the sorting. Set by @bind-Sorts.</summary>
     [Parameter]
     public EventCallback<IReadOnlyList<StilSort>> SortsChanged { get; set; }
 

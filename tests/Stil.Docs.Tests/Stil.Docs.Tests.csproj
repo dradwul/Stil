@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="GitHubActionsTestLogger" Version="2.4.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Stil.Blazor\Stil.Blazor.csproj" />
+    <ProjectReference Include="..\..\src\Stil.Charts\Stil.Charts.csproj" />
+    <ProjectReference Include="..\..\src\Stil.Maps\Stil.Maps.csproj" />
+    <ProjectReference Include="..\..\src\Stil.Markdown\Stil.Markdown.csproj" />
+    <ProjectReference Include="..\..\src\Stil.RichText\Stil.RichText.csproj" />
+  </ItemGroup>
+
+  <!-- What the docs' API tables and Stil.Mcp share, and the docs pages as text. -->
+  <ItemGroup>
+    <Compile Include="..\..\docs\Stil.Docs\ApiDocs.cs" Link="Docs\ApiDocs.cs" />
+    <EmbeddedResource Include="..\..\docs\Stil.Docs\Pages\**\*.razor" LogicalName="Pages/%(RecursiveDir)%(Filename)%(Extension)" Link="Docs\Pages\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- The XML documentation of the libraries, embedded as in the docs site (ApiDocs reads it). -->
+  <Target Name="EmbedLibraryXmlDocs" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <EmbeddedResource Include="@(ReferenceCopyLocalPaths)" Condition="'%(Extension)' == '.xml' and $([System.String]::Copy('%(Filename)').StartsWith('Stil.'))" LogicalName="Docs/%(Filename)%(Extension)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

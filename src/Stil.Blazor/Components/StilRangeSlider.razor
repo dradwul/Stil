@@ -43,6 +43,7 @@
     [Parameter]
     public TValue? Start { get; set; }
 
+    /// <summary>Raised when the user moves the start. Set by @bind-Start.</summary>
     [Parameter]
     public EventCallback<TValue?> StartChanged { get; set; }
 
@@ -50,6 +51,7 @@
     [Parameter]
     public TValue? End { get; set; }
 
+    /// <summary>Raised when the user moves the end. Set by @bind-End.</summary>
     [Parameter]
     public EventCallback<TValue?> EndChanged { get; set; }
 

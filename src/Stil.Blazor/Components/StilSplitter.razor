@@ -32,6 +32,7 @@
     [Parameter]
     public double Size { get; set; } = 50;
 
+    /// <summary>Raised when the user moves the divider. Set by @bind-Size.</summary>
     [Parameter]
     public EventCallback<double> SizeChanged { get; set; }
 

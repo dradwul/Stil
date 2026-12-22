@@ -65,6 +65,7 @@
     [Parameter]
     public int Index { get; set; }
 
+    /// <summary>Raised when another slide shows. Set by @bind-Index.</summary>
     [Parameter]
     public EventCallback<int> IndexChanged { get; set; }
 

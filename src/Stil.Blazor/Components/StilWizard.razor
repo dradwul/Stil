@@ -48,6 +48,7 @@
     [Parameter]
     public int Step { get; set; }
 
+    /// <summary>Raised when another step shows. Set by @bind-Step.</summary>
     [Parameter]
     public EventCallback<int> StepChanged { get; set; }
 

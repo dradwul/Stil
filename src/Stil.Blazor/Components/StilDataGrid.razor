@@ -367,6 +367,7 @@
     [Parameter]
     public StilDataGridLayout? Layout { get; set; }
 
+    /// <summary>Raised when the user changes the layout. Set by @bind-Layout.</summary>
     [Parameter]
     public EventCallback<StilDataGridLayout> LayoutChanged { get; set; }
 
@@ -382,6 +383,7 @@
     [Parameter]
     public IReadOnlyList<string>? GroupBy { get; set; }
 
+    /// <summary>Raised when the user changes the grouping. Set by @bind-GroupBy.</summary>
     [Parameter]
     public EventCallback<IReadOnlyList<string>> GroupByChanged { get; set; }
 
@@ -394,6 +396,7 @@
     [Parameter]
     public StilFilter? Filter { get; set; }
 
+    /// <summary>Raised when the user changes the filter. Set by @bind-Filter.</summary>
     [Parameter]
     public EventCallback<StilFilter?> FilterChanged { get; set; }
 
@@ -406,6 +409,7 @@
     [Parameter]
     public IReadOnlyList<StilSort>? Sorts { get; set; }
 
+    /// <summary>Raised when the user changes the sorting. Set by @bind-Sorts.</summary>
     [Parameter]
     public EventCallback<IReadOnlyList<StilSort>> SortsChanged { get; set; }
 

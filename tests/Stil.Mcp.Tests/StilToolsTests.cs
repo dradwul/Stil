@@ -82,6 +82,19 @@ public sealed class StilToolsTests(StilServerFixture server)
     }
 
     [ServerFact]
+    public async Task Get_component_lists_the_methods_to_call()
+    {
+        var text = await server.CallAsync("get_component", new() { ["name"] = "StilImageAnnotator", ["examples"] = 0 });
+
+        Assert.Contains("## Methods", text);
+        Assert.Contains("- `Task<StilImageData?> ToImageAsync(int? maxWidth = null, string type = \"image/png\", double quality = 0.9)`: The image with", text);
+        Assert.Contains("- `Task UndoAsync()`", text);
+        // Only Stil's own script calls this one.
+        Assert.DoesNotContain("OnDraw", text);
+        Assert.DoesNotContain("## Methods", await server.CallAsync("get_component", new() { ["name"] = "StilButton", ["examples"] = 0 }));
+    }
+
+    [ServerFact]
     public async Task Get_component_suggests_names_for_an_unknown_one()
     {
         var text = await server.CallAsync("get_component", new() { ["name"] = "StilDate" });

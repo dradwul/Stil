@@ -1,4 +1,4 @@
-@* The parameters of a component, read from the component itself and its XML documentation. *@
+@* The parameters and methods of a component, read from the component itself and its XML documentation. *@
 <section class="docs-api" aria-labelledby="@_headingId">
     <h3 id="@_headingId" class="docs-api-title"><code>@Name</code></h3>
     @if (ChildContent is not null)
@@ -36,6 +36,31 @@
         </table>
     </div>
     <p class="stil-text-muted stil-fs-sm">Other attributes, such as <code>class</code>, <code>id</code> and <code>aria-*</code>, go on the root element@(IsField ? " (for fields: class and style go on the field wrapper, the rest on the control)" : "").</p>
+    @if (ApiDocs.Methods(Type) is { Count: > 0 } methods)
+    {
+        <div class="stil-table-responsive" tabindex="0" role="group" aria-label="@($"Methods of {Name}")">
+            <table class="stil-table stil-table-compact docs-api-table docs-api-methods">
+                <thead>
+                    <tr>
+                        <th scope="col">Method</th>
+                        <th scope="col">Returns</th>
+                        <th scope="col">Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var method in methods)
+                    {
+                        <tr>
+                            <th scope="row"><code class="docs-type">@method.Signature</code></th>
+                            <td><code class="docs-type">@method.Returns</code></td>
+                            <td>@method.Description</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="stil-text-muted stil-fs-sm">Call a method on the component, which <code>@@ref</code> gives, after it has rendered.</p>
+    }
 </section>
 
 @code {

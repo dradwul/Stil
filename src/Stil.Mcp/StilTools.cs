@@ -19,8 +19,8 @@ internal static partial class StilTools
         Stil.Markdown, Stil.RichText) built on it. When you write UI code in a project that uses Stil:
         - Use Stil components (StilButton, StilTextBox, StilDataGrid<TItem> and so on) and stil-* CSS classes. Do not
           use Bootstrap classes, another component library or inline styles for what Stil has.
-        - Look a component up with get_component before you use it: use only the parameters it lists, and the enum
-          values it shows (colors are StilVariant: Primary, Secondary, Success, Danger, Warning, Info).
+        - Look a component up with get_component before you use it: use only the parameters and methods it lists, and the
+          enum values it shows (colors are StilVariant: Primary, Secondary, Success, Danger, Warning, Info).
         - Find a CSS class with list_css_classes and a token with list_tokens; theme with --stil-* tokens.
         - Copy the patterns of the examples (get_example): they are the docs site's own, and they compile.
         - For a new app, new_project gives the dotnet new command; add_to_existing_app shows the setup of an
@@ -57,7 +57,7 @@ internal static partial class StilTools
     }
 
     [McpServerTool(Name = "get_component", ReadOnly = true, Idempotent = true)]
-    [Description("Gets a Stil component: its package and namespace, its parameters (type, default, whether required, description), the values of the enums it takes, its docs page and examples of its use. Call it before using a component, and use only the parameters it lists.")]
+    [Description("Gets a Stil component: its package and namespace, its parameters (type, default, whether required, description), the methods to call through @ref, the values of the enums it takes, its docs page and examples of its use. Call it before using a component, and use only the parameters and methods it lists.")]
     public static string GetComponent(
         [Description("The component's name, such as StilButton, StilDataGrid or StilTextBox. The Stil prefix may be left out.")] string name,
         [Description("How many examples to include (0 to 5).")] int examples = 2)
@@ -108,6 +108,17 @@ internal static partial class StilTools
         }
 
         text.Append("\nOther attributes, such as `class`, `id`, `style` and `aria-*`, go on the root element.\n");
+
+        var methods = ApiDocs.Methods(component.Type);
+        if (methods.Count > 0)
+        {
+            text.Append("\n## Methods\n\nCall them on the component, which `@ref` gives, after it has rendered.\n\n");
+            foreach (var method in methods)
+            {
+                text.Append("- `").Append(method.Returns).Append(' ').Append(method.Signature).Append('`')
+                    .Append(method.Description is null ? "" : $": {method.Description}").Append('\n');
+            }
+        }
 
         var enums = EnumsOf(component.Type).ToList();
         if (enums.Count > 0)
@@ -186,7 +197,7 @@ internal static partial class StilTools
             foreach (var property in properties)
             {
                 text.Append("- `").Append(ApiDocs.FriendlyName(property.PropertyType, property)).Append(' ').Append(property.Name).Append('`');
-                if (ApiDocs.MemberSummary($"P:{DocId(type)}.{property.Name}") is { } doc)
+                if (ApiDocs.MemberSummary($"P:{ApiDocs.DocId(type)}.{property.Name}") is { } doc)
                 {
                     text.Append(": ").Append(doc);
                 }
@@ -202,9 +213,8 @@ internal static partial class StilTools
             text.Append("\n## Methods\n\n");
             foreach (var method in methods)
             {
-                var signature = $"{(method.IsStatic ? "static " : "")}{ApiDocs.FriendlyName(method.ReturnType)} {method.Name}({string.Join(", ", method.GetParameters().Select(p => $"{ApiDocs.FriendlyName(p.ParameterType)} {p.Name}{(p.HasDefaultValue ? $" = {DefaultOf(p)}" : "")}"))})";
-                text.Append("- `").Append(signature).Append('`');
-                if (ApiDocs.MemberSummary(MethodId(method)) is { } doc)
+                text.Append("- `").Append(method.IsStatic ? "static " : "").Append(ApiDocs.Returns(method)).Append(' ').Append(ApiDocs.Signature(method)).Append('`');
+                if (ApiDocs.MethodSummary(method) is { } doc)
                 {
                     text.Append(": ").Append(doc);
                 }
@@ -550,52 +560,6 @@ internal static partial class StilTools
     private static string Friendly(Type type) => type.IsGenericTypeDefinition
         ? $"{StilKnowledge.BaseName(type)}<{string.Join(", ", type.GetGenericArguments().Select(a => a.Name))}>"
         : type.Name;
-
-    // A type as XML documentation ids write it: Stil.Blazor.StilTheme, System.Nullable{System.TimeSpan}.
-    private static string DocId(Type type)
-    {
-        if (type.IsByRef)
-        {
-            return DocId(type.GetElementType()!) + "@";
-        }
-
-        if (type.IsArray)
-        {
-            return DocId(type.GetElementType()!) + "[]";
-        }
-
-        if (type.IsGenericParameter)
-        {
-            return (type.DeclaringMethod is null ? "`" : "``") + type.GenericParameterPosition;
-        }
-
-        var name = $"{(type.DeclaringType is { } outer ? DocId(outer) : type.Namespace)}.{type.Name.Split('`')[0]}";
-        if (type.IsGenericType && !type.IsGenericTypeDefinition)
-        {
-            return $"{name}{{{string.Join(",", type.GetGenericArguments().Select(DocId))}}}";
-        }
-
-        return type.IsGenericTypeDefinition ? $"{name}`{type.GetGenericArguments().Length - (type.DeclaringType?.GetGenericArguments().Length ?? 0)}" : name;
-    }
-
-    private static string MethodId(MethodInfo method)
-    {
-        var parameters = method.GetParameters();
-        var generic = method.IsGenericMethodDefinition ? $"``{method.GetGenericArguments().Length}" : "";
-        var id = $"M:{DocId(method.DeclaringType!)}.{method.Name}{generic}";
-        return parameters.Length == 0 ? id : $"{id}({string.Join(",", parameters.Select(p => DocId(p.ParameterType)))})";
-    }
-
-    // A parameter's default value as C# writes it.
-    private static string DefaultOf(ParameterInfo parameter) => parameter.DefaultValue switch
-    {
-        null => "null",
-        bool b => b ? "true" : "false",
-        string s => $"\"{s}\"",
-        Enum e => $"{e.GetType().Name}.{e}",
-        IFormattable f => f.ToString(null, System.Globalization.CultureInfo.InvariantCulture),
-        _ => "default",
-    };
 
     private static string Cell(string? text) => (text ?? "").Replace("|", "\\|").Replace("\n", " ");
 

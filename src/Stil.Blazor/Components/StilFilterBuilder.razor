@@ -33,6 +33,7 @@
     [Parameter]
     public StilFilter? Filter { get; set; }
 
+    /// <summary>Raised when the user changes the filter. Set by @bind-Filter.</summary>
     [Parameter]
     public EventCallback<StilFilter> FilterChanged { get; set; }
 
