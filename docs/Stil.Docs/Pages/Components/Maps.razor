@@ -2,11 +2,7 @@
 @using Stil.Docs.Examples.Maps
 
 <DocsHeader Title="Maps" Eyebrow="Data"
-            Description="Regions colored by a value or a category, on a map of the world, Europe, the Nordic countries or one country. No map service, no key and no cost." />
-
-<StilAlert Variant="StilVariant.Info">
-    <strong>Coming in 1.6.</strong> <code>Stil.Maps</code> is not on NuGet yet. This page shows it as it is being built.
-</StilAlert>
+            Description="Regions colored by a value or a category, and pins for your places, on a map of the world, Europe, the Nordic countries, one country or your own regions. No map service, no key and no cost." />
 
 <p>
     The maps are in a separate package, <code>Stil.Maps</code>, since the shapes of the regions ship with it. A map is SVG
@@ -15,7 +11,7 @@
 </p>
 
 <h2 id="setup">Setup</h2>
-<p>Reference <code>Stil.Maps</code> next to <code>Stil</code>, link its stylesheet after <code>&lt;StilHead /&gt;</code> and add the namespace to <code>_Imports.razor</code>:</p>
+<p>Install <code>Stil.Maps</code> next to <code>Stil</code> (<code>dotnet add package Stil.Maps</code>), link its stylesheet after <code>&lt;StilHead /&gt;</code> and add the namespace to <code>_Imports.razor</code>:</p>
 <CodeBlock Code="@Setup" />
 
 <h2 id="values">Values by region</h2>

@@ -11,14 +11,22 @@ version could contain breaking changes; they are marked **Breaking**.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-22
+
+Maps without a map service. The new package `Stil.Maps` draws the world,
+Europe, the Nordic countries, one country or your own regions, colored by
+your data, with pins or bubbles for places, zoom, and the same data as a
+table. The shapes ship in the package, so a map needs no key, no account and
+no request to another service. Nothing is renamed or removed: `1.5` apps
+update without changes.
+
 ### Added
 
-- **Stil.Maps**: a new package, in development, for maps without a map
-  service. It holds the shapes of the world's countries and of the regions
-  of Sweden, Norway, Denmark, Finland and Iceland, at two levels of detail
-  each, and their names in five languages. The shapes come from Natural
-  Earth, which is in the public domain. `tools/make-maps.mjs` makes the
-  files.
+- **Stil.Maps**: a new package for maps without a map service. It holds the
+  shapes of the world's countries and of the regions of Sweden, Norway,
+  Denmark, Finland and Iceland, at two levels of detail each, and their names
+  in five languages. The shapes come from Natural Earth, which is in the
+  public domain. `tools/make-maps.mjs` makes the files.
 - **Stil.Maps**: `StilMap`, a map of the world, Europe, the Nordic countries
   or one country (`Area`), with its regions colored by a value (`Values`) or
   a category (`Categories`). Values go in steps with round limits, from
@@ -39,7 +47,16 @@ version could contain breaking changes; they are marked **Breaking**.
   file, with the same features as the other maps. `tools/simplify-map.mjs`
   makes a large file small enough for a page, and can join regions to
   districts.
-- **Docs site**: a "Maps" page.
+- **Stil.Mcp**: the maps, so assistants know `StilMap` and its parameters.
+- **Docs site**: a "Maps" page. The demo has a "Stores" page, with sales by
+  region, every store as a pin, and a table that follows the chosen region.
+
+### Fixed
+
+- **Stil CSS**: `code` in an alert (`stil-alert`) could not be read when the
+  alert's text and the code's background were both dark, or both light.
+- **Docs site**: the API tables can be scrolled with the keyboard on a narrow
+  screen.
 
 ## [1.5.0] - 2026-12-21
 
@@ -912,7 +929,8 @@ Tagged but not published: the release failed. These changes ship in
 - A documentation site with live examples, API tables and a theme builder.
 - A guide for migrating from Bootstrap.
 
-[Unreleased]: https://github.com/dradwul/Stil/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/dradwul/Stil/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/dradwul/Stil/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/dradwul/Stil/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/dradwul/Stil/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/dradwul/Stil/compare/v1.3.0...v1.4.0

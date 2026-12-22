@@ -12,7 +12,8 @@ Stil is a themeable UI toolkit in two parts:
 | **Stil for Blazor** | A Blazor component library built on Stil CSS: forms with validation, a data grid with a filter and sort builder, pickers, tree view, a file manager, weather, tabs, dropdowns, dialogs and toasts. Shipped as the `Stil` NuGet package. | [`src/Stil.Blazor`](src/Stil.Blazor/README.md) |
 
 Around them: `Stil.Charts`, themeable SVG charts for Blazor
-([`src/Stil.Charts`](src/Stil.Charts/README.md)); `Stil.Markdown`, a
+([`src/Stil.Charts`](src/Stil.Charts/README.md)); `Stil.Maps`, maps of regions, countries and
+your own places without a map service ([`src/Stil.Maps`](src/Stil.Maps/README.md)); `Stil.Markdown`, a
 Markdown view and editor ([`src/Stil.Markdown`](src/Stil.Markdown/README.md));
 `Stil.RichText`, a rich text editor and view
 ([`src/Stil.RichText`](src/Stil.RichText/README.md));
@@ -41,7 +42,7 @@ Choosing a UI library? [Why Stil?](https://dradwul.github.io/Stil/why-stil)
 says what Stil does differently, with a link to check each point, and when it
 may not be the right choice.
 
-> **Status:** stable (`1.5`). Class names, token names and component APIs
+> **Status:** stable (`1.6`). Class names, token names and component APIs
 > change only in a major version ([Semantic Versioning](https://semver.org/));
 > CI checks the public .NET API against a baseline. Coming from a `0.1`
 > preview? The [migration notes](MIGRATING-TO-1.0.md) list every rename. See
@@ -54,6 +55,7 @@ may not be the right choice.
 | A new Blazor app with Stil set up | `dotnet new install Stil.Templates`, then `dotnet new stil-app -n MyApp` ([templates](templates/Stil.Templates/README.md)) |
 | Stil in an existing Blazor app | `dotnet add package Stil`, then follow [Install Stil for Blazor](https://dradwul.github.io/Stil/get-started) |
 | Charts | `dotnet add package Stil.Charts` ([charts](src/Stil.Charts/README.md)) |
+| Maps | `dotnet add package Stil.Maps` ([maps](src/Stil.Maps/README.md)) |
 | Markdown | `dotnet add package Stil.Markdown` ([Markdown](src/Stil.Markdown/README.md)) |
 | Rich text | `dotnet add package Stil.RichText` ([rich text](src/Stil.RichText/README.md)) |
 | An AI assistant that writes correct Stil code | `claude mcp add stil -- dnx Stil.Mcp --yes`, or the same server in VS Code, Visual Studio or Cursor ([MCP server](src/Stil.Mcp/README.md), [AI assistants](https://dradwul.github.io/Stil/ai-assistants)) |
@@ -122,6 +124,7 @@ assets/              Logo and other shared brand files
 src/Stil.Css/        Stil CSS: sources (src/), build scripts (build/), output (dist/), npm package
 src/Stil.Blazor/     Stil for Blazor: Razor class library, packed as NuGet "Stil"
 src/Stil.Charts/     SVG charts for Blazor, packed as NuGet "Stil.Charts"
+src/Stil.Maps/       Maps without a map service, with their shapes, packed as NuGet "Stil.Maps"
 src/Stil.Markdown/   Markdown view and editor (on Markdig), packed as NuGet "Stil.Markdown"
 src/Stil.RichText/   Rich text editor and view (on AngleSharp), packed as NuGet "Stil.RichText"
 src/Stil.Mcp/        MCP server for AI assistants (components, classes, tokens, examples), packed as NuGet "Stil.Mcp"
@@ -129,8 +132,8 @@ templates/           dotnet new stil-app (Stil.Templates) and its test script
 docs/Stil.Docs/      Documentation site: its pages, examples and theme builder (WebAssembly)
 docs/Stil.Docs.Host/ The docs site's server: renders each page first, exported to GitHub Pages
 samples/Stil.Html/   Plain-HTML showcase of every CSS class, an admin page and a product site built with Stil
-samples/Stil.Demo/   Blazor web app: gallery, orders with a dashboard, budget, check-in, task board, rooms, a project plan and files
-tests/               bUnit tests (Stil.Blazor.Tests, Stil.Charts.Tests, Stil.Markdown.Tests, Stil.RichText.Tests), MCP tests (Stil.Mcp.Tests) and Playwright tests (Stil.Visual)
+samples/Stil.Demo/   Blazor web app: gallery, orders with a dashboard, stores on a map, budget, check-in, task board, rooms, a project plan and files
+tests/               bUnit tests (Stil.Blazor.Tests, Stil.Charts.Tests, Stil.Maps.Tests, Stil.Markdown.Tests, Stil.RichText.Tests), MCP tests (Stil.Mcp.Tests) and Playwright tests (Stil.Visual)
 tools/               CI checks (WCAG contrast, size budget), update-public-api.mjs, and the scripts for map data
 CHANGELOG.md         Changes in every package
 CONTRIBUTING.md      Naming rules, scope model, browser support, workflow, the public API
@@ -207,6 +210,7 @@ Build local NuGet packages (releases are published from a tag; see
 ```shell
 dotnet pack src/Stil.Blazor -o artifacts
 dotnet pack src/Stil.Charts -o artifacts
+dotnet pack src/Stil.Maps -o artifacts
 dotnet pack src/Stil.Markdown -o artifacts
 dotnet pack src/Stil.RichText -o artifacts
 dotnet pack src/Stil.Mcp -o artifacts

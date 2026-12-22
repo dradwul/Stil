@@ -188,6 +188,7 @@ first.
 | NuGet (Blazor + stylesheet) | `Stil` | Published from a version tag (see Releases). |
 | npm (CSS only) | `stil-css` | Published by `npm.yml` from a version tag. `stil` is taken by another package. |
 | NuGet (charts) | `Stil.Charts` | Packed by `src/Stil.Charts`, published with `Stil`. |
+| NuGet (maps) | `Stil.Maps` | Packed by `src/Stil.Maps`, published with `Stil`. It holds the shapes of its maps ([source and license](src/Stil.Maps/Data/README.md)), so the core package does not. |
 | NuGet (Markdown) | `Stil.Markdown` | Packed by `src/Stil.Markdown`, published with `Stil`. It depends on Markdig, so the core package does not. |
 | NuGet (rich text) | `Stil.RichText` | Packed by `src/Stil.RichText`, published with `Stil`. It depends on AngleSharp and `Stil.Markdown`. |
 | NuGet (MCP server) | `Stil.Mcp` | Packed by `src/Stil.Mcp` as a .NET tool of the type `McpServer` (`dnx Stil.Mcp`), published with `Stil`. It has no public API to guard. |
@@ -207,7 +208,7 @@ All packages share the version in `Directory.Build.props` and are listed in
    markup. Check it in light and dark mode. If a change matters for a typical
    app page, also check `samples/Stil.Html/admin.html`.
 3. Every Blazor component gets bUnit tests in `tests/Stil.Blazor.Tests`
-   (charts: `tests/Stil.Charts.Tests`, Markdown: `tests/Stil.Markdown.Tests`, rich text: `tests/Stil.RichText.Tests`), an example in `samples/Stil.Demo`
+   (charts: `tests/Stil.Charts.Tests`, maps: `tests/Stil.Maps.Tests`, Markdown: `tests/Stil.Markdown.Tests`, rich text: `tests/Stil.RichText.Tests`), an example in `samples/Stil.Demo`
    and a section on its page in the docs site. A docs example is a component
    in `docs/Stil.Docs/Examples/{Page}/`, shown with
    `<DocExample Type="typeof(…)">`, so the code on the page is the code that
@@ -248,8 +249,8 @@ All packages share the version in `Directory.Build.props` and are listed in
 
 ## The public API
 
-Each package (`src/Stil.Blazor`, `src/Stil.Charts`, `src/Stil.Markdown`,
-`src/Stil.RichText`) lists its public API in two files next to the project:
+Each package (`src/Stil.Blazor`, `src/Stil.Charts`, `src/Stil.Maps`,
+`src/Stil.Markdown`, `src/Stil.RichText`) lists its public API in two files next to the project:
 `PublicAPI.Shipped.txt`, what a released version has, and
 `PublicAPI.Unshipped.txt`, what the next version adds or removes. The public
 API analyzers (set up in `src/Directory.Build.props`) fail the build when a
@@ -273,13 +274,13 @@ The same holds for Stil CSS, without a tool: class names, token names and
 the `stil.js` exports listed in its README are its API.
 
 Stil CSS has a size budget too: `tools/check-size.mjs` (part of
-`npm run check`) fails when `stil.min.css`, `stil.js` or the chart
-stylesheet grows past its gzipped budget. When a file grows on purpose, raise
+`npm run check`) fails when `stil.min.css`, `stil.js`, the chart
+stylesheet or a file of the maps grows past its gzipped budget. When a file grows on purpose, raise
 its budget in that script in the same change.
 
 ## Releases
 
-`.github/workflows/release.yml` publishes `Stil`, `Stil.Charts`,
+`.github/workflows/release.yml` publishes `Stil`, `Stil.Charts`, `Stil.Maps`,
 `Stil.Markdown`, `Stil.RichText`, `Stil.Mcp` and `Stil.Templates` to nuget.org when the owner pushes a version tag. Nothing
 else publishes.
 

@@ -5,13 +5,20 @@ without a map service: the world, its countries and the regions of the Nordic
 countries. The shapes ship in the package, so a map needs no key, no account
 and no request to another service.
 
-> **Status:** in development, planned for `1.6`. See Phase 24 in the
-> [roadmap](https://github.com/dradwul/Stil/blob/main/ROADMAP.md).
+> **Status:** new in `1.6`. Requires .NET 10 and the `Stil` package. The API
+> changes only in a major version ([Semantic Versioning](https://semver.org/)).
+
+The docs page [Maps](https://dradwul.github.io/Stil/components/maps) has live
+examples and the API.
 
 ## Use
 
-Link the stylesheet after `<StilHead />`, and add `@using Stil.Maps` to
-`_Imports.razor`:
+Install the package next to `Stil`, link its stylesheet after `<StilHead />`,
+and add `@using Stil.Maps` to `_Imports.razor`:
+
+```shell
+dotnet add package Stil.Maps
+```
 
 ```razor
 <link rel="stylesheet" href="@Assets["_content/Stil.Maps/stil-maps.css"]" />

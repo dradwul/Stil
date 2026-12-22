@@ -33,7 +33,7 @@ something usable.
 | 21 | Keyboard and load polish: arrow keys between data grid rows, and docs code panels that stay open when WebAssembly starts | ✅ Done (released in `1.4.1`) |
 | 22 | Why Stil?: a docs page on what Stil does differently, with proof for every claim, and when it is not the right choice | ✅ Done (in the READMEs from `1.5.0`) |
 | 23 | Filter and sort builder: filters with AND and OR groups and sorting on several columns, in the data grid, saved and shared as links | ✅ Done (released in `1.5.0`, with the weather detour) |
-| 24 | Maps without a map service: regions colored by data, points and bubbles, in a new package `Stil.Maps` | Planned (`1.6.0`) |
+| 24 | Maps without a map service: regions colored by data, points and bubbles, in a new package `Stil.Maps` | ✅ Done (released in `1.6.0`) |
 | 25 | Drawing and image annotation: a drawing pad, and arrows, boxes and text on a photo or screenshot | Planned |
 | 26 | Forms from JSON: forms as data, validated on both sides, with a generated editor | Planned |
 | 27 | Compare versions: what changed in a text, a JSON document or a record | Planned |
@@ -48,11 +48,12 @@ A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
 end, so they never keep a phase open.
 
-## Where we are (1.5.0, Phases 0–17 and 19–23, V2.1 and V2.2 done, 18 in part)
+## Where we are (1.6.0, Phases 0–17 and 19–24, V2.1 and V2.2 done, 18 in part)
 
-Every package is published: `Stil`, `Stil.Charts`, `Stil.Markdown`,
-`Stil.RichText`, `Stil.Mcp` and `Stil.Templates` on nuget.org, and
-`stil-css` on npm, at `1.5.0` once its tag is pushed. The docs site is hosted at
+Every package is published: `Stil`, `Stil.Charts`, `Stil.Maps`,
+`Stil.Markdown`, `Stil.RichText`, `Stil.Mcp` and `Stil.Templates` on
+nuget.org, at `1.6.0` once its tag is pushed, and `stil-css` on npm, still at
+`1.4.1` (see the owner tasks). The docs site is hosted at
 <https://dradwul.github.io/Stil/> as static pages rendered by
 `docs/Stil.Docs.Host`, with a sitemap, and as Markdown for AI assistants
 (`llms.txt`). Its "AI assistants" page shows how to use that and `Stil.Mcp`,
@@ -125,6 +126,10 @@ link to check each point, and when it may not be the right choice.
 - **Stil.Charts:** SVG line, area, bar (also with a line and a second value
   axis), donut, scatter, bubble and sparkline charts, heat maps and gauges
   that follow the theme, with 84 bUnit tests.
+- **Stil.Maps:** maps drawn as SVG on the server, without a map service: the
+  world, Europe, the Nordic countries and their regions, one country, or an
+  app's own GeoJSON, with regions by value or category, pins and bubbles,
+  clusters, zoom and a table, with 130 bUnit tests.
 - **Stil.Markdown:** a Markdown view and editor on Markdig, with 12 bUnit
   tests.
 - **Stil.RichText:** a rich text editor and view that store sanitized HTML or
@@ -143,7 +148,8 @@ link to check each point, and when it may not be the right choice.
     product site and a blog built only from the page blocks.
   - `samples/Stil.Demo` is an interactive Blazor app with a component
     gallery and an orders CRUD page built on `StilDataGrid`, with a
-    dashboard and the week's delivery weather.
+    dashboard and the week's delivery weather, and a page with stores on a
+    map.
 - **Groundwork:** [CONTRIBUTING.md](CONTRIBUTING.md) holds the conventions.
   CI checks the CSS build and contrast, then builds, tests and packs. It also
   tests the templates and runs the axe checks. Playwright screenshot tests run
@@ -2788,7 +2794,7 @@ it is interactive; `FilterFields` avoids the wait.
 
 ---
 
-## Phase 24: Maps without a map service
+## Phase 24: Maps without a map service ✅ Done
 
 Goal: data on a map, with regions colored by a value (a choropleth), and
 points and bubbles by latitude and longitude, without a map service, a key
@@ -2893,14 +2899,26 @@ file that an app can take by itself; the maps in the package came out the
 same, byte for byte. The docs' example is Sweden's counties joined to four
 districts with it: 41 MB to 32 kB.
 
-### Phase 24.5: Docs and release
+### Phase 24.5: Docs and release ✅ Done
 
-- [ ] A docs page "Maps" with examples (sales by Nordic region, "Find us"
+- [x] A docs page "Maps" with examples (sales by Nordic region, "Find us"
   with offices and shops, the world), a page in the demo app, README and
   the `Stil.Maps` README, CHANGELOG and "Where we are".
-- [ ] `Stil.Maps` in `release.yml` and in the lists of packages (README, the
+- [x] `Stil.Maps` in `release.yml` and in the lists of packages (README, the
   docs, `llms.txt`), and the ISO code for Region Østdanmark checked.
-- [ ] Released as `1.6.0`; the owner pushes the tag.
+- [x] Released as `1.6.0`; the owner pushes the tag.
+
+Result: the demo's "Stores" page (`/stores`) has sales by region, every
+store as a pin, a choice of country and measure, and a table that follows
+the chosen region. axe checks it in CI, also with a region and a store
+chosen, and the docs page as every other. `Stil.Mcp` knows the maps too.
+ISO 3166-2 still has the five regions from 2007 and no code for Region
+Østdanmark (checked 2026-12-22), so `DK-OST` stays; if ISO gives it a code,
+the map can take both keys. Checking the page with axe found two older
+faults, both fixed: `code` in an alert had too little contrast, and the
+docs' API tables could not be scrolled with the keyboard. The 203 lines of
+public API moved to `PublicAPI.Shipped.txt`. The tag is among the owner
+tasks.
 
 ---
 
@@ -3311,11 +3329,18 @@ These need the repository or package owner.
 - [x] Push the `v1.4.1` tag (2026-12-04): `release.yml` published the six
   NuGet packages and `npm.yml` published `stil-css` `1.4.1`, after CI passed
   on `main` with the Playwright docs tests from 21.2, which run only there.
-- [ ] Push the `v1.5.0` tag, after CI passes on `main` (the MCP tests and
-  the axe checks of the new demo page run only there). Update the visual
-  baseline of the demo's orders page first (`npm run test:update` in
-  `tests/Stil.Visual`): it shows the delivery weather, and the menu has
-  "Order views".
+- [x] Push the `v1.5.0` tag (2026-12-21): `release.yml` published the six
+  NuGet packages. npm refused `stil-css` `1.5.0` (`NPM_TOKEN` is not
+  accepted), so npm is still at `1.4.1`.
+- [ ] Publish `stil-css` to npm again: sign in to npmjs.com, add a trusted
+  publisher for `dradwul/Stil` and `npm.yml`, delete the secret
+  `NPM_TOKEN`, and run the npm workflow with the latest tag.
+- [ ] Update the visual baseline of the demo's orders page (`npm run
+  test:update` in `tests/Stil.Visual`): it shows the delivery weather, and
+  the menu has "Order views" and "Stores".
+- [ ] Push the `v1.6.0` tag, after CI passes on `main` (the MCP tests and
+  the axe checks of the maps run only there). It is the first release of
+  `Stil.Maps`; the trusted publishing pattern `Stil*` covers it.
 
 ## CSS backlog (no phase yet)
 
