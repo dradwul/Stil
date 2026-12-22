@@ -1,0 +1,127 @@
+@page "/stores"
+
+<PageTitle>Stores · Stil for Blazor</PageTitle>
+
+<div class="stil-mb-4">
+    <h1 class="stil-mb-1">Stores</h1>
+    <p class="stil-text-muted stil-mb-0">
+        Sales by region, with every store on the map. Choose a region to see its stores in the table, or a store to see
+        its card.
+    </p>
+</div>
+
+<div class="stil-d-flex stil-flex-wrap stil-gap-3 stil-align-items-end stil-mb-4">
+    <StilSelect @bind-Value="Country" Items="Areas.Keys" Label="Country" />
+    <StilSelect @bind-Value="_measure" Items="@([Sales, Change])" Label="Color by" />
+</div>
+
+@if (_measure == Sales)
+{
+    <StilMap Area="Areas[Country]" Values="_sales" Title="Sales by region" Description="Thousand euros, this year" ValueText="Sales" Format="N0"
+             @bind-SelectedRegion="_region" Places="Shown" Kinds="Kinds" PlacesText="Stores" @bind-SelectedPlace="_store" PlaceTemplate="Card" />
+}
+else
+{
+    <StilMap Area="Areas[Country]" Values="_change" Scale="StilMapScale.Diverging" Title="Change by region" Description="Sales compared with last year"
+             ValueText="Change" Format="@Percent" @bind-SelectedRegion="_region" Places="Shown" Kinds="Kinds" PlacesText="Stores"
+             @bind-SelectedPlace="_store" PlaceTemplate="Card" />
+}
+
+<h2 class="stil-fs-lg stil-mt-5">@(_region is null ? "All stores" : $"Stores in {StilMapArea.RegionName(_region)}")</h2>
+@if (_region is not null)
+{
+    <StilButton Size="StilSize.Small" Appearance="StilButtonAppearance.Outline" class="stil-mb-3" OnClick="() => _region = null">Show all stores</StilButton>
+}
+<StilDataGrid TItem="Store" Items="InTable" ItemKey="s => s.Name" Caption="Stores and their sales" EmptyText="No stores in this region.">
+    <Columns>
+        <StilDataGridColumn Property="s => s.Name" Title="Store" />
+        <StilDataGridColumn Property="s => s.Kind" />
+        <StilDataGridColumn Property="s => StilMapArea.RegionName(s.Region)" Title="Region" />
+        <StilDataGridColumn Property="s => s.Sales" Format="N0" Aggregate="StilAggregate.Sum" Align="StilTextAlign.End" />
+        <StilDataGridColumn Property="s => s.Change" Format="@Percent" Align="StilTextAlign.End" />
+    </Columns>
+</StilDataGrid>
+
+@code {
+    private const string Sales = "Sales";
+    private const string Change = "Change since last year";
+    private const string Percent = "+0.#' %';−0.#' %';0' %'";
+
+    /// <summary>A store on the map. The region's key is its ISO 3166-2 code, as in Stil.Maps.</summary>
+    private sealed record Store(string Name, double Latitude, double Longitude, string Region, double Sales, double LastYear)
+        : StilMapPlace(Name, Latitude, Longitude)
+    {
+        public double Change => Math.Round((Sales - LastYear) / LastYear * 100, 1);
+    }
+
+    private static readonly Dictionary<string, StilMapArea> Areas = new()
+    {
+        ["All"] = StilMapArea.Nordics,
+        ["Sweden"] = StilMapArea.Sweden,
+        ["Norway"] = StilMapArea.Norway,
+        ["Denmark"] = StilMapArea.Denmark,
+        ["Finland"] = StilMapArea.Finland,
+    };
+
+    private static readonly StilMapKind[] Kinds =
+    [
+        new("Flagship") { Color = "var(--stil-color-text)", Shape = StilMapShape.Star },
+        new("City") { Color = "var(--stil-color-danger)", Shape = StilMapShape.Circle },
+        new("Outlet") { Color = "var(--stil-color-info)", Shape = StilMapShape.Square },
+    ];
+
+    private static readonly Store[] AllStores =
+    [
+        new("Stockholm", 59.3326, 18.0649, "SE-AB", 1840, 1690) { Kind = "Flagship" },
+        new("Kista", 59.4032, 17.9442, "SE-AB", 620, 655) { Kind = "Outlet" },
+        new("Uppsala", 59.8586, 17.6389, "SE-C", 480, 441) { Kind = "City" },
+        new("Gothenburg", 57.7089, 11.9746, "SE-O", 1210, 1158) { Kind = "Flagship" },
+        new("Borås", 57.7210, 12.9401, "SE-O", 350, 371) { Kind = "Outlet" },
+        new("Malmö", 55.6050, 13.0038, "SE-M", 890, 802) { Kind = "City" },
+        new("Umeå", 63.8258, 20.2630, "SE-AC", 310, 274) { Kind = "City" },
+        new("Oslo", 59.9139, 10.7522, "NO-03", 1520, 1431) { Kind = "Flagship" },
+        new("Bergen", 60.3913, 5.3221, "NO-46", 640, 668) { Kind = "City" },
+        new("Trondheim", 63.4305, 10.3951, "NO-50", 430, 398) { Kind = "City" },
+        new("Tromsø", 69.6492, 18.9553, "NO-55", 210, 187) { Kind = "City" },
+        new("Copenhagen", 55.6761, 12.5683, "DK-OST", 1390, 1402) { Kind = "Flagship" },
+        new("Aarhus", 56.1629, 10.2039, "DK-82", 560, 517) { Kind = "City" },
+        new("Billund", 55.7308, 9.1153, "DK-83", 290, 262) { Kind = "Outlet" },
+        new("Helsinki", 60.1699, 24.9384, "FI-18", 1130, 1075) { Kind = "Flagship" },
+        new("Tampere", 61.4978, 23.7610, "FI-11", 370, 389) { Kind = "City" },
+        new("Oulu", 65.0121, 25.4651, "FI-14", 260, 231) { Kind = "City" },
+    ];
+
+    // The map's regions are the stores' sums.
+    private readonly Dictionary<string, double> _sales = AllStores.GroupBy(s => s.Region).ToDictionary(g => g.Key, g => g.Sum(s => s.Sales));
+
+    private readonly Dictionary<string, double> _change = AllStores.GroupBy(s => s.Region).ToDictionary(
+        g => g.Key, g => Math.Round((g.Sum(s => s.Sales) - g.Sum(s => s.LastYear)) / g.Sum(s => s.LastYear) * 100, 1));
+
+    private string _measure = Sales;
+    private string? _region;
+    private string? _store;
+
+    // Another country has other regions, so what was chosen goes.
+    private string Country
+    {
+        get;
+        set
+        {
+            field = value;
+            _region = _store = null;
+            Shown = [.. AllStores.Where(s => Areas[value].RegionKeys.Contains(s.Region))];
+        }
+    } = "All";
+
+    private Store[] Shown { get; set; } = AllStores;
+
+    private IEnumerable<Store> InTable => _region is null ? Shown : Shown.Where(s => s.Region == _region);
+
+    private RenderFragment<StilMapPlace> Card => place => @<text>
+        @if (place is Store store)
+        {
+            <span>@store.Kind</span>
+            <span>@store.Sales.ToString("N0") thousand euros (@store.Change.ToString(Percent))</span>
+        }
+    </text>;
+}

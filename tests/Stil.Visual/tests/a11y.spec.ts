@@ -24,6 +24,19 @@ const targets: Target[] = [
     { name: 'demo gallery', open: (page, mode) => openDemo(page, '/', mode) },
     { name: 'demo orders', open: (page, mode) => openDemo(page, '/orders', mode) },
     { name: 'demo order views', open: (page, mode) => openDemo(page, '/views', mode) },
+    { name: 'demo stores', open: (page, mode) => openDemo(page, '/stores', mode) },
+    {
+        name: 'demo stores, a region and a store chosen',
+        open: async (page, mode) => {
+            await openDemo(page, '/stores', mode);
+            // The list and the map choose the same store, and its card opens on the map.
+            await page.locator('.stil-map-list').getByRole('button', { name: 'Umeå' }).click();
+            await expect(page.locator('.stil-map-card')).toContainText('Umeå');
+            // By keyboard: a region's middle can be under a pin.
+            await page.getByRole('option', { name: /^Skåne: / }).press('Enter');
+            await expect(page.getByRole('heading', { name: 'Stores in Skåne' })).toBeVisible();
+        },
+    },
     {
         name: 'demo orders, new order row being edited',
         open: async (page, mode) => {

@@ -12,6 +12,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Stil.Blazor\Stil.Blazor.csproj" />
     <ProjectReference Include="..\..\src\Stil.Charts\Stil.Charts.csproj" />
+    <ProjectReference Include="..\..\src\Stil.Maps\Stil.Maps.csproj" />
     <ProjectReference Include="..\..\src\Stil.Markdown\Stil.Markdown.csproj" />
     <ProjectReference Include="..\..\src\Stil.RichText\Stil.RichText.csproj" />
   </ItemGroup>
