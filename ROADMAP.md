@@ -2954,11 +2954,19 @@ The eraser removes whole lines. A docs page "Drawing" has two examples. Tried
 with a mouse, and with made-up pen and touch events; not yet with a real pen or
 on a phone.
 
-### Phase 25.2: The image annotator
+### Phase 25.2: The image annotator ✅ Done
 
-- [ ] `StilImageAnnotator`: an image beneath, with arrows, rectangles,
+- [x] `StilImageAnnotator`: an image beneath, with arrows, rectangles,
   ellipses, text and numbered markers; choose, move and delete shapes; crop
   with the image cropper; export the finished image and the shapes.
+
+Result: the shapes are records in the same `StilDrawing`. The pad and the
+annotator share a base, `StilDrawingInput`, with the tools, undo and the
+script. A drawing has the size of its image, and the lines grow with it, so a
+large photo and a small screenshot look alike. Marks have a light edge, to show
+on any picture. A crop moves the marks, removes those outside, and is a step to
+undo. The marks are not shown while cropping, and the image cannot be turned
+there. `stil-drawing.js` is at 5.7 of its 6 KiB.
 
 ### Phase 25.3: Keyboard and text alternatives
 
@@ -2970,6 +2978,10 @@ on a phone.
 
 - [ ] A docs page, a demo page, README, CHANGELOG, "Where we are" and a
   release.
+- [ ] `Stil.Mcp` and the docs' API tables also list a component's public
+  methods, such as `ToImageAsync`; today they list only its parameters.
+- [ ] A test that fails when a public component has no docs page, since both
+  `Stil.Mcp` and `llms.txt` are made from the docs.
 
 ---
 

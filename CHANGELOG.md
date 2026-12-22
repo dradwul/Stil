@@ -19,11 +19,18 @@ version could contain breaking changes; they are marked **Breaking**.
   line follows the pressure of a pen, and a hand resting beside the pen does
   not draw. `ToPngAsync` and `ToSvgAsync` give files. The component is
   *experimental*, like the other components that depend on a device.
+- **Stil for Blazor**: `StilImageAnnotator`, marks on a photo or a screenshot,
+  for bug reports, inspections and damage reports: arrows, rectangles,
+  ellipses, texts, numbers, a pen and a highlighter. A mark can be chosen,
+  moved, changed and deleted. The image can be cropped, and the marks follow.
+  `ToImageAsync` gives the finished image. Also *experimental*.
 - **Stil for Blazor**: `StilDrawing`, a drawing as data: `ToJson` and
   `FromJson` to save it and change it later, and `ToSvg`, which also works on
-  the server.
-- **Stil for Blazor**: `stil-drawing.js` (under 4 kB gzipped), a script of its
-  own that loads with the first drawing pad, so `stil.js` is no larger.
+  the server. Its shapes (`StilDrawingStroke`, `StilDrawingArrow`,
+  `StilDrawingRectangle`, `StilDrawingEllipse`, `StilDrawingText` and
+  `StilDrawingMarker`) can also be made in C#.
+- **Stil for Blazor**: `stil-drawing.js` (under 6 kB gzipped), a script of its
+  own that loads with the first drawing, so `stil.js` hardly grows.
 
 ## [1.6.0] - 2026-12-22
 
