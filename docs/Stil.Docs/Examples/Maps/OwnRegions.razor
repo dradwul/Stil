@@ -1,0 +1,16 @@
+<StilMap Area="Districts" Values="_sales" Places="_offices" Labels="StilMapLabels.Names" Title="Sales by district"
+         ValueText="Sales" Format="N0" PlacesText="Offices" ShowPlaceList="false" />
+
+@code {
+    // Read once, since it takes a moment. The file is embedded in the app.
+    private static readonly StilMapArea Districts =
+        StilMapArea.FromGeoJson(typeof(OwnRegions).Assembly.GetManifestResourceStream("sales-districts.json")!);
+
+    // The keys are those of the file.
+    private readonly Dictionary<string, double> _sales = new() { ["north"] = 310, ["middle"] = 480, ["east"] = 920, ["south"] = 760 };
+
+    private static readonly StilMapPlace[] _offices =
+    [
+        new("Umeå", 63.8258, 20.2630), new("Falun", 60.6065, 15.6355), new("Stockholm", 59.3326, 18.0649), new("Gothenburg", 57.7089, 11.9746),
+    ];
+}

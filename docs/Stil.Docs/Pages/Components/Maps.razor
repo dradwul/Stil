@@ -85,6 +85,49 @@
     </p>
 </DocExample>
 
+<h2 id="own-regions">Your own regions</h2>
+<DocExample Type="typeof(OwnRegions)">
+    <p>
+        <code>StilMapArea.FromGeoJson</code> makes a map of the polygons in a GeoJSON file: sales districts, municipalities or
+        store areas. It has the same features as the other maps. A region's key is its <code>id</code>, or the property you
+        name with <code>new StilMapGeoJson { KeyProperty = "code" }</code>, and its name is the property <code>name</code>
+        or your <code>NameProperty</code>. Regions with the same key are one.
+    </p>
+    <p>
+        GeoJSON has longitude and latitude (WGS 84). A file in a national grid, such as SWEREF 99, must be converted
+        first, which most map tools do when they export.
+    </p>
+</DocExample>
+
+<h3 id="simplify">Making the file smaller</h3>
+<p>
+    Files from authorities are often tens of megabytes, with details that no screen shows, and the shapes are in the page's
+    HTML. The script
+    <a href="https://github.com/dradwul/Stil/blob/main/tools/simplify-map.mjs"><code>simplify-map.mjs</code></a> makes
+    them small. It is one file and needs only Node 22 or later. Borders that two regions share are simplified once, so no gaps
+    open between them.
+</p>
+<CodeBlock Code="@Simplify" Language="shell" />
+<p>
+    <code>--size</code> is the longest side in pixels where the map is shown, <code>--key</code> and <code>--name</code>
+    are the properties to use, and <code>--groups</code> joins regions to districts of your own. The map above is Sweden's
+    counties joined to four districts, from 41 MB to 32 kB, with this file:
+</p>
+<CodeBlock Code="@Groups" Language="json" />
+<p>
+    Check the license of the data you use, and name its source where it asks for that. Municipalities and other official
+    areas are often free to use from the country's mapping or statistics authority.
+</p>
+
+<h2 id="floor-plan">Floor plans</h2>
+<DocExample Type="typeof(FloorPlan)">
+    <p>
+        A plan has no longitude and latitude. Set <code>Coordinates</code> to <code>PlanDown</code> when y grows downwards,
+        as in a drawing in pixels, or to <code>Plan</code> when it grows upwards. The unit can be anything. Places on the plan
+        have x as their longitude and y as their latitude. Click a room to book it.
+    </p>
+</DocExample>
+
 <h2 id="zoom">Zoom</h2>
 <p>
     A map with places can be zoomed, and <code>AllowZoom="true"</code> does the same for a map with regions. There are
@@ -108,12 +151,14 @@
             <tr><td><code>Finland</code></td><td>19 regions (maakunnat), with Åland</td><td><code>FI-01</code> … <code>FI-19</code></td></tr>
             <tr><td><code>Iceland</code></td><td>8 regions</td><td><code>IS-1</code> … <code>IS-8</code></td></tr>
             <tr><td><code>Country("DE")</code></td><td>One country, without regions of its own</td><td><code>DE</code></td></tr>
+            <tr><td><code>FromGeoJson(…)</code></td><td>Your own, from a <a href="components/maps#own-regions">GeoJSON file</a></td><td>Those of the file</td></tr>
         </tbody>
     </table>
 </div>
 <p>
     <code>StilMapArea.Nordics.RegionKeys</code> lists an area's keys, and <code>StilMapArea.RegionName("SE-AB")</code> gives
-    a region's name in English, Swedish, Norwegian, Danish or Finnish, by the current language. The shapes come from
+    a region's name in English, Swedish, Norwegian, Danish or Finnish, by the current language. For your own regions,
+    <code>area.NameOf(key)</code> gives the name in the file. The shapes come from
     Natural Earth, which is in the public domain. They are simplified for screens, so do not measure with them.
 </p>
 
@@ -172,6 +217,19 @@
 
         @* _Imports.razor *@
         @using Stil.Maps
+        """;
+
+    private const string Simplify = """
+        node simplify-map.mjs municipalities.geojson wwwroot/municipalities.json --key code --name name --size 1000
+        """;
+
+    private const string Groups = """
+        {
+          "north": { "name": "North", "keys": ["SE-BD", "SE-AC", "SE-Y", "SE-Z", "SE-X"] },
+          "middle": { "name": "Middle", "keys": ["SE-W", "SE-S", "SE-T", "SE-U", "SE-C"] },
+          "east": { "name": "East", "keys": ["SE-AB", "SE-D", "SE-E", "SE-I", "SE-H"] },
+          "south": { "name": "South and West", "keys": ["SE-O", "SE-F", "SE-N", "SE-G", "SE-K", "SE-M"] }
+        }
         """;
 
     private const string Tokens = """

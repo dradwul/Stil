@@ -1,0 +1,6 @@
+{
+  "north": { "name": "North", "keys": ["SE-BD", "SE-AC", "SE-Y", "SE-Z", "SE-X"] },
+  "middle": { "name": "Middle", "keys": ["SE-W", "SE-S", "SE-T", "SE-U", "SE-C"] },
+  "east": { "name": "East", "keys": ["SE-AB", "SE-D", "SE-E", "SE-I", "SE-H"] },
+  "south": { "name": "South and West", "keys": ["SE-O", "SE-F", "SE-N", "SE-G", "SE-K", "SE-M"] }
+}

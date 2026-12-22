@@ -1,0 +1,40 @@
+<StilMap Area="Office" Categories="_status" CategoryOrder="@(["Free", "Booked"])" CategoryColors="_colors" Labels="StilMapLabels.Names"
+         Title="Meeting rooms" CategoryText="Status" NoDataText="Not a room to book" Height="320" OnRegionClick="Toggle"
+         Places="_things" Kinds="_kinds" PlacesText="Printers and exits" />
+
+@code {
+    // Rooms in meters from the upper left corner, so y grows downwards.
+    private static readonly StilMapArea Office = StilMapArea.FromGeoJson("""
+        { "type": "FeatureCollection", "features": [
+          { "type": "Feature", "id": "a", "properties": { "name": "Björken" }, "geometry": { "type": "Polygon", "coordinates": [[[0,0],[6,0],[6,5],[0,5]]] } },
+          { "type": "Feature", "id": "b", "properties": { "name": "Eken" }, "geometry": { "type": "Polygon", "coordinates": [[[6,0],[11,0],[11,5],[6,5]]] } },
+          { "type": "Feature", "id": "c", "properties": { "name": "Granen" }, "geometry": { "type": "Polygon", "coordinates": [[[11,0],[18,0],[18,8],[14,8],[14,5],[11,5]]] } },
+          { "type": "Feature", "id": "hall", "properties": { "name": "Hallway" }, "geometry": { "type": "Polygon", "coordinates": [[[0,5],[14,5],[14,8],[0,8]]] } },
+          { "type": "Feature", "id": "d", "properties": { "name": "Tallen" }, "geometry": { "type": "Polygon", "coordinates": [[[0,8],[9,8],[9,12],[0,12]]] } },
+          { "type": "Feature", "id": "e", "properties": { "name": "Linden" }, "geometry": { "type": "Polygon", "coordinates": [[[9,8],[18,8],[18,12],[9,12]]] } }
+        ] }
+        """, new StilMapGeoJson { Coordinates = StilMapCoordinates.PlanDown });
+
+    private readonly Dictionary<string, string> _status = new() { ["a"] = "Free", ["b"] = "Booked", ["c"] = "Free", ["d"] = "Free", ["e"] = "Booked" };
+
+    // Soft colors, so the names are easy to read.
+    private static readonly Dictionary<string, string> _colors = new()
+    {
+        ["Free"] = "color-mix(in oklab, var(--stil-color-success) 35%, var(--stil-color-surface))",
+        ["Booked"] = "color-mix(in oklab, var(--stil-color-danger) 35%, var(--stil-color-surface))",
+    };
+
+    private static readonly StilMapKind[] _kinds = [new("Printer"), new("Exit") { Color = "var(--stil-color-text)" }];
+
+    // On a plan, the longitude is x and the latitude is y.
+    private static readonly StilMapPlace[] _things =
+    [
+        new("Color printer", Latitude: 6.8, Longitude: 3) { Kind = "Printer" },
+        new("Main door", Latitude: 6.8, Longitude: 0.6) { Kind = "Exit" },
+    ];
+
+    private void Toggle(StilMapRegion room)
+    {
+        if (room.Category is not null) _status[room.Key] = room.Category == "Free" ? "Booked" : "Free";
+    }
+}
