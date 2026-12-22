@@ -1,0 +1,15 @@
+@* Colors and widths of your own, and a drawing in another shape. *@
+<StilDrawingPad @bind-Value="_drawing" Label="Floor markings" Width="600" Height="600" Colors="Inks" Sizes="[3, 6, 12, 24]"
+                Placeholder="Mark where the lines go" style="max-width: 28rem" />
+
+@code {
+    private static readonly StilDrawingColor[] Inks =
+    [
+        new("#c2185b", "Emergency exit"),
+        new("#1565c0", "Forklifts"),
+        new("#2e7d32", "On foot"),
+        new(StilDrawingColor.Text, "Other"),
+    ];
+
+    private StilDrawing? _drawing;
+}

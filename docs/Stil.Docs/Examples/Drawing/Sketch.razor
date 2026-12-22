@@ -1,0 +1,44 @@
+@* A sketch saved as PNG, SVG and JSON, and opened again from the JSON. *@
+<StilDrawingPad @ref="_pad" @bind-Value="_drawing" Label="Sketch" Hint="Draw how the furniture should stand." />
+
+<div class="stil-cluster stil-mt-4">
+    <StilButton Size="StilSize.Small" Disabled="_drawing is null" OnClick="SavePngAsync">Make a PNG</StilButton>
+    <StilButton Size="StilSize.Small" Disabled="_drawing is null" OnClick="SaveSvgAsync">Make an SVG</StilButton>
+    <StilButton Size="StilSize.Small" Disabled="_drawing is null" OnClick="() => _json = _drawing!.ToJson()">Save as JSON</StilButton>
+    <StilButton Size="StilSize.Small" Variant="StilVariant.Secondary" Disabled="_json is null" OnClick="() => _drawing = StilDrawing.FromJson(_json!)">Open the JSON</StilButton>
+</div>
+
+@if (_image is not null)
+{
+    <figure class="stil-mt-4 stil-mx-0">
+        <img src="@_image" alt="The sketch" class="stil-drawing-area stil-w-100" />
+        <figcaption>@_about</figcaption>
+    </figure>
+}
+
+@if (_json is not null)
+{
+    <p class="stil-mt-4">@_json.Length.ToString("N0") characters of JSON.</p>
+}
+
+@code {
+    private StilDrawingPad? _pad;
+    private StilDrawing? _drawing;
+    private string? _image;
+    private string? _about;
+    private string? _json;
+
+    private async Task SavePngAsync()
+    {
+        var png = await _pad!.ToPngAsync();
+        _image = png!.DataUrl;
+        _about = $"PNG, {png.Width} × {png.Height} pixels, {png.Bytes.Length / 1024.0:N0} KiB";
+    }
+
+    private async Task SaveSvgAsync()
+    {
+        var svg = await _pad!.ToSvgAsync();
+        _image = $"data:image/svg+xml;base64,{Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(svg!))}";
+        _about = $"SVG, {svg!.Length / 1024.0:N0} KiB";
+    }
+}

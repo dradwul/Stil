@@ -1,0 +1,52 @@
+@page "/components/drawing"
+@using Stil.Docs.Examples.Drawing
+
+<DocsHeader Title="Drawing" Eyebrow="Capture"
+            Description="An area to draw in with a finger, a pen or a mouse. The app gets the drawing as data, and as an image when it wants one." />
+
+<h2 id="pad">A sketch</h2>
+<DocExample Type="typeof(Sketch)">
+    <p>
+        <code>StilDrawingPad</code> has a pen, a highlighter and an eraser, colors, three widths, undo, redo and clear.
+        <kbd>Ctrl+Z</kbd> and <kbd>Ctrl+Y</kbd> work while the pad has focus. A line gets wider the harder a pen presses,
+        and a hand that rests on the screen beside the pen does not draw. The eraser removes whole lines. The value is a
+        <code>StilDrawing</code> that is null until something is drawn, so <code>[Required]</code> makes it required. The
+        script is a file of its own that loads with the first pad. Needs an interactive render mode.
+    </p>
+</DocExample>
+
+<h2 id="colors">Colors, widths and size</h2>
+<DocExample Type="typeof(Palette)">
+    <p>
+        <code>Colors</code> takes the theme's colors (the constants of <code>StilDrawingColor</code>) and any CSS color,
+        with a name that says what the color means. A theme color follows the theme and dark mode, also in a saved
+        drawing. <code>Width</code> and <code>Height</code> are the drawing's own size: on the page it is as wide as its
+        container, and a drawing made on a phone looks the same on a large screen.
+    </p>
+</DocExample>
+
+<h2 id="saving">Saving it</h2>
+<div class="stil-table-responsive" tabindex="0" role="group" aria-labelledby="saving">
+    <table class="stil-table">
+        <thead><tr><th scope="col">Call</th><th scope="col">Gives</th></tr></thead>
+        <tbody>
+            <tr><td><code>drawing.ToJson()</code>, <code>StilDrawing.FromJson(json)</code></td><td>The shapes, to change later. Works on the server too.</td></tr>
+            <tr><td><code>drawing.ToSvg(background)</code></td><td>An SVG for a page of the app. The theme's colors stay CSS variables, so it follows dark mode. Works on the server too.</td></tr>
+            <tr><td><code>pad.ToSvgAsync(background)</code></td><td>An SVG file for other programs, with the colors of light mode written out.</td></tr>
+            <tr><td><code>pad.ToPngAsync(scale, background)</code></td><td>A <code>StilImageData</code>, twice the drawing's size unless you set <code>scale</code>.</td></tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    <code>FromJson</code> throws a <code>JsonException</code> for text that is not a drawing, and a color that is not a
+    color is drawn in the text color, so a drawing from a user is safe to show.
+</p>
+
+<h2 id="accessibility">Accessibility</h2>
+<p>
+    The tools are buttons with names, and work with the keyboard. Drawing itself needs a pointer, so do not make a drawing
+    the only way to tell something: put a text field next to it.
+</p>
+
+<h2 id="api">API</h2>
+<ApiTable Type="typeof(StilDrawingPad)" />

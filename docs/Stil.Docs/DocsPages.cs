@@ -77,6 +77,7 @@ public static class DocsPages
             new("QR codes and barcodes", "components/codes", Audience: DocsAudience.BlazorOnly, Keywords: "qr barcode generator"),
             new("Scanning", "components/scanning", Audience: DocsAudience.BlazorOnly, Keywords: "camera scanner scan qr barcode"),
             new("Signature", "components/signature", Audience: DocsAudience.BlazorOnly, Keywords: "sign draw signature pad"),
+            new("Drawing", "components/drawing", Audience: DocsAudience.BlazorOnly, Keywords: "draw drawing sketch pen highlighter eraser canvas whiteboard ink freehand paint annotate svg"),
             new("Activity log and timeline", "components/activity-log", Audience: DocsAudience.CssAndBlazor, Keywords: "activity history feed audit events log"),
             new("Chat and comments", "components/chat", Audience: DocsAudience.BlazorOnly, Keywords: "chat messages comments thread conversation"),
         ]),
