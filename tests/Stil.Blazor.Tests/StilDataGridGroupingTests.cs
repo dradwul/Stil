@@ -36,6 +36,8 @@ public partial class StilDataGridGroupingTests
 
         // The grid groups once its columns have registered, after the first render.
         cut.WaitForState(() => cut.Instance.GroupBy is not { Count: > 0 } || cut.FindAll("tr.stil-data-grid-group").Count > 0);
+        // It does so on another thread: a click before that is done would be queued, and not wait for its result.
+        cut.InvokeAsync(() => { }).GetAwaiter().GetResult();
         return cut;
     }
 
