@@ -92,6 +92,7 @@ export function init(root = document) {
     root.addEventListener('pointermove', onColumnPointerMove);
     root.addEventListener('pointerup', onColumnPointerUp);
     root.addEventListener('pointercancel', onColumnPointerUp);
+    for (const type of ['pointermove', 'pointerdown', 'pointerout', 'focusin', 'focusout']) root.addEventListener(type, onMapPoint);
     root.addEventListener('dragstart', onDragStart);
     root.addEventListener('click', onCarouselClick);
     root.addEventListener('click', onMarkdownClick);
@@ -227,6 +228,7 @@ function onKeyDown(event) {
     if (richTextShortcut(event)) return;
     if (moveInKanban(event)) return;
     if (moveInGrid(event)) return;
+    if (moveInMap(event)) return;
     if (preventHandledKey(event)) return;
     if (moveInDropdown(event)) return;
     if (moveInCalendar(event)) return;
@@ -266,6 +268,86 @@ function moveInGrid(event) {
     const index = rows.indexOf(row);
     const next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: rows.length - 1 }[event.key];
     rows[Math.max(0, Math.min(next, rows.length - 1))]?.focus();
+    event.preventDefault();
+    return true;
+}
+
+// Maps (Stil.Maps): the region under the pointer, or with the focus, shows its name and value.
+let mapTip = null;
+
+function onMapPoint(event) {
+    const focus = event.type.startsWith('focus');
+    // A finger leaves the region as soon as it lifts; the tooltip stays until the next tap.
+    if (event.type === 'pointerout' && event.pointerType !== 'mouse') return;
+    const region = event.type === 'pointerout' || event.type === 'focusout' ? null : event.target.closest?.('.stil-map-region');
+    const stage = region?.closest('.stil-map-stage');
+    if (event.type === 'focusin' && stage) {
+        // One tab stop: the region that had the focus last.
+        for (const other of stage.querySelectorAll('.stil-map-region[tabindex="0"]')) other.setAttribute('tabindex', '-1');
+        region.setAttribute('tabindex', '0');
+    }
+    if (focus && event.target.matches?.('.stil-map-region')) {
+        const outline = event.target.closest('.stil-map-svg').querySelector('.stil-map-focus');
+        if (region?.matches(':focus-visible')) outline?.setAttribute('d', region.getAttribute('d'));
+        else outline?.removeAttribute('d');
+    }
+
+    const tip = stage?.querySelector('.stil-map-tip');
+    if (mapTip && mapTip !== tip) hideMapTip();
+    if (!tip || (focus && !region.matches(':focus-visible'))) return;
+
+    const box = stage.getBoundingClientRect();
+    let x = event.clientX - box.left, y = event.clientY - box.top;
+    if (focus) {
+        const [atX, atY] = mapPoint(region);
+        const view = region.ownerSVGElement.viewBox.baseVal;
+        x = atX / view.width * box.width;
+        y = atY / view.height * box.height;
+    }
+    mapTip = tip;
+    tip.textContent = region.getAttribute('aria-label');
+    tip.classList.add('stil-map-tip-open');
+    // Beside the point, and inside the map.
+    const left = x + 12 + tip.offsetWidth > box.width ? x - 12 - tip.offsetWidth : x + 12;
+    const top = y + 12 + tip.offsetHeight > box.height ? y - 12 - tip.offsetHeight : y + 12;
+    tip.style.translate = `${Math.max(0, left)}px ${Math.max(0, top)}px`;
+}
+
+function hideMapTip() {
+    mapTip?.classList.remove('stil-map-tip-open');
+    mapTip = null;
+}
+
+const mapPoint = region => (region.dataset.stilMapAt ?? '0 0').split(' ').map(Number);
+
+// Arrow keys go to the nearest region in that direction, Home and End to the first and the last,
+// and Enter and Space click the region.
+function moveInMap(event) {
+    const region = event.target;
+    if (event.altKey || event.ctrlKey || event.metaKey || !region.matches?.('.stil-map-region')) return false;
+    if (event.key === 'Escape') hideMapTip();
+    if (event.key === 'Enter' || event.key === ' ') {
+        if (!event.repeat) region.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        event.preventDefault();
+        return true;
+    }
+
+    const all = [...region.closest('.stil-map-svg').querySelectorAll('.stil-map-region')];
+    const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    let next = event.key === 'Home' ? all[0] : event.key === 'End' ? all.at(-1) : null;
+    if (!direction && !next) return false;
+    if (direction) {
+        const [x, y] = mapPoint(region);
+        let shortest = Infinity;
+        for (const other of all) {
+            const [otherX, otherY] = mapPoint(other);
+            const along = (otherX - x) * direction[0] + (otherY - y) * direction[1];
+            // Straight ahead counts as nearer than to the side.
+            const length = along + 2 * Math.abs((otherX - x) * direction[1] + (otherY - y) * direction[0]);
+            if (other !== region && along > 0 && length < shortest) [next, shortest] = [other, length];
+        }
+    }
+    next?.focus();
     event.preventDefault();
     return true;
 }

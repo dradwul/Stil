@@ -5,9 +5,39 @@ without a map service: the world, its countries and the regions of the Nordic
 countries. The shapes ship in the package, so a map needs no key, no account
 and no request to another service.
 
-> **Status:** in development, planned for `1.6`. The package holds the shapes
-> and the regions' names; the map component comes next. See Phase 24 in the
+> **Status:** in development, planned for `1.6`. Regions with values work;
+> points, bubbles and zoom come next. See Phase 24 in the
 > [roadmap](https://github.com/dradwul/Stil/blob/main/ROADMAP.md).
+
+## Use
+
+Link the stylesheet after `<StilHead />`, and add `@using Stil.Maps` to
+`_Imports.razor`:
+
+```razor
+<link rel="stylesheet" href="@Assets["_content/Stil.Maps/stil-maps.css"]" />
+```
+
+```razor
+<StilMap Area="StilMapArea.Sweden" Values="_customers" Title="Customers by county"
+         @bind-SelectedRegion="_county" />
+
+@code {
+    private string? _county;
+
+    private readonly Dictionary<string, double> _customers = new()
+    {
+        ["SE-AB"] = 940, ["SE-O"] = 720, ["SE-M"] = 610,
+    };
+}
+```
+
+`Area` is `World` (the default), `Europe`, `Nordics`, `Sweden`, `Norway`,
+`Denmark`, `Finland`, `Iceland` or `Country("DE")`. `Categories` colors by
+category instead of by value, `Scale` and `Midpoint` give two colors around a
+midpoint, and `Limits` sets your own steps. The map has a legend, a tooltip,
+arrow keys between the regions, and the same data as a table for those who
+cannot see the colors.
 
 ## The regions
 

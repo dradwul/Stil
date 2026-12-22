@@ -96,6 +96,17 @@
     "HeatMapAxesFormat": "Rows: {0}. Columns: {1}.",
     "HeatMapRangeFormat": "Highest {0} ({1}, {2}), lowest {3} ({4}, {5})."
   },
+  "Map": {
+    "Map": "Map",
+    "ShowTable": "Show as table",
+    "Region": "Region",
+    "Value": "Value",
+    "Category": "Category",
+    "NoData": "No data",
+    "RegionsFormat": "Map with {0} regions.",
+    "DataFormat": "Map with {0} regions, {1} of them with data.",
+    "RangeFormat": "Highest {0} ({1}), lowest {2} ({3})."
+  },
   "Code": {
     "Invalid": "This code cannot be shown."
   },

@@ -1,0 +1,122 @@
+@namespace Stil.Maps
+@inherits StilComponentBase
+
+@* A map with regions colored by a value or a category. It is SVG drawn on the server. stil.js shows
+   the name and value of the region under the pointer or with the focus, and moves the focus with
+   the arrow keys; it owns the regions' tabindex after the first render. *@
+<figure @attributes="AdditionalAttributes" class="@Classes("stil-map", Selectable || OnRegionClick.HasDelegate ? "stil-map-interactive" : null)">
+    @if (HasTitle || !string.IsNullOrWhiteSpace(Description))
+    {
+        <figcaption class="stil-map-header">
+            @if (HasTitle)
+            {
+                <span id="@TitleId" class="stil-map-title">@Title</span>
+            }
+            @if (!string.IsNullOrWhiteSpace(Description))
+            {
+                <span class="stil-map-description">@Description</span>
+            }
+        </figcaption>
+    }
+    <div class="stil-map-body" style="@BodyStyle">
+        <span id="@DescriptionId" class="stil-visually-hidden">@(string.IsNullOrWhiteSpace(Summary) ? BuildSummary() : Summary)</span>
+        <div class="stil-map-stage">
+            <svg class="stil-map-svg" viewBox="0 0 @N(_layout.Width) @N(_layout.Height)" role="@(Selectable ? "listbox" : "group")"
+                 aria-labelledby="@(HasTitle ? TitleId : null)" aria-label="@(HasTitle ? null : Localize(null, "Map.Map"))"
+                 aria-describedby="@DescriptionId">
+                @if (_layout.Context.Length > 0)
+                {
+                    <path class="stil-map-land" d="@_layout.Context" aria-hidden="true"></path>
+                }
+                @foreach (var (shape, region, color) in _regions)
+                {
+                    <path @key="shape.Id" class="@(color is null ? "stil-map-region stil-map-region-empty" : "stil-map-region")"
+                          d="@shape.Path" style="@(color is null ? null : $"fill: {color}")"
+                          role="@(Selectable ? "option" : OnRegionClick.HasDelegate ? "button" : "img")" aria-label="@LabelOf(region)"
+                          aria-selected="@(Selectable ? (IsSelected(shape.Id) ? "true" : "false") : null)"
+                          tabindex="@(shape.Id == _tabStop ? 0 : -1)" data-stil-map-at="@($"{N(shape.Label.X)} {N(shape.Label.Y)}")"
+                          @attributes="ClickOf(region)"></path>
+                }
+                <path class="stil-map-selected" d="@SelectedPath" aria-hidden="true"></path>
+                <path class="stil-map-focus" aria-hidden="true"></path>
+            </svg>
+            @foreach (var (shape, text, hidden) in _labels)
+            {
+                <span @key="shape.Id" class="@hidden" aria-hidden="true"
+                      style="left: @Share(shape.Label.X, _layout.Width); top: @Share(shape.Label.Y, _layout.Height)">@text</span>
+            }
+            @* stil.js writes here. *@
+            <div class="stil-map-tip" aria-hidden="true"></div>
+        </div>
+        @if (ShowLegend && _legend.Count > 0)
+        {
+            <div class="stil-map-legend">
+                @if (!string.IsNullOrWhiteSpace(LegendTitle))
+                {
+                    <span class="stil-map-legend-title">@LegendTitle</span>
+                }
+                <ul class="@(HasCategories ? "stil-map-legend-items" : "stil-map-legend-items stil-map-legend-steps")">
+                    @foreach (var (color, text) in _legend)
+                    {
+                        <li><span class="@(color is null ? "stil-map-key stil-map-key-empty" : "stil-map-key")" style="@(color is null ? null : $"background-color: {color}")" aria-hidden="true"></span>@text</li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+    @if (_table.Count > 0)
+    {
+        if (ShowTable)
+        {
+            <details class="stil-map-data">
+                <summary>@Localize(ShowTableText, "Map.ShowTable")</summary>
+                @Table
+            </details>
+        }
+        else
+        {
+            <div class="stil-visually-hidden">@Table</div>
+        }
+    }
+</figure>
+
+@code {
+    private RenderFragment Table =>
+        @<div class="stil-table-responsive">
+            <table class="stil-table stil-table-compact">
+                @if (HasTitle)
+                {
+                    <caption>@Title</caption>
+                }
+                <thead>
+                    <tr>
+                        <th scope="col">@Localize(RegionText, "Map.Region")</th>
+                        @if (Values is not null)
+                        {
+                            <th scope="col" class="stil-map-num">@Localize(ValueText, "Map.Value")</th>
+                        }
+                        @if (HasCategories)
+                        {
+                            <th scope="col">@Localize(CategoryText, "Map.Category")</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var region in _table)
+                    {
+                        <tr @key="region.Key">
+                            <th scope="row">@region.Name</th>
+                            @if (Values is not null)
+                            {
+                                <td class="stil-map-num">@(region.Value is { } value ? Text(value) : "–")</td>
+                            }
+                            @if (HasCategories)
+                            {
+                                <td>@(region.Category ?? "–")</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>;
+}

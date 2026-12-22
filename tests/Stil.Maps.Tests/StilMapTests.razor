@@ -1,0 +1,207 @@
+@inherits BunitContext
+
+@code {
+    private static readonly Dictionary<string, double> Sales = new() { ["SE-AB"] = 940, ["SE-M"] = 1234.5, ["SE-I"] = 45, ["NO-03"] = 9999 };
+
+    private static IElement Region(IRenderedComponent<IComponent> cut, string name) =>
+        cut.FindAll(".stil-map-region").Single(r => r.GetAttribute("aria-label")!.Split(':')[0] == name);
+
+    [Fact]
+    public void RegionsAreColoredAndNamedWithTheirValue()
+    {
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" Values="Sales" Title="Sales" Description="Last year" class="mine" />);
+
+        Assert.Equal(["stil-map", "mine"], cut.Find("figure").ClassList);
+        Assert.Equal("Last year", cut.Find(".stil-map-description").TextContent);
+        var svg = cut.Find("svg");
+        Assert.Equal("group", svg.GetAttribute("role"));
+        Assert.Equal(cut.Find(".stil-map-title").Id, svg.GetAttribute("aria-labelledby"));
+        Assert.Equal(21, cut.FindAll(".stil-map-region").Count);
+        Assert.Equal("Stockholm: 940", Region(cut, "Stockholm").GetAttribute("aria-label"));
+        Assert.Equal("Skåne: 1,234.5", Region(cut, "Skåne").GetAttribute("aria-label"));
+        Assert.Contains("color-mix", Region(cut, "Skåne").GetAttribute("style"));
+        Assert.NotEqual(Region(cut, "Gotland").GetAttribute("style"), Region(cut, "Skåne").GetAttribute("style"));
+
+        var empty = Region(cut, "Uppsala");
+        Assert.Equal("Uppsala: No data", empty.GetAttribute("aria-label"));
+        Assert.Contains("stil-map-region-empty", empty.ClassList);
+        Assert.False(empty.HasAttribute("style"));
+    }
+
+    [Fact]
+    public void TheSummaryAndTheTableHaveTheSameData()
+    {
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" Values="Sales" Title="Sales" ValueText="Kronor" />);
+
+        var summary = cut.Find($"#{cut.Find("svg").GetAttribute("aria-describedby")}");
+        Assert.Equal("Map with 21 regions, 3 of them with data. Highest 1,234.5 (Skåne), lowest 45 (Gotland).", summary.TextContent);
+        Assert.Equal("Show as table", cut.Find("details > summary").TextContent);
+        Assert.Equal(["Region", "Kronor"], cut.FindAll("thead th").Select(th => th.TextContent));
+        // The highest first, and nothing from outside the area.
+        Assert.Equal(["Skåne 1,234.5", "Stockholm 940", "Gotland 45"], cut.FindAll("tbody tr").Select(tr => string.Join(" ", tr.Children.Select(c => c.TextContent))));
+    }
+
+    [Fact]
+    public void TheTableIsStillThereForScreenReadersWithoutItsToggle()
+    {
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" Values="Sales" ShowTable="false" />);
+
+        Assert.Empty(cut.FindAll("details"));
+        Assert.Equal(3, cut.FindAll(".stil-visually-hidden tbody tr").Count);
+        Assert.Equal("Map", cut.Find("svg").GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public void TheLegendHasTheStepsAndRegionsWithoutData()
+    {
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" Values="Sales" LegendTitle="SEK" />);
+
+        Assert.Equal("SEK", cut.Find(".stil-map-legend-title").TextContent);
+        Assert.Equal(["0 – 250", "250 – 500", "500 – 750", "750 – 1,000", "1,000 – 1,250", "No data"],
+            cut.FindAll(".stil-map-legend li").Select(li => li.TextContent.Trim()));
+        // The region has the color of its step.
+        var last = cut.FindAll(".stil-map-key")[4].GetAttribute("style")!.Replace("background-color: ", "");
+        Assert.Equal($"fill: {last}", Region(cut, "Skåne").GetAttribute("style"));
+
+        cut = Render(@<StilMap Area="StilMapArea.Sweden" Values="Sales" ShowLegend="false" />);
+        Assert.Empty(cut.FindAll(".stil-map-legend"));
+    }
+
+    [Fact]
+    public void OwnLimitsAndAMidpointChangeTheSteps()
+    {
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" Values="Sales" Limits="[100, 1000]" />);
+        Assert.Equal(["< 100", "100 – 1,000", "≥ 1,000", "No data"], cut.FindAll(".stil-map-legend li").Select(li => li.TextContent.Trim()));
+
+        cut = Render(@<StilMap Area="StilMapArea.Sweden" Values="Sales" Scale="StilMapScale.Diverging" Midpoint="500" />);
+        Assert.Contains("--_low", Region(cut, "Gotland").GetAttribute("style"));
+        Assert.Contains("--_high", Region(cut, "Stockholm").GetAttribute("style"));
+    }
+
+    [Fact]
+    public void CategoriesHaveAColorEachInOrder()
+    {
+        var sellers = new Dictionary<string, string> { ["SE-AB"] = "Bo", ["SE-M"] = "Ann", ["se-i"] = "Bo", ["SE-C"] = "" };
+
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" Categories="sellers" />);
+        Assert.Equal(["Ann", "Bo", "No data"], cut.FindAll(".stil-map-legend li").Select(li => li.TextContent.Trim()));
+        Assert.Equal("fill: var(--stil-map-2)", Region(cut, "Stockholm").GetAttribute("style"));
+        Assert.Equal("Gotland: Bo", Region(cut, "Gotland").GetAttribute("aria-label"));
+        Assert.Equal(["Region", "Category"], cut.FindAll("thead th").Select(th => th.TextContent));
+
+        cut = Render(@<StilMap Area="StilMapArea.Sweden" Categories="sellers" Values="Sales" CategoryOrder="@(["Bo", "Cia"])"
+                               CategoryColors="@(new Dictionary<string, string> { ["Bo"] = "teal" })" />);
+        Assert.Equal(["Bo", "Cia", "Ann", "No data"], cut.FindAll(".stil-map-legend li").Select(li => li.TextContent.Trim()));
+        Assert.Equal("fill: teal", Region(cut, "Stockholm").GetAttribute("style"));
+        Assert.Equal("Stockholm: Bo, 940", Region(cut, "Stockholm").GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public void AMapThatOnlyShowsDataTakesNoClicks()
+    {
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" Values="Sales" />);
+
+        Assert.All(cut.FindAll(".stil-map-region"), r =>
+        {
+            Assert.Equal("img", r.GetAttribute("role"));
+            Assert.False(r.HasAttribute("aria-selected"));
+        });
+        Assert.Throws<MissingEventHandlerException>(() => Region(cut, "Stockholm").Click());
+        Assert.DoesNotContain("stil-map-interactive", cut.Find("figure").ClassList);
+    }
+
+    [Fact]
+    public void ChoosingARegionSelectsItAndChoosingItAgainClearsIt()
+    {
+        string? selected = null;
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" Values="Sales" @bind-SelectedRegion="selected" />);
+        Assert.Equal("listbox", cut.Find("svg").GetAttribute("role"));
+        Assert.All(cut.FindAll("[role=option]"), r => Assert.Equal("false", r.GetAttribute("aria-selected")));
+        Assert.False(cut.Find(".stil-map-selected").HasAttribute("d"));
+
+        Region(cut, "Skåne").Click();
+        Assert.Equal("SE-M", selected);
+        Assert.Equal("Skåne: 1,234.5", cut.Find("[aria-selected=true]").GetAttribute("aria-label"));
+        Assert.Equal(Region(cut, "Skåne").GetAttribute("d"), cut.Find(".stil-map-selected").GetAttribute("d"));
+
+        Region(cut, "Skåne").Click();
+        Assert.Null(selected);
+        Assert.Empty(cut.FindAll("[aria-selected=true]"));
+    }
+
+    [Fact]
+    public void AClickGivesTheRegion()
+    {
+        StilMapRegion? clicked = null;
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" Values="Sales" OnRegionClick="r => clicked = r" />);
+        Assert.Equal("button", Region(cut, "Stockholm").GetAttribute("role"));
+
+        Region(cut, "Stockholm").Click();
+        Assert.Equal(new StilMapRegion("SE-AB", "Stockholm", 940), clicked);
+        Region(cut, "Uppsala").Click();
+        Assert.Equal(new StilMapRegion("SE-C", "Uppsala"), clicked);
+    }
+
+    [Fact]
+    public void OneRegionIsInTheTabOrder()
+    {
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" />);
+        Assert.Equal("Stockholm", cut.FindAll("[tabindex='0']").Single().GetAttribute("aria-label"));
+        Assert.Matches(@"^[\d.]+ [\d.]+$", cut.Find("[tabindex='0']").GetAttribute("data-stil-map-at"));
+
+        // The selected one, when there is one at first. Later stil.js moves it with the focus.
+        var selected = "SE-M";
+        cut = Render(@<StilMap Area="StilMapArea.Sweden" @bind-SelectedRegion="selected" />);
+        Assert.Equal("Skåne", cut.FindAll("[tabindex='0']").Single().GetAttribute("aria-label"));
+        Region(cut, "Stockholm").Click();
+        Assert.Equal("Skåne", cut.FindAll("[tabindex='0']").Single().GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public void LabelsAreLeftOutWhereTheyDoNotFit()
+    {
+        var cut = Render(@<StilMap Area="StilMapArea.Nordics" Labels="StilMapLabels.Names" />);
+        var labels = cut.FindAll(".stil-map-label");
+        Assert.Contains(labels, l => l.TextContent == "Norrbotten");
+        Assert.DoesNotContain(labels, l => l.TextContent == "Oslo");
+        Assert.All(labels, l => Assert.Matches(@"^left: [\d.]+%; top: [\d.]+%$", l.GetAttribute("style")));
+
+        cut = Render(@<StilMap Area="StilMapArea.Sweden" Values="Sales" Labels="StilMapLabels.Values" />);
+        Assert.Contains(cut.FindAll(".stil-map-label"), l => l.TextContent == "1,234.5");
+        Assert.Empty(Render(@<StilMap Area="StilMapArea.Sweden" Values="Sales" />).FindAll(".stil-map-label"));
+    }
+
+    [Fact]
+    public void AMapWithoutDataHasNoLegendAndNoTable()
+    {
+        var cut = Render(@<StilMap />);
+
+        Assert.Equal("Sweden", cut.FindAll(".stil-map-region").Single(r => r.GetAttribute("aria-label") == "Sweden").GetAttribute("aria-label"));
+        Assert.Equal("Map with 238 regions.", cut.Find(".stil-map-body > .stil-visually-hidden").TextContent);
+        Assert.Empty(cut.FindAll(".stil-map-legend, table"));
+
+        // Values that are all outside the area, or not numbers, are no data.
+        cut = Render(@<StilMap Area="StilMapArea.Sweden" Values="@(new Dictionary<string, double> { ["NO-03"] = 1, ["SE-AB"] = double.NaN })" />);
+        Assert.Equal("Stockholm: No data", Region(cut, "Stockholm").GetAttribute("aria-label"));
+        Assert.Empty(cut.FindAll(".stil-map-legend, table"));
+    }
+
+    [Fact]
+    public void TheTextsFollowTheLanguage()
+    {
+        var (culture, texts) = (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture);
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fi-FI");
+            var cut = Render(@<StilMap Area="StilMapArea.Sweden" Values="Sales" />);
+
+            Assert.Equal("Tukholma: 940", Region(cut, "Tukholma").GetAttribute("aria-label"));
+            Assert.Equal("Näytä taulukkona", cut.Find("details > summary").TextContent);
+            Assert.Equal("Tukholma", StilMapArea.RegionName("SE-AB"));
+        }
+        finally
+        {
+            (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture) = (culture, texts);
+        }
+    }
+}

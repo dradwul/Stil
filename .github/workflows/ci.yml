@@ -68,6 +68,7 @@ jobs:
           grep -q 'README.md' charts.txt
           unzip -l "$(ls artifacts/Stil.Maps.[0-9]*.nupkg)" | tee maps.txt
           grep -q 'Stil.Maps.xml' maps.txt
+          grep -q 'staticwebassets/stil-maps.css' maps.txt
           grep -q 'README.md' maps.txt
           # The map data is inside the DLL, not content that is copied into the app.
           if grep -q 'contentFiles' maps.txt; then exit 1; fi

@@ -96,6 +96,17 @@
     "HeatMapAxesFormat": "Rader: {0}. Kolonner: {1}.",
     "HeatMapRangeFormat": "Høyest {0} ({1}, {2}), lavest {3} ({4}, {5})."
   },
+  "Map": {
+    "Map": "Kart",
+    "ShowTable": "Vis som tabell",
+    "Region": "Region",
+    "Value": "Verdi",
+    "Category": "Kategori",
+    "NoData": "Ingen data",
+    "RegionsFormat": "Kart med {0} regioner.",
+    "DataFormat": "Kart med {0} regioner, hvorav {1} med data.",
+    "RangeFormat": "Høyest {0} ({1}), lavest {2} ({3})."
+  },
   "Code": {
     "Invalid": "Koden kan ikke vises."
   },

@@ -96,6 +96,17 @@
     "HeatMapAxesFormat": "Rivit: {0}. Sarakkeet: {1}.",
     "HeatMapRangeFormat": "Suurin {0} ({1}, {2}), pienin {3} ({4}, {5})."
   },
+  "Map": {
+    "Map": "Kartta",
+    "ShowTable": "Näytä taulukkona",
+    "Region": "Alue",
+    "Value": "Arvo",
+    "Category": "Luokka",
+    "NoData": "Ei tietoja",
+    "RegionsFormat": "Kartta, {0} aluetta.",
+    "DataFormat": "Kartta, {0} aluetta, joista {1} sisältää tietoja.",
+    "RangeFormat": "Suurin {0} ({1}), pienin {2} ({3})."
+  },
   "Code": {
     "Invalid": "Koodia ei voi näyttää."
   },

@@ -1,0 +1,302 @@
+/*! Stil Maps | MIT License | https://github.com/dradwul/Stil */
+
+/*
+ * Styles for the Stil.Maps components. Load after stil.css. The layer statement repeats Stil's
+ * order, so the cascade is right even if this file loads first.
+ *
+ * Map tokens (override them like any --stil-* token, on :root or any wrapper):
+ *   --stil-map-color             The color of a sequential scale. Default: the primary color.
+ *   --stil-map-low, -high        The two colors of a diverging scale: below and above its midpoint.
+ *   --stil-map-1 … --stil-map-6  Category colors, in order.
+ *   --stil-map-empty             Regions without a value. Default: the muted surface, a little darker.
+ *   --stil-map-land              The land around the regions, on the map of Europe.
+ *   --stil-map-border            The lines between regions. Default: the surface color. Set it to
+ *                                the page background when a map is not on a card.
+ */
+
+@layer stil.tokens, stil.reset, stil.base, stil.components, stil.utilities;
+
+@layer stil.tokens {
+    :root {
+        --stil-map-low: light-dark(#eb6834, #d95926);
+        --stil-map-high: light-dark(#2a78d6, #3987e5);
+        --stil-map-1: light-dark(#2a78d6, #3987e5);
+        --stil-map-2: light-dark(#eb6834, #d95926);
+        --stil-map-3: light-dark(#1baf7a, #199e70);
+        --stil-map-4: light-dark(#eda100, #c98500);
+        --stil-map-5: light-dark(#e87ba4, #d55181);
+        --stil-map-6: #008300;
+    }
+}
+
+@layer stil.components {
+    .stil-map {
+        /* Derived where used (not on :root), so a theme on a wrapper reaches them. */
+        --_surface: var(--stil-map-border, var(--stil-color-surface));
+        /* Not --_ink, which Stil sets on every element for its variants. */
+        --_deep: var(--stil-color-text);
+        --_map: var(--stil-map-color, var(--stil-color-primary));
+        --_low: var(--stil-map-low);
+        --_high: var(--stil-map-high);
+        --_empty: var(--stil-map-empty, color-mix(in srgb, var(--stil-color-surface-muted), var(--stil-color-text-muted) 14%));
+        --_land: var(--stil-map-land, var(--stil-color-surface-muted));
+        display: flex;
+        flex-direction: column;
+        gap: var(--stil-space-3);
+        min-width: 0;
+        margin: 0;
+        color: var(--stil-color-text);
+    }
+
+    .stil-map-header {
+        display: flex;
+        flex-direction: column;
+        gap: var(--stil-space-1);
+    }
+
+    .stil-map-title {
+        font-size: var(--stil-font-size-md);
+        font-weight: var(--stil-font-weight-bold);
+        line-height: 1.3;
+    }
+
+    .stil-map-description {
+        color: var(--stil-color-text-muted);
+        font-size: var(--stil-font-size-sm);
+    }
+
+    .stil-map-body {
+        display: flex;
+        flex-direction: column;
+        gap: var(--stil-space-3);
+        min-width: 0;
+    }
+
+    /* The drawing: as wide as there is room for, until it is as high as Height. Labels and the
+       tooltip are HTML on top of it, so their text keeps its size. */
+    .stil-map-stage {
+        container: stil-map / inline-size;
+        position: relative;
+        inline-size: min(100%, var(--_width, 100%));
+        aspect-ratio: var(--_ratio);
+        margin-inline: auto;
+        direction: ltr;
+    }
+
+    .stil-map-svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .stil-map-svg path {
+        fill-rule: evenodd;
+        stroke: var(--_surface);
+        stroke-width: 1;
+        stroke-linejoin: round;
+        vector-effect: non-scaling-stroke;
+    }
+
+    .stil-map-svg .stil-map-land {
+        fill: var(--_land);
+    }
+
+    .stil-map-svg .stil-map-region {
+        outline: none;
+        transition: fill-opacity var(--stil-duration-fast) var(--stil-easing);
+    }
+
+    .stil-map-region-empty {
+        fill: var(--_empty);
+    }
+
+    .stil-map-interactive .stil-map-region {
+        cursor: pointer;
+    }
+
+    .stil-map-region:hover {
+        fill-opacity: 0.8;
+    }
+
+    /* Drawn over all the regions, so the neighbors do not cover half of the line. */
+    .stil-map-svg :is(.stil-map-selected, .stil-map-focus) {
+        fill: none;
+        pointer-events: none;
+    }
+
+    .stil-map-svg .stil-map-selected {
+        stroke: var(--stil-color-text);
+        stroke-width: 2.5;
+    }
+
+    .stil-map-svg .stil-map-focus {
+        stroke: var(--_accent);
+        stroke-width: calc(var(--stil-focus-ring-width) + 1px);
+    }
+
+    .stil-map-label {
+        position: absolute;
+        translate: -50% -50%;
+        color: var(--stil-color-text);
+        font-size: var(--stil-font-size-xs);
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        white-space: nowrap;
+        pointer-events: none;
+        /* A soft edge in the surface color, so the text reads on every step of the scale. */
+        text-shadow:
+            0 0 2px var(--_surface), 0 0 2px var(--_surface), 0 0 3px var(--_surface),
+            0 0 3px var(--_surface), 0 0 4px var(--_surface);
+    }
+
+    /* Labels show from the width where they fit their region. */
+    @container stil-map (width < 30rem) {
+        .stil-map-label-m { display: none; }
+    }
+
+    @container stil-map (width < 50rem) {
+        .stil-map-label-l { display: none; }
+    }
+
+    @container stil-map (width < 75rem) {
+        .stil-map-label-xl { display: none; }
+    }
+
+    .stil-map-tip {
+        position: absolute;
+        z-index: 1;
+        top: 0;
+        left: 0;
+        display: none;
+        width: max-content;
+        max-width: min(16rem, 100%);
+        padding: var(--stil-space-1) var(--stil-space-2);
+        border-radius: var(--stil-radius-sm);
+        background-color: var(--stil-color-text);
+        color: var(--stil-color-body-bg);
+        font-size: var(--stil-font-size-xs);
+        line-height: 1.4;
+        pointer-events: none;
+    }
+
+    .stil-map-tip-open {
+        display: block;
+    }
+
+    /* Legend: steps in a row that touch, each with its range under it, or a key per category. */
+    .stil-map-legend {
+        display: flex;
+        flex-direction: column;
+        gap: var(--stil-space-1);
+        color: var(--stil-color-text-muted);
+        font-size: var(--stil-font-size-xs);
+    }
+
+    .stil-map-legend-items {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--stil-space-1) var(--stil-space-4);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .stil-map-legend-items li {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--stil-space-2);
+    }
+
+    .stil-map-key {
+        flex: none;
+        width: 0.75rem;
+        height: 0.75rem;
+        border-radius: var(--stil-radius-sm);
+    }
+
+    .stil-map-key-empty {
+        background-color: var(--_empty);
+    }
+
+    .stil-map-legend-steps {
+        gap: var(--stil-space-1) 2px;
+    }
+
+    .stil-map-legend-steps li {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--stil-space-1);
+        min-width: 4rem;
+        /* Between the texts; the colors above them still touch. */
+        padding-inline-end: var(--stil-space-2);
+        white-space: nowrap;
+    }
+
+    .stil-map-legend-steps .stil-map-key {
+        width: auto;
+        margin-inline-end: calc(-1 * var(--stil-space-2));
+        height: 0.625rem;
+    }
+
+    .stil-map-legend-steps li:has(.stil-map-key-empty) {
+        margin-inline-start: var(--stil-space-3);
+    }
+
+    .stil-map-data > summary {
+        width: fit-content;
+        color: var(--stil-color-text-muted);
+        font-size: var(--stil-font-size-sm);
+        cursor: pointer;
+    }
+
+    .stil-map-data > summary:focus-visible {
+        outline: var(--stil-focus-ring-width) solid var(--_accent);
+        outline-offset: var(--stil-focus-ring-offset);
+    }
+
+    .stil-map-data[open] > summary {
+        margin-block-end: var(--stil-space-2);
+    }
+
+    .stil-map .stil-table {
+        margin-block-end: 0;
+    }
+
+    /* Beats .stil-table :is(th, td) { text-align: start }. */
+    .stil-map .stil-table .stil-map-num {
+        text-align: end;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Windows high contrast: keep the colors, which the legend explains, and draw text and lines in system colors. */
+    @media (forced-colors: active) {
+        .stil-map-svg,
+        .stil-map-key {
+            forced-color-adjust: none;
+        }
+
+        .stil-map-svg path {
+            stroke: Canvas;
+        }
+
+        .stil-map-svg .stil-map-selected {
+            stroke: CanvasText;
+        }
+
+        .stil-map-svg .stil-map-focus {
+            stroke: Highlight;
+        }
+
+        .stil-map-label {
+            forced-color-adjust: none;
+            color: CanvasText;
+            text-shadow: 0 0 2px Canvas, 0 0 3px Canvas, 0 0 4px Canvas;
+        }
+
+        .stil-map-tip {
+            border: 1px solid CanvasText;
+        }
+    }
+}

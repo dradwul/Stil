@@ -1,1 +1,99 @@
 #nullable enable
+Stil.Maps.StilMap
+Stil.Maps.StilMap.Area.get -> Stil.Maps.StilMapArea!
+Stil.Maps.StilMap.Area.set -> void
+Stil.Maps.StilMap.Categories.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Stil.Maps.StilMap.Categories.set -> void
+Stil.Maps.StilMap.CategoryColors.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Stil.Maps.StilMap.CategoryColors.set -> void
+Stil.Maps.StilMap.CategoryOrder.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Stil.Maps.StilMap.CategoryOrder.set -> void
+Stil.Maps.StilMap.CategoryText.get -> string?
+Stil.Maps.StilMap.CategoryText.set -> void
+Stil.Maps.StilMap.Color.get -> string?
+Stil.Maps.StilMap.Color.set -> void
+Stil.Maps.StilMap.Description.get -> string?
+Stil.Maps.StilMap.Description.set -> void
+Stil.Maps.StilMap.Format.get -> string?
+Stil.Maps.StilMap.Format.set -> void
+Stil.Maps.StilMap.Height.get -> int
+Stil.Maps.StilMap.Height.set -> void
+Stil.Maps.StilMap.Labels.get -> Stil.Maps.StilMapLabels
+Stil.Maps.StilMap.Labels.set -> void
+Stil.Maps.StilMap.LegendTitle.get -> string?
+Stil.Maps.StilMap.LegendTitle.set -> void
+Stil.Maps.StilMap.Limits.get -> System.Collections.Generic.IReadOnlyList<double>?
+Stil.Maps.StilMap.Limits.set -> void
+Stil.Maps.StilMap.Midpoint.get -> double
+Stil.Maps.StilMap.Midpoint.set -> void
+Stil.Maps.StilMap.NoDataText.get -> string?
+Stil.Maps.StilMap.NoDataText.set -> void
+Stil.Maps.StilMap.OnRegionClick.get -> Microsoft.AspNetCore.Components.EventCallback<Stil.Maps.StilMapRegion!>
+Stil.Maps.StilMap.OnRegionClick.set -> void
+Stil.Maps.StilMap.RegionText.get -> string?
+Stil.Maps.StilMap.RegionText.set -> void
+Stil.Maps.StilMap.Scale.get -> Stil.Maps.StilMapScale
+Stil.Maps.StilMap.Scale.set -> void
+Stil.Maps.StilMap.SelectedRegion.get -> string?
+Stil.Maps.StilMap.SelectedRegion.set -> void
+Stil.Maps.StilMap.SelectedRegionChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string?>
+Stil.Maps.StilMap.SelectedRegionChanged.set -> void
+Stil.Maps.StilMap.ShowLegend.get -> bool
+Stil.Maps.StilMap.ShowLegend.set -> void
+Stil.Maps.StilMap.ShowTable.get -> bool
+Stil.Maps.StilMap.ShowTable.set -> void
+Stil.Maps.StilMap.ShowTableText.get -> string?
+Stil.Maps.StilMap.ShowTableText.set -> void
+Stil.Maps.StilMap.Steps.get -> int
+Stil.Maps.StilMap.Steps.set -> void
+Stil.Maps.StilMap.StilMap() -> void
+Stil.Maps.StilMap.Summary.get -> string?
+Stil.Maps.StilMap.Summary.set -> void
+Stil.Maps.StilMap.Title.get -> string?
+Stil.Maps.StilMap.Title.set -> void
+Stil.Maps.StilMap.ValueText.get -> string?
+Stil.Maps.StilMap.ValueText.set -> void
+Stil.Maps.StilMap.Values.get -> System.Collections.Generic.IReadOnlyDictionary<string!, double>?
+Stil.Maps.StilMap.Values.set -> void
+Stil.Maps.StilMapArea
+Stil.Maps.StilMapArea.RegionKeys.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Stil.Maps.StilMapLabels
+Stil.Maps.StilMapLabels.Names = 1 -> Stil.Maps.StilMapLabels
+Stil.Maps.StilMapLabels.None = 0 -> Stil.Maps.StilMapLabels
+Stil.Maps.StilMapLabels.Values = 2 -> Stil.Maps.StilMapLabels
+Stil.Maps.StilMapRegion
+Stil.Maps.StilMapRegion.<Clone>$() -> Stil.Maps.StilMapRegion!
+Stil.Maps.StilMapRegion.Category.get -> string?
+Stil.Maps.StilMapRegion.Category.init -> void
+Stil.Maps.StilMapRegion.Deconstruct(out string! Key, out string! Name, out double? Value, out string? Category) -> void
+Stil.Maps.StilMapRegion.Equals(Stil.Maps.StilMapRegion? other) -> bool
+Stil.Maps.StilMapRegion.Key.get -> string!
+Stil.Maps.StilMapRegion.Key.init -> void
+Stil.Maps.StilMapRegion.Name.get -> string!
+Stil.Maps.StilMapRegion.Name.init -> void
+Stil.Maps.StilMapRegion.StilMapRegion(string! Key, string! Name, double? Value = null, string? Category = null) -> void
+Stil.Maps.StilMapRegion.Value.get -> double?
+Stil.Maps.StilMapRegion.Value.init -> void
+Stil.Maps.StilMapScale
+Stil.Maps.StilMapScale.Diverging = 1 -> Stil.Maps.StilMapScale
+Stil.Maps.StilMapScale.Sequential = 0 -> Stil.Maps.StilMapScale
+Stil.Maps._Imports
+Stil.Maps._Imports.Execute() -> void
+Stil.Maps._Imports._Imports() -> void
+override Stil.Maps.StilMap.OnParametersSet() -> void
+override Stil.Maps.StilMapRegion.Equals(object? obj) -> bool
+override Stil.Maps.StilMapRegion.GetHashCode() -> int
+override Stil.Maps.StilMapRegion.ToString() -> string!
+static Stil.Maps.StilMapArea.Country(string! code) -> Stil.Maps.StilMapArea!
+static Stil.Maps.StilMapArea.Denmark.get -> Stil.Maps.StilMapArea!
+static Stil.Maps.StilMapArea.Europe.get -> Stil.Maps.StilMapArea!
+static Stil.Maps.StilMapArea.Finland.get -> Stil.Maps.StilMapArea!
+static Stil.Maps.StilMapArea.Iceland.get -> Stil.Maps.StilMapArea!
+static Stil.Maps.StilMapArea.Nordics.get -> Stil.Maps.StilMapArea!
+static Stil.Maps.StilMapArea.Norway.get -> Stil.Maps.StilMapArea!
+static Stil.Maps.StilMapArea.RegionName(string! key, System.Globalization.CultureInfo? culture = null) -> string!
+static Stil.Maps.StilMapArea.Sweden.get -> Stil.Maps.StilMapArea!
+static Stil.Maps.StilMapArea.World.get -> Stil.Maps.StilMapArea!
+static Stil.Maps.StilMapRegion.operator !=(Stil.Maps.StilMapRegion? left, Stil.Maps.StilMapRegion? right) -> bool
+static Stil.Maps.StilMapRegion.operator ==(Stil.Maps.StilMapRegion? left, Stil.Maps.StilMapRegion? right) -> bool
+~override Stil.Maps.StilMap.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
