@@ -131,7 +131,7 @@ docs/Stil.Docs.Host/ The docs site's server: renders each page first, exported t
 samples/Stil.Html/   Plain-HTML showcase of every CSS class, an admin page and a product site built with Stil
 samples/Stil.Demo/   Blazor web app: gallery, orders with a dashboard, budget, check-in, task board, rooms, a project plan and files
 tests/               bUnit tests (Stil.Blazor.Tests, Stil.Charts.Tests, Stil.Markdown.Tests, Stil.RichText.Tests), MCP tests (Stil.Mcp.Tests) and Playwright tests (Stil.Visual)
-tools/               CI checks (WCAG contrast, size budget) and update-public-api.mjs
+tools/               CI checks (WCAG contrast, size budget), update-public-api.mjs, and the scripts for map data
 CHANGELOG.md         Changes in every package
 CONTRIBUTING.md      Naming rules, scope model, browser support, workflow, the public API
 MIGRATING-TO-1.0.md  Every rename from 0.1 to 1.0, with the new name next to the old

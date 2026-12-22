@@ -1,13 +1,14 @@
 using System.Collections.Concurrent;
 using System.Globalization;
+using System.Text.Json;
 using Stil.Maps.Internal;
 
 namespace Stil.Maps;
 
 /// <summary>
-/// What a <c>StilMap</c> shows: the world, Europe, the Nordic countries or one country. Each area
-/// has regions with a key: a country's ISO 3166-1 code (<c>SE</c>) or a region's ISO 3166-2 code
-/// (<c>SE-AB</c>).
+/// What a <c>StilMap</c> shows: the world, Europe, the Nordic countries, one country, or your own
+/// shapes from a GeoJSON file. Each area has regions with a key: a country's ISO 3166-1 code
+/// (<c>SE</c>), a region's ISO 3166-2 code (<c>SE-AB</c>), or the keys of your file.
 /// </summary>
 public sealed class StilMapArea
 {
@@ -26,7 +27,11 @@ public sealed class StilMapArea
 
     private readonly Lazy<MapLayout> _layout;
 
-    private StilMapArea(Func<MapLayout> layout) => _layout = new Lazy<MapLayout>(layout);
+    // The names of the app's own regions. The others' are in the package, in five languages.
+    private readonly IReadOnlyDictionary<string, string>? _names;
+
+    private StilMapArea(Func<MapLayout> layout, IReadOnlyDictionary<string, string>? names = null) =>
+        (_layout, _names) = (new Lazy<MapLayout>(layout), names);
 
     /// <summary>The world, with its countries as regions. Antarctica is left out.</summary>
     public static StilMapArea World { get; } = new(() =>
@@ -90,6 +95,46 @@ public sealed class StilMapArea
     }
 
     /// <summary>
+    /// Your own regions, such as sales districts, municipalities or the rooms of a floor plan, from
+    /// the polygons of a GeoJSON file. Reading takes a moment, so keep the area in a static field, and
+    /// do not make a new one for each render.
+    /// </summary>
+    /// <exception cref="FormatException">The text is not GeoJSON with polygons, or not what the options say.</exception>
+    public static StilMapArea FromGeoJson(string geoJson) => FromGeoJson(geoJson, new StilMapGeoJson());
+
+    /// <summary>Your own regions from GeoJSON, with the properties that hold their keys and names, or for a flat plan.</summary>
+    /// <exception cref="FormatException">The text is not GeoJSON with polygons, or not what the options say.</exception>
+    public static StilMapArea FromGeoJson(string geoJson, StilMapGeoJson options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(geoJson);
+        return Read(() => JsonDocument.Parse(geoJson.TrimStart('\uFEFF')), options);
+    }
+
+    /// <summary>Your own regions from a GeoJSON file, for example one embedded in the app.</summary>
+    /// <exception cref="FormatException">The file is not GeoJSON with polygons, or not what the options say.</exception>
+    public static StilMapArea FromGeoJson(Stream geoJson) => FromGeoJson(geoJson, new StilMapGeoJson());
+
+    /// <summary>Your own regions from a GeoJSON file, with the properties that hold their keys and names, or for a flat plan.</summary>
+    /// <exception cref="FormatException">The file is not GeoJSON with polygons, or not what the options say.</exception>
+    public static StilMapArea FromGeoJson(Stream geoJson, StilMapGeoJson options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(geoJson);
+        return Read(() => JsonDocument.Parse(geoJson), options);
+    }
+
+    /// <summary>
+    /// The name of one of the area's regions: for your own shapes the name in the file, and for the
+    /// others as <see cref="RegionName"/>.
+    /// </summary>
+    public string NameOf(string key, CultureInfo? culture = null)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        return _names is null ? RegionName(key, culture) : _names.GetValueOrDefault(key, key);
+    }
+
+    /// <summary>
     /// The name of a region in English, Swedish, Norwegian, Danish or Finnish, by the culture, which
     /// is the current UI culture by default. Other languages get the English name, and an unknown
     /// region its key.
@@ -108,6 +153,33 @@ public sealed class StilMapArea
         var projection = MapProjection.Around(longitude, latitude);
         var regions = shapes.ToList();
         return MapLayout.Create(projection, FrameOf(projection, regions), regions);
+    }
+
+    private static StilMapArea Read(Func<JsonDocument> parse, StilMapGeoJson options)
+    {
+        IReadOnlyList<MapRegion> regions;
+        IReadOnlyDictionary<string, string> names;
+        try
+        {
+            using var document = parse();
+            (regions, names) = GeoJson.Read(document.RootElement, options);
+        }
+        catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException or IndexOutOfRangeException)
+        {
+            throw new FormatException($"This is not GeoJSON that a map can read: {e.Message}", e);
+        }
+
+        return new StilMapArea(() =>
+        {
+            var shapes = regions.ToList();
+            var points = shapes.SelectMany(r => r.Polygons).SelectMany(p => p[0]).ToList();
+            var (west, east) = (points.Min(p => p.Longitude), points.Max(p => p.Longitude));
+            var (south, north) = (points.Min(p => p.Latitude), points.Max(p => p.Latitude));
+            var projection = options.Coordinates != StilMapCoordinates.Degrees ? MapProjection.Plan(options.Coordinates == StilMapCoordinates.PlanDown)
+                : east - west > 180 ? MapProjection.World
+                : MapProjection.Around((west + east) / 2, (south + north) / 2);
+            return MapLayout.Create(projection, FrameOf(projection, shapes), shapes);
+        }, names);
     }
 
     private static StilMapArea Outline(string code)

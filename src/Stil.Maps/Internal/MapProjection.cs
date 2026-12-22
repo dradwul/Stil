@@ -10,11 +10,24 @@ internal abstract class MapProjection
 
     public abstract FlatPoint Project(MapPoint point);
 
+    /// <summary>Whether the numbers can be a place on this map.</summary>
+    public virtual bool Has(MapPoint point) => Math.Abs(point.Longitude) <= 180 && Math.Abs(point.Latitude) <= 90;
+
     /// <summary>The whole world, in the Natural Earth projection: a compromise that looks right and keeps sizes nearly right.</summary>
     public static MapProjection World { get; } = new NaturalEarth();
 
     /// <summary>A part of the world around a center, with every region's area right (Lambert's azimuthal equal-area projection).</summary>
     public static MapProjection Around(double longitude, double latitude) => new EqualArea(longitude, latitude);
+
+    /// <summary>No projection: x is the longitude and y the latitude, in the plan's own unit.</summary>
+    public static MapProjection Plan(bool down) => new Flat(down);
+
+    private sealed class Flat(bool down) : MapProjection
+    {
+        public override FlatPoint Project(MapPoint point) => new(point.Longitude, down ? point.Latitude : -point.Latitude);
+
+        public override bool Has(MapPoint point) => double.IsFinite(point.Longitude) && double.IsFinite(point.Latitude);
+    }
 
     private sealed class NaturalEarth : MapProjection
     {

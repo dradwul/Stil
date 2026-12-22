@@ -82,7 +82,22 @@ Stil.Maps.StilMap.ValueText.set -> void
 Stil.Maps.StilMap.Values.get -> System.Collections.Generic.IReadOnlyDictionary<string!, double>?
 Stil.Maps.StilMap.Values.set -> void
 Stil.Maps.StilMapArea
+Stil.Maps.StilMapArea.NameOf(string! key, System.Globalization.CultureInfo? culture = null) -> string!
 Stil.Maps.StilMapArea.RegionKeys.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Stil.Maps.StilMapCoordinates
+Stil.Maps.StilMapCoordinates.Degrees = 0 -> Stil.Maps.StilMapCoordinates
+Stil.Maps.StilMapCoordinates.Plan = 1 -> Stil.Maps.StilMapCoordinates
+Stil.Maps.StilMapCoordinates.PlanDown = 2 -> Stil.Maps.StilMapCoordinates
+Stil.Maps.StilMapGeoJson
+Stil.Maps.StilMapGeoJson.<Clone>$() -> Stil.Maps.StilMapGeoJson!
+Stil.Maps.StilMapGeoJson.Coordinates.get -> Stil.Maps.StilMapCoordinates
+Stil.Maps.StilMapGeoJson.Coordinates.init -> void
+Stil.Maps.StilMapGeoJson.Equals(Stil.Maps.StilMapGeoJson? other) -> bool
+Stil.Maps.StilMapGeoJson.KeyProperty.get -> string?
+Stil.Maps.StilMapGeoJson.KeyProperty.init -> void
+Stil.Maps.StilMapGeoJson.NameProperty.get -> string?
+Stil.Maps.StilMapGeoJson.NameProperty.init -> void
+Stil.Maps.StilMapGeoJson.StilMapGeoJson() -> void
 Stil.Maps.StilMapKind
 Stil.Maps.StilMapKind.<Clone>$() -> Stil.Maps.StilMapKind!
 Stil.Maps.StilMapKind.Color.get -> string?
@@ -148,6 +163,9 @@ Stil.Maps._Imports
 Stil.Maps._Imports.Execute() -> void
 Stil.Maps._Imports._Imports() -> void
 override Stil.Maps.StilMap.OnParametersSet() -> void
+override Stil.Maps.StilMapGeoJson.Equals(object? obj) -> bool
+override Stil.Maps.StilMapGeoJson.GetHashCode() -> int
+override Stil.Maps.StilMapGeoJson.ToString() -> string!
 override Stil.Maps.StilMapKind.Equals(object? obj) -> bool
 override Stil.Maps.StilMapKind.GetHashCode() -> int
 override Stil.Maps.StilMapKind.ToString() -> string!
@@ -161,12 +179,18 @@ static Stil.Maps.StilMapArea.Country(string! code) -> Stil.Maps.StilMapArea!
 static Stil.Maps.StilMapArea.Denmark.get -> Stil.Maps.StilMapArea!
 static Stil.Maps.StilMapArea.Europe.get -> Stil.Maps.StilMapArea!
 static Stil.Maps.StilMapArea.Finland.get -> Stil.Maps.StilMapArea!
+static Stil.Maps.StilMapArea.FromGeoJson(System.IO.Stream! geoJson) -> Stil.Maps.StilMapArea!
+static Stil.Maps.StilMapArea.FromGeoJson(System.IO.Stream! geoJson, Stil.Maps.StilMapGeoJson! options) -> Stil.Maps.StilMapArea!
+static Stil.Maps.StilMapArea.FromGeoJson(string! geoJson) -> Stil.Maps.StilMapArea!
+static Stil.Maps.StilMapArea.FromGeoJson(string! geoJson, Stil.Maps.StilMapGeoJson! options) -> Stil.Maps.StilMapArea!
 static Stil.Maps.StilMapArea.Iceland.get -> Stil.Maps.StilMapArea!
 static Stil.Maps.StilMapArea.Nordics.get -> Stil.Maps.StilMapArea!
 static Stil.Maps.StilMapArea.Norway.get -> Stil.Maps.StilMapArea!
 static Stil.Maps.StilMapArea.RegionName(string! key, System.Globalization.CultureInfo? culture = null) -> string!
 static Stil.Maps.StilMapArea.Sweden.get -> Stil.Maps.StilMapArea!
 static Stil.Maps.StilMapArea.World.get -> Stil.Maps.StilMapArea!
+static Stil.Maps.StilMapGeoJson.operator !=(Stil.Maps.StilMapGeoJson? left, Stil.Maps.StilMapGeoJson? right) -> bool
+static Stil.Maps.StilMapGeoJson.operator ==(Stil.Maps.StilMapGeoJson? left, Stil.Maps.StilMapGeoJson? right) -> bool
 static Stil.Maps.StilMapKind.operator !=(Stil.Maps.StilMapKind? left, Stil.Maps.StilMapKind? right) -> bool
 static Stil.Maps.StilMapKind.operator ==(Stil.Maps.StilMapKind? left, Stil.Maps.StilMapKind? right) -> bool
 static Stil.Maps.StilMapPlace.operator !=(Stil.Maps.StilMapPlace? left, Stil.Maps.StilMapPlace? right) -> bool

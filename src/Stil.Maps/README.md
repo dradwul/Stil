@@ -5,8 +5,7 @@ without a map service: the world, its countries and the regions of the Nordic
 countries. The shapes ship in the package, so a map needs no key, no account
 and no request to another service.
 
-> **Status:** in development, planned for `1.6`. Regions, places and
-> zoom work; your own shapes (GeoJSON) come next. See Phase 24 in the
+> **Status:** in development, planned for `1.6`. See Phase 24 in the
 > [roadmap](https://github.com/dradwul/Stil/blob/main/ROADMAP.md).
 
 ## Use
@@ -66,6 +65,29 @@ A map with places can be zoomed, with buttons, the keys `+`, `-` and `0`,
 Ctrl and the mouse wheel, or two fingers; `AllowZoom` turns that on or off.
 The script for it ships in the package, and Blazor loads it by itself.
 Choosing a place needs an interactive render mode.
+
+### Your own regions
+
+`StilMapArea.FromGeoJson` makes a map of the polygons in a GeoJSON file, such
+as sales districts or municipalities. Keep it in a static field, since
+reading takes a moment:
+
+```csharp
+private static readonly StilMapArea Districts = StilMapArea.FromGeoJson(
+    File.ReadAllText("districts.json"),
+    new StilMapGeoJson { KeyProperty = "code", NameProperty = "title" });
+```
+
+For a floor plan or another flat drawing, set `Coordinates` to
+`StilMapCoordinates.PlanDown` (y downwards) or `Plan` (y upwards).
+
+The shapes are in the page's HTML, so make a large file small first with
+[`simplify-map.mjs`](https://github.com/dradwul/Stil/blob/main/tools/simplify-map.mjs),
+a script that needs only Node 22:
+
+```shell
+node simplify-map.mjs municipalities.geojson municipalities.json --key code --name name --size 1000
+```
 
 ## The regions
 

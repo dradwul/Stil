@@ -34,7 +34,10 @@ public partial class StilMap
     private List<StilMapRegion> _table = [];
     private string? _tabStop;
 
-    /// <summary>What the map shows, for example <c>StilMapArea.Nordics</c>. The default is the world.</summary>
+    /// <summary>
+    /// What the map shows, for example <c>StilMapArea.Nordics</c>, or your own shapes with
+    /// <c>StilMapArea.FromGeoJson</c>. The default is the world.
+    /// </summary>
     [Parameter]
     public StilMapArea Area { get; set; } = StilMapArea.World;
 
@@ -265,7 +268,8 @@ public partial class StilMap
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        _layout = (Area ?? StilMapArea.World).Layout;
+        var area = Area ?? StilMapArea.World;
+        _layout = area.Layout;
         var values = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         foreach (var (key, value) in Values ?? new Dictionary<string, double>())
         {
@@ -279,7 +283,7 @@ public partial class StilMap
 
         var regions = _layout.Regions.Select(shape => (Shape: shape, Region: new StilMapRegion(
             shape.Id,
-            MapNames.Get(shape.Id, TextCulture),
+            area.NameOf(shape.Id, TextCulture),
             values.TryGetValue(shape.Id, out var value) ? value : null,
             categories.GetValueOrDefault(shape.Id)))).ToList();
 
