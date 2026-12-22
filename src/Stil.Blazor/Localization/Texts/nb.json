@@ -105,7 +105,15 @@
     "NoData": "Ingen data",
     "RegionsFormat": "Kart med {0} regioner.",
     "DataFormat": "Kart med {0} regioner, hvorav {1} med data.",
-    "RangeFormat": "Høyest {0} ({1}), lavest {2} ({3})."
+    "RangeFormat": "Høyest {0} ({1}), lavest {2} ({3}).",
+    "Places": "Steder",
+    "PlacesFormat": "{0} steder",
+    "PlacesSummaryFormat": "Steder på kartet: {0}.",
+    "Zoom": "Zoom",
+    "ZoomIn": "Zoom inn",
+    "ZoomOut": "Zoom ut",
+    "ZoomToRegion": "Zoom til valgt region",
+    "WholeMap": "Hele kartet"
   },
   "Code": {
     "Invalid": "Koden kan ikke vises."

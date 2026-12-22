@@ -105,7 +105,15 @@
     "NoData": "No data",
     "RegionsFormat": "Map with {0} regions.",
     "DataFormat": "Map with {0} regions, {1} of them with data.",
-    "RangeFormat": "Highest {0} ({1}), lowest {2} ({3})."
+    "RangeFormat": "Highest {0} ({1}), lowest {2} ({3}).",
+    "Places": "Places",
+    "PlacesFormat": "{0} places",
+    "PlacesSummaryFormat": "Places on the map: {0}.",
+    "Zoom": "Zoom",
+    "ZoomIn": "Zoom in",
+    "ZoomOut": "Zoom out",
+    "ZoomToRegion": "Zoom to the chosen region",
+    "WholeMap": "Whole map"
   },
   "Code": {
     "Invalid": "This code cannot be shown."

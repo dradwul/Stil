@@ -164,7 +164,7 @@
         var labels = cut.FindAll(".stil-map-label");
         Assert.Contains(labels, l => l.TextContent == "Norrbotten");
         Assert.DoesNotContain(labels, l => l.TextContent == "Oslo");
-        Assert.All(labels, l => Assert.Matches(@"^left: [\d.]+%; top: [\d.]+%$", l.GetAttribute("style")));
+        Assert.All(labels, l => Assert.Matches(@"^--_px: 0?\.[\d]+; --_py: 0?\.[\d]+$", l.GetAttribute("style")));
 
         cut = Render(@<StilMap Area="StilMapArea.Sweden" Values="Sales" Labels="StilMapLabels.Values" />);
         Assert.Contains(cut.FindAll(".stil-map-label"), l => l.TextContent == "1,234.5");

@@ -1,0 +1,218 @@
+@inherits BunitContext
+
+@code {
+    private static readonly StilMapPlace[] Places =
+    [
+        new("Stockholm", 59.33, 18.07) { Kind = "Office", Description = "Storgatan 1" },
+        new("Malmö", 55.60, 13.00) { Kind = "Shop", Value = 40 },
+        new("Kiruna", 67.86, 20.23) { Kind = "Shop", Value = 10 },
+        new("Berlin", 52.52, 13.40) { Kind = "Office" },
+    ];
+
+    private static IElement Pin(IRenderedComponent<IComponent> cut, string name) =>
+        cut.FindAll(".stil-map-pin").Single(p => p.GetAttribute("data-stil-map-name") == name);
+
+    private static IElement Row(IRenderedComponent<IComponent> cut, string name) =>
+        cut.FindAll(".stil-map-list button").Single(b => b.QuerySelector(".stil-map-list-name")!.TextContent == name);
+
+    [Fact]
+    public void PlacesArePinsWhereTheyAreOnTheMap()
+    {
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" Places="Places" Title="Find us" />);
+
+        // Berlin is outside the map of Sweden, but in the list.
+        Assert.Equal(["Stockholm", "Malmö", "Kiruna"], cut.FindAll(".stil-map-pin").Select(p => p.GetAttribute("data-stil-map-name")));
+        Assert.Equal(["Stockholm", "Malmö", "Kiruna", "Berlin"], cut.FindAll(".stil-map-list-name").Select(n => n.TextContent));
+
+        // Kiruna is north and Malmö is south and west of Stockholm.
+        double[] At(string name) => [.. Pin(cut, name).GetAttribute("data-stil-map-at")!.Split(' ').Select(n => double.Parse(n, CultureInfo.InvariantCulture))];
+        Assert.True(At("Kiruna")[1] < At("Stockholm")[1] && At("Stockholm")[1] < At("Malmö")[1]);
+        Assert.True(At("Malmö")[0] < At("Stockholm")[0]);
+        Assert.All(At("Stockholm"), share => Assert.InRange(share, 0, 1));
+        Assert.Equal("Malmö: Shop, 40", Pin(cut, "Malmö").GetAttribute("aria-label"));
+        Assert.Single(cut.FindAll(".stil-map-pin[tabindex='0']"));
+    }
+
+    [Fact]
+    public void APinIsInsideTheRegionOfItsPlace()
+    {
+        // Known cities, against the shapes: the pins and the regions share the projection.
+        foreach (var (area, key, latitude, longitude) in new[]
+        {
+            (StilMapArea.Sweden, "SE-AB", 59.33, 18.07), (StilMapArea.Sweden, "SE-Z", 63.18, 14.64), (StilMapArea.Norway, "NO-03", 59.95, 10.75),
+            (StilMapArea.Nordics, "FI-19", 60.6, 22.3), (StilMapArea.Europe, "CZ", 50.08, 14.44), (StilMapArea.World, "AU", -25, 134), (StilMapArea.World, "BR", -10, -52),
+        })
+        {
+            var at = area.Layout.Place(latitude, longitude)!.Value;
+            Assert.True(MapDrawingTests.Contains(area.Layout.Regions.Single(r => r.Id == key).Path, at), key);
+        }
+        Assert.Null(StilMapArea.Sweden.Layout.Place(59.33, 200));
+        Assert.Null(StilMapArea.Sweden.Layout.Place(double.NaN, 18));
+    }
+
+    [Fact]
+    public void TheRegionsUnderPlacesAreOnlyABackground()
+    {
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" Places="Places" Title="Find us" />);
+        Assert.Equal("true", cut.Find(".stil-map-svg").GetAttribute("aria-hidden"));
+        Assert.Empty(cut.FindAll(".stil-map-region[tabindex], .stil-map-region[aria-label], .stil-map-region[data-stil-map-at]"));
+        Assert.Equal("Places on the map: 4.", cut.Find($"#{cut.Find(".stil-map-pins").GetAttribute("aria-describedby")}").TextContent);
+
+        // With values they are both.
+        cut = Render(@<StilMap Area="StilMapArea.Sweden" Places="Places" Values="@(new Dictionary<string, double> { ["SE-AB"] = 5 })" />);
+        Assert.False(cut.Find(".stil-map-svg").HasAttribute("aria-hidden"));
+        Assert.Single(cut.FindAll(".stil-map-region[tabindex='0']"));
+        Assert.Equal("Map with 21 regions, 1 of them with data. Places on the map: 4.", cut.Find(".stil-map-body > .stil-visually-hidden").TextContent);
+    }
+
+    [Fact]
+    public void KindsDifferByColorAndShape()
+    {
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" Places="Places" />);
+
+        Assert.Equal(["Office", "Shop"], cut.FindAll(".stil-map-legend li").Select(li => li.TextContent.Trim()));
+        Assert.Contains("--_bg: var(--stil-map-1)", Pin(cut, "Stockholm").GetAttribute("style"));
+        Assert.Contains("--_bg: var(--stil-map-2)", Pin(cut, "Malmö").GetAttribute("style"));
+        string? Shape(string name) => Pin(cut, name).QuerySelector(".stil-map-glyph path")!.GetAttribute("d");
+        Assert.NotEqual(Shape("Stockholm"), Shape("Malmö"));
+        Assert.Equal(Shape("Kiruna"), Shape("Malmö"));
+
+        // An own order, color and icon, and one kind at a time with the same looks.
+        StilMapKind[] kinds = [new("Shop") { Color = "teal", Icon = StilIcons.Star }, new("Office") { Shape = StilMapShape.Cross }];
+        cut = Render(@<StilMap Area="StilMapArea.Sweden" Places="Places" Kinds="kinds" ShownKind="Office" />);
+        Assert.Equal(["Office"], cut.FindAll(".stil-map-legend li").Select(li => li.TextContent.Trim()));
+        Assert.Equal(["Stockholm", "Berlin"], cut.FindAll(".stil-map-list-name").Select(n => n.TextContent));
+        Assert.Contains("--_bg: var(--stil-map-2)", Pin(cut, "Stockholm").GetAttribute("style"));
+
+        cut = Render(@<StilMap Area="StilMapArea.Sweden" Places="Places" Kinds="kinds" />);
+        Assert.Equal(["Shop", "Office"], cut.FindAll(".stil-map-legend li").Select(li => li.TextContent.Trim()));
+        Assert.Contains("--_bg: teal", Pin(cut, "Malmö").GetAttribute("style"));
+        Assert.NotNull(Pin(cut, "Malmö").QuerySelector(".stil-icon"));
+    }
+
+    [Fact]
+    public void APinAndTheListOpenTheSameCard()
+    {
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" Places="Places" />);
+        Assert.Empty(cut.FindAll(".stil-map-card"));
+
+        Pin(cut, "Stockholm").Click();
+        Assert.Equal("Stockholm", cut.Find(".stil-map-card-title").TextContent);
+        Assert.Equal(["Office", "Storgatan 1"], cut.FindAll(".stil-map-card .stil-map-detail").Select(d => d.TextContent));
+        Assert.Equal("true", Row(cut, "Stockholm").GetAttribute("aria-pressed"));
+
+        Row(cut, "Malmö").Click();
+        Assert.Equal("Malmö", cut.Find(".stil-map-card-title").TextContent);
+        Assert.Equal("Malmö", cut.FindAll(".stil-map-pin[aria-pressed=true]").Single().GetAttribute("data-stil-map-name"));
+
+        // A pin stays chosen when it is clicked again, and the list and the button close the card.
+        Pin(cut, "Malmö").Click();
+        Assert.Single(cut.FindAll(".stil-map-card"));
+        Row(cut, "Malmö").Click();
+        Assert.Empty(cut.FindAll(".stil-map-card"));
+        Row(cut, "Berlin").Click();
+        cut.Find(".stil-map-card > .stil-close").Click();
+        Assert.Empty(cut.FindAll(".stil-map-card, [aria-pressed=true]"));
+    }
+
+    [Fact]
+    public void TheAppBindsTheChoiceAndFillsTheCard()
+    {
+        string? selected = "Malmö";
+        var clicked = new List<string>();
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" Places="Places" @bind-SelectedPlace="selected" OnPlaceClick="p => clicked.Add(p.Name)">
+                <PlaceTemplate><a href="@($"/map/{context.Key}")">Street map</a></PlaceTemplate>
+            </StilMap>);
+        Assert.Equal("/map/Malmö", cut.Find(".stil-map-card a").GetAttribute("href"));
+
+        Pin(cut, "Kiruna").Click();
+        Assert.Equal("Kiruna", selected);
+        cut.Find(".stil-map-card > .stil-close").Click();
+        Assert.Null(selected);
+        Assert.Equal(["Kiruna"], clicked);
+    }
+
+    [Fact]
+    public void ANewRenderKeepsTheUsersChoice()
+    {
+        var cut = Render<StilMap>(p => p.Add(m => m.Area, StilMapArea.Sweden).Add(m => m.Places, Places));
+        Pin(cut, "Kiruna").Click();
+
+        cut.Render(p => p.Add(m => m.Title, "New"));
+        Assert.Equal("Kiruna", cut.Find(".stil-map-card-title").TextContent);
+        cut.Render(p => p.Add(m => m.SelectedPlace, "Malmö"));
+        Assert.Equal("Malmö", cut.Find(".stil-map-card-title").TextContent);
+    }
+
+    [Fact]
+    public void PlacesWithTheSameKeyCanBothBeChosen()
+    {
+        StilMapPlace[] places = [new("Shop", 59.3, 18), new("Shop", 57.7, 12), new("Other", 63, 15) { Key = "7" }];
+        string? selected = null;
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" Places="places" @bind-SelectedPlace="selected" />);
+
+        cut.FindAll(".stil-map-list button")[1].Click();
+        Assert.Equal("Shop#2", selected);
+        Assert.Single(cut.FindAll(".stil-map-pin[aria-pressed=true]"));
+        cut.FindAll(".stil-map-list button")[2].Click();
+        Assert.Equal("7", selected);
+    }
+
+    [Fact]
+    public void WithoutTheListThePlacesAreStillListedForScreenReaders()
+    {
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" Places="Places" ShowPlaceList="false" />);
+
+        Assert.Empty(cut.FindAll(".stil-map-list"));
+        Assert.Equal("Stockholm: Office. Storgatan 1", cut.Find("ul.stil-visually-hidden li").TextContent);
+        Assert.Equal(4, cut.FindAll("ul.stil-visually-hidden li").Count);
+    }
+
+    [Fact]
+    public void BubblesHaveAnAreaByTheirValue()
+    {
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" Places="Places" PlaceStyle="StilMapPlaceStyle.Bubbles" BubbleSize="60" />);
+
+        // Four times the value is twice the width. The largest is first, so it lies under the others.
+        Assert.Equal(["Malmö", "Kiruna", "Stockholm"], cut.FindAll(".stil-map-bubble").Select(b => b.GetAttribute("data-stil-map-name")));
+        Assert.Contains("--_size: 60px", Pin(cut, "Malmö").GetAttribute("style"));
+        Assert.Contains("--_size: 30px", Pin(cut, "Kiruna").GetAttribute("style"));
+        Assert.Contains("--_size: 18px", Pin(cut, "Stockholm").GetAttribute("style"));
+        Assert.Equal(["Office", "Shop", "4", "20", "40"], cut.FindAll(".stil-map-legend li").Select(li => li.TextContent.Trim()));
+        // Bubbles may lie on each other, so the script makes no clusters of them.
+        Assert.False(cut.Find(".stil-map-clusters").HasAttribute("data-stil-map-cluster"));
+    }
+
+    [Fact]
+    public void ZoomIsForPlacesOrWhenAskedFor()
+    {
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" />);
+        Assert.Empty(cut.FindAll("[data-stil-map-zoom], [data-stil-map-zoomable]"));
+
+        cut = Render(@<StilMap Area="StilMapArea.Sweden" Places="Places" />);
+        Assert.Equal(["in", "out", "all"], cut.FindAll("[data-stil-map-zoom]").Select(b => b.GetAttribute("data-stil-map-zoom")));
+        Assert.Equal("Zoom in", cut.Find("[data-stil-map-zoom=in]").GetAttribute("aria-label"));
+        Assert.True(cut.Find("stil-map").HasAttribute("data-stil-map-zoomable"));
+        Assert.Empty(Render(@<StilMap Area="StilMapArea.Sweden" Places="Places" AllowZoom="false" />).FindAll("[data-stil-map-zoom]"));
+
+        // The chosen region has a button too, and more labels fit.
+        string? selected = null;
+        var without = Render(@<StilMap Area="StilMapArea.Nordics" Labels="StilMapLabels.Names" />).FindAll(".stil-map-label").Count;
+        cut = Render(@<StilMap Area="StilMapArea.Nordics" AllowZoom="true" Labels="StilMapLabels.Names" @bind-SelectedRegion="selected" />);
+        Assert.Single(cut.FindAll("[data-stil-map-zoom=region]"));
+        Assert.True(cut.FindAll(".stil-map-label").Count > without);
+        Assert.Contains(cut.FindAll(".stil-map-label-zoomed"), l => l.TextContent == "Oslo");
+    }
+
+    [Fact]
+    public void AMapWithNoPlacesYetIsStillAMapOfPlaces()
+    {
+        var cut = Render(@<StilMap Area="StilMapArea.Sweden" Places="[]" ShowPlaceNames="true" />);
+        Assert.Empty(cut.FindAll(".stil-map-pin, .stil-map-list, .stil-map-legend"));
+        Assert.Single(cut.FindAll(".stil-map-clusters"));
+        Assert.Equal("Places on the map: 0.", cut.Find(".stil-map-body > .stil-visually-hidden").TextContent);
+
+        cut = Render(@<StilMap Area="StilMapArea.Sweden" Places="Places" ShowPlaceNames="true" />);
+        Assert.Equal(3, cut.FindAll(".stil-map-pin-name").Count);
+    }
+}

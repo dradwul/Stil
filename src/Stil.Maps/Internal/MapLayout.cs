@@ -13,8 +13,16 @@ internal sealed record DrawnRegion(string Id, string Path, FlatPoint Label, doub
 /// An area's shapes, projected and scaled to a viewBox that starts at 0. <paramref name="Context"/>
 /// is the path of the land around the regions, or empty.
 /// </summary>
-internal sealed record MapLayout(double Width, double Height, IReadOnlyList<DrawnRegion> Regions, string Context)
+internal sealed record MapLayout(double Width, double Height, IReadOnlyList<DrawnRegion> Regions, string Context, Func<MapPoint, FlatPoint> Project)
 {
+    /// <summary>Where a place is in the drawing, or null when it is outside the map (or is no place on earth).</summary>
+    public FlatPoint? Place(double latitude, double longitude)
+    {
+        if (!(Math.Abs(latitude) <= 90 && Math.Abs(longitude) <= 180)) return null;
+        var point = Project(new MapPoint(longitude, latitude));
+        return point.X >= 0 && point.X <= Width && point.Y >= 0 && point.Y <= Height ? point : null;
+    }
+
     /// <summary>The longest side of the viewBox. Whole numbers are then a fraction of a pixel, so the paths need no decimals.</summary>
     private const double Size = 4000;
 
@@ -51,7 +59,7 @@ internal sealed record MapLayout(double Width, double Height, IReadOnlyList<Draw
             drawn.Add(new DrawnRegion(region.Id, PathOf(polygons), label, labelWidth, labelHeight));
         }
 
-        return new MapLayout(width, height, drawn, PathOf([.. (context ?? []).SelectMany(Draw)]));
+        return new MapLayout(width, height, drawn, PathOf([.. (context ?? []).SelectMany(Draw)]), Place);
     }
 
     private static double Area(IReadOnlyList<FlatPoint> ring)

@@ -5,8 +5,8 @@ without a map service: the world, its countries and the regions of the Nordic
 countries. The shapes ship in the package, so a map needs no key, no account
 and no request to another service.
 
-> **Status:** in development, planned for `1.6`. Regions with values work;
-> points, bubbles and zoom come next. See Phase 24 in the
+> **Status:** in development, planned for `1.6`. Regions, places and
+> zoom work; your own shapes (GeoJSON) come next. See Phase 24 in the
 > [roadmap](https://github.com/dradwul/Stil/blob/main/ROADMAP.md).
 
 ## Use
@@ -38,6 +38,34 @@ category instead of by value, `Scale` and `Midpoint` give two colors around a
 midpoint, and `Limits` sets your own steps. The map has a legend, a tooltip,
 arrow keys between the regions, and the same data as a table for those who
 cannot see the colors.
+
+### Places
+
+```razor
+<StilMap Area="StilMapArea.Nordics" Places="_places" Title="Find us">
+    <PlaceTemplate>
+        <span>@context.Description</span>
+    </PlaceTemplate>
+</StilMap>
+
+@code {
+    private readonly StilMapPlace[] _places =
+    [
+        new("Stockholm", 59.33, 18.07) { Kind = "Shop", Description = "Storgatan 1" },
+        new("Oslo", 59.91, 10.75) { Kind = "Office", Description = "Storgata 40" },
+    ];
+}
+```
+
+Each kind of place has its own color and shape. A chosen pin opens a card
+with your content, a list next to the map chooses the same places, and pins
+close together are one with their number until the map is zoomed in.
+`PlaceStyle="StilMapPlaceStyle.Bubbles"` draws circles by `Value` instead.
+
+A map with places can be zoomed, with buttons, the keys `+`, `-` and `0`,
+Ctrl and the mouse wheel, or two fingers; `AllowZoom` turns that on or off.
+The script for it ships in the package, and Blazor loads it by itself.
+Choosing a place needs an interactive render mode.
 
 ## The regions
 

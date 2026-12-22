@@ -105,7 +105,15 @@
     "NoData": "Ei tietoja",
     "RegionsFormat": "Kartta, {0} aluetta.",
     "DataFormat": "Kartta, {0} aluetta, joista {1} sisältää tietoja.",
-    "RangeFormat": "Suurin {0} ({1}), pienin {2} ({3})."
+    "RangeFormat": "Suurin {0} ({1}), pienin {2} ({3}).",
+    "Places": "Paikat",
+    "PlacesFormat": "{0} paikkaa",
+    "PlacesSummaryFormat": "Paikkoja kartalla: {0}.",
+    "Zoom": "Zoomaus",
+    "ZoomIn": "Lähennä",
+    "ZoomOut": "Loitonna",
+    "ZoomToRegion": "Lähennä valittuun alueeseen",
+    "WholeMap": "Koko kartta"
   },
   "Code": {
     "Invalid": "Koodia ei voi näyttää."

@@ -99,6 +99,13 @@ internal sealed class MapScale
         return Clean(RoundSizes.First(s => s * power >= size * (1 - 1e-9)) * power);
     }
 
+    /// <summary>The nearest round number that is not higher, for a positive value.</summary>
+    public static double RoundDown(double value)
+    {
+        var power = Math.Pow(10, Math.Floor(Math.Log10(value)));
+        return Clean(RoundSizes.Last(s => s == RoundSizes[0] || s * power <= value * (1 + 1e-9)) * power);
+    }
+
     /// <summary>Without the rounding errors of binary fractions, so 0.30000000000000004 is 0.3.</summary>
     private static double Clean(double value) => double.Parse(value.ToString("G12", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
 }

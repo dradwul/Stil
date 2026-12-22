@@ -1,10 +1,11 @@
 @namespace Stil.Maps
 @inherits StilComponentBase
 
-@* A map with regions colored by a value or a category. It is SVG drawn on the server. stil.js shows
-   the name and value of the region under the pointer or with the focus, and moves the focus with
-   the arrow keys; it owns the regions' tabindex after the first render. *@
-<figure @attributes="AdditionalAttributes" class="@Classes("stil-map", Selectable || OnRegionClick.HasDelegate ? "stil-map-interactive" : null)">
+@* A map with regions colored by a value or a category, and places as pins or bubbles. The regions are
+   SVG drawn on the server, and the labels and places are HTML on top of it, by percent.
+   Stil.Maps.lib.module.js has the script of <stil-map>: the tooltip, the arrow keys, the zoom and
+   the clusters. It owns the tabindex of regions and pins after the first render, and which pins are hidden. *@
+<figure @attributes="AdditionalAttributes" class="@Classes("stil-map", RegionsClickable ? "stil-map-interactive" : null)">
     @if (HasTitle || !string.IsNullOrWhiteSpace(Description))
     {
         <figcaption class="stil-map-header">
@@ -20,10 +21,13 @@
     }
     <div class="stil-map-body" style="@BodyStyle">
         <span id="@DescriptionId" class="stil-visually-hidden">@(string.IsNullOrWhiteSpace(Summary) ? BuildSummary() : Summary)</span>
+        <div class="stil-map-main">
+        <stil-map @key="_layout" class="stil-map-view" data-stil-map-zoomable="@CanZoom">
         <div class="stil-map-stage">
-            <svg class="stil-map-svg" viewBox="0 0 @N(_layout.Width) @N(_layout.Height)" role="@(Selectable ? "listbox" : "group")"
-                 aria-labelledby="@(HasTitle ? TitleId : null)" aria-label="@(HasTitle ? null : Localize(null, "Map.Map"))"
-                 aria-describedby="@DescriptionId">
+            <svg class="stil-map-svg" viewBox="0 0 @N(_layout.Width) @N(_layout.Height)" role="@(!RegionsReadable ? null : Selectable ? "listbox" : "group")"
+                 aria-labelledby="@(HasTitle && RegionsReadable ? TitleId : null)" aria-label="@(HasTitle || !RegionsReadable ? null : Localize(null, "Map.Map"))"
+                 aria-describedby="@(RegionsReadable ? DescriptionId : null)" aria-hidden="@(RegionsReadable ? null : "true")">
+                <g class="stil-map-drawing">
                 @if (_layout.Context.Length > 0)
                 {
                     <path class="stil-map-land" d="@_layout.Context" aria-hidden="true"></path>
@@ -32,21 +36,123 @@
                 {
                     <path @key="shape.Id" class="@(color is null ? "stil-map-region stil-map-region-empty" : "stil-map-region")"
                           d="@shape.Path" style="@(color is null ? null : $"fill: {color}")"
-                          role="@(Selectable ? "option" : OnRegionClick.HasDelegate ? "button" : "img")" aria-label="@LabelOf(region)"
+                          role="@(!RegionsReadable ? null : Selectable ? "option" : OnRegionClick.HasDelegate ? "button" : "img")"
+                          aria-label="@(RegionsReadable ? LabelOf(region) : null)"
                           aria-selected="@(Selectable ? (IsSelected(shape.Id) ? "true" : "false") : null)"
-                          tabindex="@(shape.Id == _tabStop ? 0 : -1)" data-stil-map-at="@($"{N(shape.Label.X)} {N(shape.Label.Y)}")"
+                          tabindex="@(!RegionsReadable ? null : shape.Id == _tabStop ? "0" : "-1")" data-stil-map-at="@(RegionsReadable ? $"{S(shape.Label.X, _layout.Width)} {S(shape.Label.Y, _layout.Height)}" : null)"
                           @attributes="ClickOf(region)"></path>
                 }
                 <path class="stil-map-selected" d="@SelectedPath" aria-hidden="true"></path>
                 <path class="stil-map-focus" aria-hidden="true"></path>
+                </g>
             </svg>
-            @foreach (var (shape, text, hidden) in _labels)
+            @if (_labels.Count > 0)
             {
-                <span @key="shape.Id" class="@hidden" aria-hidden="true"
-                      style="left: @Share(shape.Label.X, _layout.Width); top: @Share(shape.Label.Y, _layout.Height)">@text</span>
+                <div class="stil-map-labels" aria-hidden="true">
+                    @foreach (var (shape, text, size, width) in _labels)
+                    {
+                        <span @key="shape.Id" class="@size" style="@Position(shape.Label)" data-stil-map-min="@width">@text</span>
+                    }
+                </div>
             }
-            @* stil.js writes here. *@
+            @if (Places is not null)
+            {
+                <div class="stil-map-pins" role="group" aria-label="@Localize(PlacesText, "Map.Places")" aria-describedby="@(RegionsReadable ? null : DescriptionId)">
+                    @foreach (var (pin, index) in _pins.Where(p => p.At is not null).OrderByDescending(p => p.Size).Select((p, i) => (p, i)))
+                    {
+                        var key = pin.Key;
+                        <button @key="key" type="button" class="@(pin.Size is null ? "stil-map-pin" : "stil-map-pin stil-map-bubble")" style="@StyleOf(pin)"
+                                aria-label="@LabelOf(pin)" aria-pressed="@(key == _selectedPlace ? "true" : "false")" tabindex="@(index == 0 ? 0 : -1)"
+                                data-stil-map-at="@($"{S(pin.At!.Value.X, _layout.Width)} {S(pin.At.Value.Y, _layout.Height)}")" data-stil-map-name="@pin.Place.Name"
+                                @onclick="() => ChoosePlaceAsync(key)">
+                            @if (pin.Size is null)
+                            {
+                                <svg viewBox="0 0 24 32" aria-hidden="true"><path class="stil-map-pin-body" d="M12 31.5C9 25.5 1 19.5 1 12a11 11 0 0 1 22 0c0 7.5-8 13.5-11 19.5z"></path></svg>
+                            }
+                            @if (pin.Size is null || _kinds.Count > 0)
+                            {
+                                @Glyph(pin.Kind)
+                            }
+                            @if (ShowPlaceNames)
+                            {
+                                <span class="stil-map-pin-name">@pin.Place.Name</span>
+                            }
+                        </button>
+                    }
+                    @* The script draws the clusters here. *@
+                    <div class="stil-map-clusters" data-stil-map-cluster="@(PlaceStyle == StilMapPlaceStyle.Pins ? Localize(null, "Map.PlacesFormat") : null)"></div>
+                </div>
+            }
+            @* The script writes here. *@
             <div class="stil-map-tip" aria-hidden="true"></div>
+        </div>
+        @if (Places is not null)
+        {
+            <div class="stil-map-card-slot" aria-live="polite">
+                @if (_pins.Find(p => p.Key == _selectedPlace) is { } chosen)
+                {
+                    <div @key="chosen.Key" class="stil-map-card">
+                        <button type="button" class="stil-close" aria-label="@Localize(null, "Common.Close")" @onclick="() => ChoosePlaceAsync(null)"></button>
+                        <strong class="stil-map-card-title">@chosen.Place.Name</strong>
+                        @if (PlaceTemplate is not null)
+                        {
+                            @PlaceTemplate(chosen.Place)
+                        }
+                        else
+                        {
+                            @Details(chosen)
+                        }
+                    </div>
+                }
+            </div>
+        }
+        @if (CanZoom)
+        {
+            <div class="stil-map-zoom" role="group" aria-label="@Localize(null, "Map.Zoom")">
+                <button type="button" data-stil-map-zoom="in" aria-label="@Localize(null, "Map.ZoomIn")" title="@Localize(null, "Map.ZoomIn")"><StilIcon Name="@StilIcons.Plus" /></button>
+                <button type="button" data-stil-map-zoom="out" aria-label="@Localize(null, "Map.ZoomOut")" title="@Localize(null, "Map.ZoomOut")"><StilIcon Name="@StilIcons.Minus" /></button>
+                @if (Selectable)
+                {
+                    <button type="button" data-stil-map-zoom="region" aria-label="@Localize(null, "Map.ZoomToRegion")" title="@Localize(null, "Map.ZoomToRegion")">
+                        <svg class="stil-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path></svg>
+                    </button>
+                }
+                <button type="button" data-stil-map-zoom="all" aria-label="@Localize(null, "Map.WholeMap")" title="@Localize(null, "Map.WholeMap")">
+                    <svg class="stil-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"></path></svg>
+                </button>
+            </div>
+        }
+        </stil-map>
+        @if (_pins.Count > 0)
+        {
+            @if (ShowPlaceList)
+            {
+                <ul class="stil-map-list" aria-label="@Localize(PlacesText, "Map.Places")">
+                    @foreach (var pin in _pins)
+                    {
+                        var key = pin.Key;
+                        <li @key="key">
+                            <button type="button" aria-pressed="@(key == _selectedPlace ? "true" : "false")" @onclick="() => ChoosePlaceAsync(key == _selectedPlace ? null : key)">
+                                @if (_kinds.Count > 0)
+                                {
+                                    @Mark(pin.Kind)
+                                }
+                                <span class="stil-map-list-text"><span class="stil-map-list-name">@pin.Place.Name</span>@Details(pin)</span>
+                            </button>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <ul class="stil-visually-hidden">
+                    @foreach (var pin in _pins)
+                    {
+                        <li @key="pin.Key">@LabelOf(pin)@(string.IsNullOrWhiteSpace(pin.Place.Description) ? null : $". {pin.Place.Description}")</li>
+                    }
+                </ul>
+            }
+        }
         </div>
         @if (ShowLegend && _legend.Count > 0)
         {
@@ -62,6 +168,19 @@
                     }
                 </ul>
             </div>
+        }
+        @if (ShowLegend && _pins.Count > 0 && (_kinds.Count > 0 || _bubbles.Count > 0))
+        {
+            <ul class="stil-map-legend stil-map-legend-items">
+                @foreach (var kind in _kinds)
+                {
+                    <li>@Mark(kind)@kind.Name</li>
+                }
+                @foreach (var (size, text) in _bubbles)
+                {
+                    <li><span class="stil-map-legend-bubble" style="--_size: @(N(size))px" aria-hidden="true"></span>@text</li>
+                }
+            </ul>
         }
     </div>
     @if (_table.Count > 0)
@@ -81,6 +200,45 @@
 </figure>
 
 @code {
+    // The shapes of StilMapShape, in the head of a pin: a circle around 12, 12.
+    private static readonly string[] Shapes =
+    [
+        "M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9z",
+        "M8 8h8v8H8z",
+        "M12 6.5l5.5 9.5h-11z",
+        "M12 6l6 6l-6 6l-6-6z",
+        "M12 5l2 4.6 5 .5-3.8 3.3 1.2 4.9-4.4-2.6-4.4 2.6 1.2-4.9L5 10.1l5-.5z",
+        "M10 6.5h4V10h3.5v4H14v3.5h-4V14H6.5v-4H10z"
+    ];
+
+    private static RenderFragment Glyph(StilMapKind? kind) =>
+        @<span class="stil-map-glyph" aria-hidden="true">
+            @if (kind?.Icon is { } icon)
+            {
+                <StilIcon Name="@icon" />
+            }
+            else
+            {
+                <svg viewBox="0 0 24 24"><path d="@Shapes[(int)(kind?.Shape ?? StilMapShape.Circle)]"></path></svg>
+            }
+        </span>;
+
+    // A kind in the list and the legend: the head of its pin.
+    private static RenderFragment Mark(StilMapKind? kind) =>
+        @<span class="stil-map-mark" style="@(kind?.Color is { } color ? $"--_bg: {color}" : null)" aria-hidden="true">@Glyph(kind)</span>;
+
+    private RenderFragment Details(MapPin pin) =>
+        @<text>
+            @if (DataOf(pin) is { Length: > 0 } data)
+            {
+                <span class="stil-map-detail">@data</span>
+            }
+            @if (!string.IsNullOrWhiteSpace(pin.Place.Description))
+            {
+                <span class="stil-map-detail">@pin.Place.Description</span>
+            }
+        </text>;
+
     private RenderFragment Table =>
         @<div class="stil-table-responsive">
             <table class="stil-table stil-table-compact">

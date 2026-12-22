@@ -7,8 +7,9 @@ namespace Stil.Maps;
 
 /// <summary>
 /// A map with regions colored by a value (a choropleth) or a category, without a map service: the
-/// shapes ship in the package. The map is SVG that renders on the server, with a legend, labels, a
-/// tooltip, a table with the same data, and arrow keys between the regions.
+/// shapes ship in the package. It can also show places by latitude and longitude, as pins with a
+/// card and a list, or as bubbles by value. The map is SVG that renders on the server, with a legend,
+/// labels, a tooltip, zoom, a table with the same data, and arrow keys between regions and places.
 /// </summary>
 public partial class StilMap
 {
@@ -23,7 +24,12 @@ public partial class StilMap
     private readonly string _id = $"stil-map-id-{Interlocked.Increment(ref _nextId)}";
     private MapLayout _layout = StilMapArea.World.Layout;
     private List<(DrawnRegion Shape, StilMapRegion Region, string? Color)> _regions = [];
-    private List<(DrawnRegion Shape, string Text, string Class)> _labels = [];
+    private List<(DrawnRegion Shape, string Text, string Class, int MinWidth)> _labels = [];
+    private List<MapPin> _pins = [];
+    private List<StilMapKind> _kinds = [];
+    private List<(double Size, string Text)> _bubbles = [];
+    private string? _selectedPlace;
+    private string? _givenPlace;
     private List<(string? Color, string Text)> _legend = [];
     private List<StilMapRegion> _table = [];
     private string? _tabStop;
@@ -158,6 +164,73 @@ public partial class StilMap
     [Parameter]
     public string? NoDataText { get; set; }
 
+    /// <summary>
+    /// Places to show on the map, such as offices and shops, by latitude and longitude. A map with
+    /// places and no values is a background, so its regions have no names or tab stop.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<StilMapPlace>? Places { get; set; }
+
+    /// <summary>
+    /// How the kinds of places look, in the order of the legend. Kinds that are not here come after
+    /// them, by name. The default is a color and a shape for each kind, in order.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<StilMapKind>? Kinds { get; set; }
+
+    /// <summary>Shows only the places of one kind. The kinds keep their colors and shapes. The default is all.</summary>
+    [Parameter]
+    public string? ShownKind { get; set; }
+
+    /// <summary>Draws the places as pins, which is the default, or as bubbles by their value.</summary>
+    [Parameter]
+    public StilMapPlaceStyle PlaceStyle { get; set; }
+
+    /// <summary>The diameter in pixels of the bubble with the highest value.</summary>
+    [Parameter]
+    public int BubbleSize { get; set; } = 56;
+
+    /// <summary>Writes the places' names under their pins, where there is room.</summary>
+    [Parameter]
+    public bool ShowPlaceNames { get; set; }
+
+    /// <summary>
+    /// Shows a list of the places next to the map, or under it where it is narrow. Choosing in the list
+    /// chooses on the map. Without it the places are still listed for screen readers. The default is true.
+    /// </summary>
+    [Parameter]
+    public bool ShowPlaceList { get; set; } = true;
+
+    /// <summary>The key of the chosen place, which has its card open. Without a binding the map keeps track itself.</summary>
+    [Parameter]
+    public string? SelectedPlace { get; set; }
+
+    /// <summary>Raised when the user chooses a place, or closes its card (<c>null</c>).</summary>
+    [Parameter]
+    public EventCallback<string?> SelectedPlaceChanged { get; set; }
+
+    /// <summary>Raised when the user chooses a place on the map or in the list.</summary>
+    [Parameter]
+    public EventCallback<StilMapPlace> OnPlaceClick { get; set; }
+
+    /// <summary>
+    /// What the card of a chosen place says under its name, for example the opening hours and a link
+    /// to a street map. The default is the kind, the value and the description.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<StilMapPlace>? PlaceTemplate { get; set; }
+
+    /// <summary>What the places are called, as the accessible name of the pins and the list. The default is "Places".</summary>
+    [Parameter]
+    public string? PlacesText { get; set; }
+
+    /// <summary>
+    /// Lets the user zoom, with buttons, the keys + - and 0, Ctrl and the mouse wheel, or two fingers.
+    /// The default is true for a map with <see cref="Places"/> and false for other maps.
+    /// </summary>
+    [Parameter]
+    public bool? AllowZoom { get; set; }
+
     private bool HasTitle => !string.IsNullOrWhiteSpace(Title);
 
     private bool HasCategories => Categories is not null;
@@ -165,6 +238,13 @@ public partial class StilMap
     private bool HasData => Values is not null || HasCategories;
 
     private bool Selectable => SelectedRegionChanged.HasDelegate;
+
+    private bool RegionsClickable => Selectable || OnRegionClick.HasDelegate;
+
+    // Under places, regions that say nothing are only a background.
+    private bool RegionsReadable => HasData || RegionsClickable || Places is null;
+
+    private bool CanZoom => AllowZoom ?? Places is not null;
 
     private string? SelectedPath => _regions.Find(r => IsSelected(r.Shape.Id)).Shape?.Path;
 
@@ -177,7 +257,7 @@ public partial class StilMap
     {
         get
         {
-            var style = $"--_width: {N(Math.Max(80, Height) * _layout.Width / _layout.Height)}px; --_ratio: {N(_layout.Width)} / {N(_layout.Height)}";
+            var style = $"--_mwidth: {N(Math.Max(80, Height) * _layout.Width / _layout.Height)}px; --_mw: {N(_layout.Width)}; --_mh: {N(_layout.Height)}";
             return string.IsNullOrWhiteSpace(Color) ? style : $"{style}; --_map: {Color}";
         }
     }
@@ -239,6 +319,52 @@ public partial class StilMap
         {
             _tabStop = selected?.Id ?? regions.Select(r => r.Shape.Id).FirstOrDefault();
         }
+
+        SetPlaces();
+        // The app's choice, when it changed. Otherwise the user's stays.
+        if (SelectedPlace != _givenPlace) _selectedPlace = _givenPlace = SelectedPlace;
+    }
+
+    private void SetPlaces()
+    {
+        var places = Places ?? [];
+        var given = Kinds ?? [];
+        var names = given.Select(k => k.Name)
+            .Concat(places.Select(p => p.Kind).OfType<string>().Where(k => k.Length > 0).Order(StringComparer.Create(TextCulture, ignoreCase: true)))
+            .Distinct().ToList();
+        var kinds = names.Select((name, i) =>
+        {
+            var kind = given.FirstOrDefault(k => k.Name == name) ?? new StilMapKind(name);
+            return kind with
+            {
+                Color = kind.Color ?? (i < PaletteSize ? $"var(--stil-map-{i + 1})" : "var(--stil-color-border-strong)"),
+                Shape = kind.Shape ?? (StilMapShape)(i % Shapes.Length)
+            };
+        }).ToDictionary(k => k.Name);
+
+        var highest = places.Select(p => p.Value ?? 0).Where(double.IsFinite).DefaultIfEmpty().Max();
+        var smallest = kinds.Count > 0 ? 18 : 8;
+        // The area shows the value, so twice the value is not twice the width.
+        double SizeOf(double value) => Math.Max(smallest, highest > 0 && value > 0 ? Math.Sqrt(value / highest) * BubbleSize : 0);
+
+        var seen = new Dictionary<string, int>();
+        _pins = [];
+        foreach (var place in places)
+        {
+            var count = seen[place.Key] = seen.GetValueOrDefault(place.Key) + 1;
+            if (!string.IsNullOrEmpty(ShownKind) && place.Kind != ShownKind) continue;
+            _pins.Add(new MapPin(
+                count == 1 ? place.Key : $"{place.Key}#{count}",
+                place,
+                string.IsNullOrEmpty(place.Kind) ? null : kinds[place.Kind],
+                _layout.Place(place.Latitude, place.Longitude),
+                PlaceStyle == StilMapPlaceStyle.Bubbles ? SizeOf(place.Value is { } value && double.IsFinite(value) ? value : 0) : null));
+        }
+
+        _kinds = [.. names.Select(name => kinds[name]).Where(k => string.IsNullOrEmpty(ShownKind) || k.Name == ShownKind)];
+        _bubbles = PlaceStyle == StilMapPlaceStyle.Bubbles && highest > 0
+            ? [.. new[] { 0.1, 0.5, 1 }.Select(share => MapScale.RoundDown(highest * share)).Distinct().Select(value => (SizeOf(value), Text(value)))]
+            : [];
     }
 
     private MapScale ScaleOf(List<double> values)
@@ -266,7 +392,7 @@ public partial class StilMap
         return colors;
     }
 
-    private IEnumerable<(DrawnRegion Shape, string Text, string Class)> LabelsOf(IEnumerable<(DrawnRegion Shape, StilMapRegion Region)> regions)
+    private IEnumerable<(DrawnRegion Shape, string Text, string Class, int MinWidth)> LabelsOf(IEnumerable<(DrawnRegion Shape, StilMapRegion Region)> regions)
     {
         if (Labels == StilMapLabels.None) yield break;
 
@@ -277,14 +403,18 @@ public partial class StilMap
                 : region.Value is { } value ? Text(value) : null;
             if (string.IsNullOrEmpty(text)) continue;
 
-            // Does it fit when the map is 20, 30 and 50rem wide? See the container queries in stil-maps.css.
-            bool Fits(double width) =>
-                shape.LabelWidth / _layout.Width * width >= text.Length * 6.5 + 4 && shape.LabelHeight / _layout.Width * width >= 16;
-            if (!Fits(1200)) continue;
-            yield return (shape, text, Fits(320) ? "stil-map-label"
-                : Fits(480) ? "stil-map-label stil-map-label-m"
-                : Fits(800) ? "stil-map-label stil-map-label-l"
-                : "stil-map-label stil-map-label-xl");
+            // How wide the map must be for the label to fit its region. The script follows it, also
+            // when the map is zoomed; without the script, the container queries in stil-maps.css do.
+            var width = Math.Ceiling(_layout.Width * Math.Max((text.Length * 6.5 + 4) / shape.LabelWidth, 16 / shape.LabelHeight));
+            if (!(width <= (CanZoom ? 9600 : 1200))) continue;
+            yield return (shape, text, width switch
+            {
+                <= 320 => "stil-map-label",
+                <= 480 => "stil-map-label stil-map-label-m",
+                <= 800 => "stil-map-label stil-map-label-l",
+                <= 1200 => "stil-map-label stil-map-label-xl",
+                _ => "stil-map-label stil-map-label-zoomed"
+            }, (int)width);
         }
     }
 
@@ -292,7 +422,7 @@ public partial class StilMap
 
     // No handler without a listener, so a map that only shows data sends no clicks to the server.
     private Dictionary<string, object>? ClickOf(StilMapRegion region) =>
-        Selectable || OnRegionClick.HasDelegate
+        RegionsClickable
             ? new() { ["onclick"] = EventCallback.Factory.Create<MouseEventArgs>(this, () => ChooseAsync(region)) }
             : null;
 
@@ -306,6 +436,38 @@ public partial class StilMap
         await OnRegionClick.InvokeAsync(region);
     }
 
+    private async Task ChoosePlaceAsync(string? key)
+    {
+        if (key != _selectedPlace)
+        {
+            _selectedPlace = _givenPlace = SelectedPlace = key;
+            await SelectedPlaceChanged.InvokeAsync(key);
+        }
+        if (key is not null && _pins.Find(p => p.Key == key) is { } pin)
+        {
+            await OnPlaceClick.InvokeAsync(pin.Place);
+        }
+    }
+
+    /// <summary>What the tooltip and screen readers say about a place.</summary>
+    private string LabelOf(MapPin pin) => DataOf(pin) is { Length: > 0 } data ? $"{pin.Place.Name}: {data}" : pin.Place.Name;
+
+    /// <summary>A place's kind and value.</summary>
+    private string DataOf(MapPin pin)
+    {
+        string?[] parts = [pin.Kind?.Name, pin.Place.Value is { } value && double.IsFinite(value) ? Text(value) : null];
+        return string.Join(", ", parts.OfType<string>());
+    }
+
+    private string StyleOf(MapPin pin)
+    {
+        var style = Position(pin.At!.Value);
+        if (pin.Kind?.Color is { } color) style += $"; --_bg: {color}";
+        return pin.Size is { } size ? $"{style}; --_size: {N(size)}px" : style;
+    }
+
+    private string Position(FlatPoint at) => $"--_px: {S(at.X, _layout.Width)}; --_py: {S(at.Y, _layout.Height)}";
+
     /// <summary>What the tooltip and screen readers say about a region.</summary>
     private string LabelOf(StilMapRegion region)
     {
@@ -316,6 +478,12 @@ public partial class StilMap
     }
 
     private string BuildSummary()
+    {
+        var places = Places is null ? null : Phrase("Map.PlacesSummaryFormat", _pins.Count);
+        return string.Join(" ", new[] { RegionsReadable ? SummaryOfRegions() : null, places }.OfType<string>());
+    }
+
+    private string SummaryOfRegions()
     {
         if (_table.Count == 0) return Phrase("Map.RegionsFormat", _regions.Count);
 
@@ -342,5 +510,9 @@ public partial class StilMap
 
     private static string N(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
-    private static string Share(double part, double whole) => N(part / whole * 100) + "%";
+    // A share of the map's width or height, from 0 to 1.
+    private static string S(double part, double whole) => (part / whole).ToString("0.#####", CultureInfo.InvariantCulture);
+
+    /// <summary>A place as it is drawn. At is null outside the map, and Size is set for bubbles.</summary>
+    private sealed record MapPin(string Key, StilMapPlace Place, StilMapKind? Kind, FlatPoint? At, double? Size);
 }

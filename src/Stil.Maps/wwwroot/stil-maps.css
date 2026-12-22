@@ -72,15 +72,63 @@
         min-width: 0;
     }
 
-    /* The drawing: as wide as there is room for, until it is as high as Height. Labels and the
-       tooltip are HTML on top of it, so their text keeps its size. */
-    .stil-map-stage {
+    /* The map, and the list of places beside it or, where it is narrow, under it. */
+    .stil-map-main {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--stil-space-4);
+        min-width: 0;
+    }
+
+    /* As wide as there is room for, until the drawing is as high as Height. The script sets
+       --_mz (the zoom) and --_mx and --_my (what is at the upper left corner, from 0 to 1). */
+    .stil-map-view {
+        --_mx: 0;
+        --_my: 0;
+        --_mz: 1;
         container: stil-map / inline-size;
+        display: flex;
+        flex-direction: column;
         position: relative;
-        inline-size: min(100%, var(--_width, 100%));
-        aspect-ratio: var(--_ratio);
+        isolation: isolate;
+        flex: 999 1 min(100%, 24rem, var(--_mwidth));
+        max-inline-size: var(--_mwidth);
         margin-inline: auto;
+    }
+
+    /* Labels, places and the tooltip are HTML on top of the drawing, so they keep their size. */
+    .stil-map-stage {
+        position: relative;
+        aspect-ratio: var(--_mw) / var(--_mh);
         direction: ltr;
+    }
+
+    .stil-map-view[data-stil-map-zoomed] .stil-map-stage {
+        cursor: grab;
+    }
+
+    .stil-map-view[data-stil-map-dragging] .stil-map-stage * {
+        cursor: grabbing;
+    }
+
+    .stil-map-drawing {
+        transform:
+            translate(calc(var(--_mx) * var(--_mz) * var(--_mw) * -1px), calc(var(--_my) * var(--_mz) * var(--_mh) * -1px))
+            scale(var(--_mz));
+    }
+
+    /* --_px and --_py are the place, from 0 to 1. */
+    :is(.stil-map-label, .stil-map-pin, .stil-map-cluster) {
+        position: absolute;
+        left: calc((var(--_px) - var(--_mx)) * var(--_mz) * 100%);
+        top: calc((var(--_py) - var(--_my)) * var(--_mz) * 100%);
+    }
+
+    .stil-map-labels {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
     }
 
     .stil-map-svg {
@@ -115,7 +163,7 @@
         cursor: pointer;
     }
 
-    .stil-map-region:hover {
+    .stil-map-region[data-stil-map-at]:hover {
         fill-opacity: 0.8;
     }
 
@@ -136,7 +184,6 @@
     }
 
     .stil-map-label {
-        position: absolute;
         translate: -50% -50%;
         color: var(--stil-color-text);
         font-size: var(--stil-font-size-xs);
@@ -150,7 +197,16 @@
             0 0 3px var(--_surface), 0 0 4px var(--_surface);
     }
 
-    /* Labels show from the width where they fit their region. */
+    /* Labels show from the width where they fit their region. The script says so exactly. */
+    .stil-map-label-zoomed,
+    .stil-map-view:defined .stil-map-label:not([data-stil-map-fits]) {
+        display: none;
+    }
+
+    .stil-map-view:defined .stil-map-label[data-stil-map-fits] {
+        display: block;
+    }
+
     @container stil-map (width < 30rem) {
         .stil-map-label-m { display: none; }
     }
@@ -163,9 +219,332 @@
         .stil-map-label-xl { display: none; }
     }
 
+    /* Places. --_bg is the color of the kind, and --_fg (from stil.css) is readable on it. */
+    :is(.stil-map-pin, .stil-map-mark, .stil-map-legend-bubble) {
+        --_bg: var(--_map);
+        --_contrast: initial;
+    }
+
+    .stil-map-pin {
+        z-index: 1;
+        width: 1.625rem;
+        height: 2.1875rem;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--_fg);
+        font: inherit;
+        translate: calc(-50% + var(--_dx, 0px)) calc(-100% + var(--_dy, 0px));
+        cursor: pointer;
+    }
+
+    :is(.stil-map-pin, .stil-map-cluster)[hidden] {
+        display: none;
+    }
+
+    .stil-map-pin > svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+    }
+
+    .stil-map-pin-body {
+        fill: var(--_bg);
+        stroke: var(--_surface);
+        stroke-width: 1.5;
+    }
+
+    .stil-map-glyph {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        aspect-ratio: 1;
+        color: var(--_fg);
+        font-size: 0.875rem;
+    }
+
+    .stil-map-glyph > svg:not(.stil-icon) {
+        width: 100%;
+        fill: currentColor;
+    }
+
+    .stil-map-pin > .stil-map-glyph {
+        position: absolute;
+        inset: 0 0 auto;
+    }
+
+    .stil-map-pin:hover {
+        z-index: 2;
+    }
+
+    /* The chosen pin is larger, from its point. */
+    .stil-map-pin[aria-pressed="true"] {
+        z-index: 3;
+        scale: 1.3;
+        transform-origin: 50% 100%;
+    }
+
+    .stil-map-pin[aria-pressed="true"] .stil-map-pin-body {
+        stroke: var(--stil-color-text);
+    }
+
+    .stil-map-pin:focus-visible,
+    .stil-map-cluster:focus-visible,
+    .stil-map-zoom button:focus-visible,
+    .stil-map-list button:focus-visible {
+        outline: var(--stil-focus-ring-width) solid var(--_accent);
+        outline-offset: var(--stil-focus-ring-offset);
+        border-radius: var(--stil-radius-sm);
+    }
+
+    .stil-map-bubble {
+        width: var(--_size);
+        height: var(--_size);
+        border: 1px solid var(--_bg);
+        border-radius: 50%;
+        background-color: color-mix(in srgb, var(--_bg) 55%, transparent);
+        translate: -50% -50%;
+    }
+
+    .stil-map-bubble:focus-visible,
+    .stil-map-cluster:focus-visible {
+        border-radius: 50%;
+    }
+
+    .stil-map-bubble[aria-pressed="true"] {
+        scale: 1;
+        border: 2px solid var(--stil-color-text);
+    }
+
+    .stil-map-bubble > .stil-map-glyph {
+        inset: 0;
+        width: 1.125rem;
+        margin: auto;
+        color: var(--stil-color-text);
+        font-size: 0.75rem;
+    }
+
+    .stil-map-pin-name {
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        width: max-content;
+        max-width: 9rem;
+        overflow: hidden;
+        color: var(--stil-color-text);
+        font-size: var(--stil-font-size-xs);
+        font-weight: var(--stil-font-weight-bold);
+        line-height: 1.3;
+        text-overflow: ellipsis;
+        text-shadow:
+            0 0 2px var(--_surface), 0 0 2px var(--_surface), 0 0 3px var(--_surface),
+            0 0 3px var(--_surface), 0 0 4px var(--_surface);
+        translate: -50% 0;
+        white-space: nowrap;
+    }
+
+    .stil-map-pin[data-stil-map-crowded] > .stil-map-pin-name {
+        visibility: hidden;
+    }
+
+    /* Pins close together, with their number. */
+    .stil-map-cluster {
+        z-index: 2;
+        min-width: 2rem;
+        height: 2rem;
+        padding: 0 var(--stil-space-1);
+        border: 2px solid var(--_surface);
+        border-radius: 1rem;
+        background-color: var(--stil-color-text);
+        color: var(--stil-color-body-bg);
+        font: inherit;
+        font-size: var(--stil-font-size-sm);
+        font-weight: var(--stil-font-weight-bold);
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        translate: -50% calc(-50% + var(--_dy, 0px));
+        cursor: pointer;
+    }
+
+    /* The card of the chosen place: beside its pin (the script moves it), and on a narrow map under the map. */
+    .stil-map-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: var(--stil-space-1);
+        margin-block-start: var(--stil-space-3);
+        padding: var(--stil-space-3);
+        border: 1px solid var(--stil-color-border);
+        border-radius: var(--stil-radius-md);
+        background-color: var(--stil-color-surface);
+        color: var(--stil-color-text);
+        font-size: var(--stil-font-size-sm);
+    }
+
+    .stil-map-card-slot {
+        order: 2;
+    }
+
+    @container stil-map (width >= 30rem) {
+        .stil-map-view .stil-map-zoom {
+            position: absolute;
+            z-index: 3;
+            inset-block-start: 0;
+            inset-inline-end: 0;
+            flex-direction: column;
+            margin: 0;
+        }
+
+        .stil-map-card {
+            position: absolute;
+            z-index: 4;
+            top: 0;
+            left: 0;
+            width: max-content;
+            min-width: 12rem;
+            max-width: 18rem;
+            margin: 0;
+            box-shadow: var(--stil-shadow-md);
+        }
+    }
+
+    .stil-map-card > .stil-close {
+        position: absolute;
+        inset-block-start: var(--stil-space-2);
+        inset-inline-end: var(--stil-space-2);
+    }
+
+    .stil-map-card-title {
+        padding-inline-end: var(--stil-space-6);
+        font-size: var(--stil-font-size-md);
+    }
+
+    .stil-map-card > :last-child {
+        margin-block-end: 0;
+    }
+
+    .stil-map-detail {
+        display: block;
+        color: var(--stil-color-text-muted);
+        font-size: var(--stil-font-size-sm);
+    }
+
+    /* In the corner of the map. A narrow map has them in a row under it, where they cover no places. */
+    .stil-map-zoom {
+        order: 1;
+        display: flex;
+        align-self: flex-end;
+        margin-block-start: var(--stil-space-2);
+        overflow: clip;
+        overflow-clip-margin: 0.5rem;
+        border: 1px solid var(--stil-color-border);
+        border-radius: var(--stil-radius-md);
+        background-color: var(--stil-color-surface);
+    }
+
+    /* Without the script the buttons do nothing. */
+    .stil-map-view:not(:defined) .stil-map-zoom {
+        display: none;
+    }
+
+    .stil-map-zoom button {
+        display: grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        padding: 0;
+        border: 0;
+        border-radius: var(--stil-radius-sm);
+        background: none;
+        color: var(--stil-color-text);
+        font-size: var(--stil-font-size-md);
+        cursor: pointer;
+    }
+
+    .stil-map-zoom button:hover {
+        background-color: var(--stil-color-surface-muted);
+    }
+
+    .stil-map-zoom button[aria-disabled="true"] {
+        background: none;
+        color: var(--stil-color-text-muted);
+        opacity: 0.5;
+        cursor: default;
+    }
+
+    .stil-map-list {
+        flex: 1 1 14rem;
+        max-block-size: 24rem;
+        margin: 0;
+        padding: 0;
+        overflow-y: auto;
+        list-style: none;
+    }
+
+    .stil-map-list li + li {
+        border-block-start: 1px solid var(--stil-color-border);
+    }
+
+    .stil-map-list button {
+        display: flex;
+        gap: var(--stil-space-2);
+        width: 100%;
+        padding: var(--stil-space-2);
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: start;
+        cursor: pointer;
+    }
+
+    .stil-map-list button:hover {
+        background-color: var(--stil-color-surface-muted);
+    }
+
+    .stil-map-list button:focus-visible {
+        outline-offset: calc(-1 * var(--stil-focus-ring-width));
+    }
+
+    .stil-map-list button[aria-pressed="true"] {
+        background-color: var(--stil-color-surface-muted);
+        box-shadow: inset 3px 0 0 var(--_accent);
+    }
+
+    .stil-map-list-text {
+        min-width: 0;
+    }
+
+    .stil-map-list-name {
+        font-weight: var(--stil-font-weight-bold);
+    }
+
+    /* The head of a pin, in the list and the legend. */
+    .stil-map-mark {
+        flex: none;
+        width: 1.25rem;
+        height: 1.25rem;
+        border-radius: 50%;
+        background-color: var(--_bg);
+    }
+
+    .stil-map-mark .stil-map-glyph {
+        font-size: 0.75rem;
+    }
+
+    .stil-map-legend-bubble {
+        flex: none;
+        width: var(--_size);
+        height: var(--_size);
+        border: 1px solid var(--_bg);
+        border-radius: 50%;
+        background-color: color-mix(in srgb, var(--_bg) 55%, transparent);
+    }
+
     .stil-map-tip {
         position: absolute;
-        z-index: 1;
+        z-index: 5;
         top: 0;
         left: 0;
         display: none;
@@ -201,6 +580,12 @@
         padding: 0;
         list-style: none;
         font-variant-numeric: tabular-nums;
+    }
+
+    /* The list of kinds is a legend by itself. */
+    .stil-map-legend.stil-map-legend-items {
+        flex-direction: row;
+        align-items: center;
     }
 
     .stil-map-legend-items li {
@@ -273,7 +658,9 @@
     /* Windows high contrast: keep the colors, which the legend explains, and draw text and lines in system colors. */
     @media (forced-colors: active) {
         .stil-map-svg,
-        .stil-map-key {
+        .stil-map-key,
+        .stil-map-mark,
+        .stil-map-pin {
             forced-color-adjust: none;
         }
 
@@ -293,6 +680,11 @@
             forced-color-adjust: none;
             color: CanvasText;
             text-shadow: 0 0 2px Canvas, 0 0 3px Canvas, 0 0 4px Canvas;
+        }
+
+        .stil-map-list button[aria-pressed="true"] {
+            outline: 2px solid Highlight;
+            outline-offset: -2px;
         }
 
         .stil-map-tip {

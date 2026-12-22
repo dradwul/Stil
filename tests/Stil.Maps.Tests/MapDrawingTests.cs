@@ -202,6 +202,8 @@ public class MapDrawingTests
         static List<int> Numbers(string text) => [.. Regex.Matches(text, @"-?\d+").Select(m => int.Parse(m.Value))];
     }
 
+    internal static bool Contains(string path, FlatPoint at) => Crossings(path, at) % 2 == 1;
+
     private static int Crossings(string path, FlatPoint at) => path.Split('z', StringSplitOptions.RemoveEmptyEntries).Sum(ring =>
     {
         var points = Points(ring + "z");

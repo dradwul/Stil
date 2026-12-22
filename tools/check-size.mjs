@@ -17,7 +17,8 @@ const budgets = [
     // The weather icons and components (the weather detour).
     ['src/Stil.Css/dist/stil-weather.min.css', 3],
     ['src/Stil.Charts/wwwroot/stil-charts.css', 4.5],
-    ['src/Stil.Maps/wwwroot/stil-maps.css', 2.5],
+    ['src/Stil.Maps/wwwroot/stil-maps.css', 5],
+    ['src/Stil.Maps/wwwroot/Stil.Maps.lib.module.js', 8],
     // The map data, which a WebAssembly app downloads as part of Stil.Maps.
     ['src/Stil.Maps/Data/world.json', 38],
     ['src/Stil.Maps/Data/countries.json', 110],
