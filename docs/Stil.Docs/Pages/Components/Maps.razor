@@ -62,6 +62,38 @@
     </p>
 </DocExample>
 
+<h2 id="places">Find us: offices and shops</h2>
+<DocExample Type="typeof(FindUs)">
+    <p>
+        <code>Places</code> puts pins on the map by latitude and longitude. Each <code>Kind</code> has its own color and
+        shape, which <code>Kinds</code> can change, also to an icon, and <code>ShownKind</code> shows one kind at a time.
+        A chosen pin opens a card with what you write in <code>PlaceTemplate</code>, and the list chooses the same places.
+        Pins close together are one with their number: click it to zoom in on them.
+    </p>
+    <p>
+        Stil does not look up addresses. Store the latitude and longitude with each place; a street map shows them when
+        you point at the place. The card can link to a street map, so nothing reaches another service before a visitor
+        clicks.
+    </p>
+</DocExample>
+
+<h2 id="bubbles">Bubbles</h2>
+<DocExample Type="typeof(Bubbles)">
+    <p>
+        <code>PlaceStyle="StilMapPlaceStyle.Bubbles"</code> draws a circle at each place, with an area by its
+        <code>Value</code>. <code>ShowPlaceNames</code> writes the names where there is room, also under pins.
+    </p>
+</DocExample>
+
+<h2 id="zoom">Zoom</h2>
+<p>
+    A map with places can be zoomed, and <code>AllowZoom="true"</code> does the same for a map with regions. There are
+    buttons, the keys <kbd>+</kbd>, <kbd>-</kbd> and <kbd>0</kbd>, and two fingers on a touch screen. The mouse wheel zooms
+    with <kbd>Ctrl</kbd> held down, so the page still scrolls without it, and a zoomed map is moved by dragging. The zoom
+    runs in the browser, without a call to the server, so it also works on a static page. Choosing a place there
+    needs an interactive render mode.
+</p>
+
 <h2 id="areas">Areas and keys</h2>
 <div class="stil-table-responsive">
     <table class="stil-table">
@@ -88,7 +120,8 @@
 <h2 id="accessibility">Accessibility</h2>
 <ul>
     <li>Color is never the only way to read a value: every map has the same data as a table, under "Show as table". With <code>ShowTable="false"</code> it is still there for screen readers.</li>
-    <li>The map is one stop for the Tab key. The arrow keys move to the nearest region in that direction, and Home and End to the first and the last.</li>
+    <li>The map is one stop for the Tab key. The arrow keys move to the nearest region in that direction, and Home and End to the first and the last. Pins are another stop, with the same keys.</li>
+    <li>The list has every place, also those in a cluster or outside the map. With <code>ShowPlaceList="false"</code> it is still there for screen readers. Escape closes a card and goes back to its pin.</li>
     <li>Each region is named with its value, and the map has a summary with the highest and the lowest. Set <code>Title</code>, which names the map.</li>
 </ul>
 
@@ -96,13 +129,40 @@
 <p>
     Values use the theme's primary color. <code>--stil-map-color</code> sets another one, <code>--stil-map-low</code> and
     <code>--stil-map-high</code> are the two colors of a diverging scale, and <code>--stil-map-1</code> to
-    <code>--stil-map-6</code> are the categories' colors. <code>--stil-map-border</code> is the color of the lines between
+    <code>--stil-map-6</code> are the colors of categories and kinds of places. <code>--stil-map-border</code> is the color of the lines between
     regions; set it to the page background when a map is not on a card.
 </p>
 <CodeBlock Code="@Tokens" Language="css" />
 
 <h2 id="api">API</h2>
 <ApiTable Type="typeof(StilMap)" />
+<h3 id="stil-map-place">StilMapPlace</h3>
+<div class="stil-table-responsive">
+    <table class="stil-table">
+        <thead><tr><th>Property</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+            <tr><td><code>Name</code></td><td><code>string</code></td><td>The place's name, in the tooltip, the list and the card. Given first: <code>new("Oslo", 59.91, 10.75)</code>.</td></tr>
+            <tr><td><code>Latitude, Longitude</code></td><td><code>double</code></td><td>Where it is, in degrees. South and west are negative.</td></tr>
+            <tr><td><code>Key</code></td><td><code>string</code></td><td>What identifies it in <code>SelectedPlace</code>. The default is the name.</td></tr>
+            <tr><td><code>Kind</code></td><td><code>string?</code></td><td>What kind of place it is, for the color and shape, and for <code>ShownKind</code>.</td></tr>
+            <tr><td><code>Value</code></td><td><code>double?</code></td><td>Sets the size of its bubble, and is shown in the list.</td></tr>
+            <tr><td><code>Description</code></td><td><code>string?</code></td><td>A line under the name, for example the address.</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<h3 id="stil-map-kind">StilMapKind</h3>
+<div class="stil-table-responsive">
+    <table class="stil-table">
+        <thead><tr><th>Property</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+            <tr><td><code>Name</code></td><td><code>string</code></td><td>The <code>Kind</code> it is for.</td></tr>
+            <tr><td><code>Color</code></td><td><code>string?</code></td><td>A CSS color. The default is <code>--stil-map-1</code> and on, in order.</td></tr>
+            <tr><td><code>Shape</code></td><td><code>StilMapShape?</code></td><td><code>Circle</code>, <code>Square</code>, <code>Triangle</code>, <code>Diamond</code>, <code>Star</code> or <code>Cross</code>. The default is these in order.</td></tr>
+            <tr><td><code>Icon</code></td><td><code>string?</code></td><td>The name of an <a href="components/icons">icon</a> to have instead of the shape.</td></tr>
+        </tbody>
+    </table>
+</div>
 
 @code {
     private const string Setup = """

@@ -1,0 +1,49 @@
+<div class="stil-stack">
+    <StilButtonGroup AriaLabel="What to show">
+        @foreach (var kind in new[] { "", "Office", "Shop", "Warehouse" })
+        {
+            <StilButton Size="StilSize.Small" Variant="StilVariant.Secondary" Outline="kind != _shown"
+                        aria-pressed="@(kind == _shown ? "true" : "false")" OnClick="() => _shown = kind">
+                @(kind.Length == 0 ? "All" : $"{kind}s")
+            </StilButton>
+        }
+    </StilButtonGroup>
+
+    <StilMap Area="StilMapArea.Nordics" Places="_places" ShownKind="@_shown" Title="Find us" PlacesText="Our places" @bind-SelectedPlace="_selected">
+        <PlaceTemplate>
+            @if (context is Branch branch)
+            {
+                <span>@branch.Description</span>
+                <span>Open @branch.Hours</span>
+                <a href="@StreetMap(branch)" target="_blank" rel="noopener">Show on a street map</a>
+            }
+        </PlaceTemplate>
+    </StilMap>
+</div>
+
+@code {
+    private string _shown = "";
+    private string? _selected = "Stockholm City";
+
+    // Derive from StilMapPlace for what your card shows. The addresses are made up.
+    private sealed record Branch(string Name, double Latitude, double Longitude, string Hours) : StilMapPlace(Name, Latitude, Longitude);
+
+    private static readonly Branch[] _places =
+    [
+        new("Stockholm City", 59.3326, 18.0649, "10–19") { Kind = "Shop", Description = "Storgatan 1, Stockholm" },
+        new("Södermalm", 59.3150, 18.0710, "10–18") { Kind = "Shop", Description = "Lillgatan 22, Stockholm" },
+        new("Head office", 59.3440, 18.0480, "8–17") { Kind = "Office", Description = "Parkvägen 8, Stockholm" },
+        new("Uppsala", 59.8586, 17.6389, "10–18") { Kind = "Shop", Description = "Torget 3, Uppsala" },
+        new("Gothenburg", 57.7089, 11.9746, "10–19") { Kind = "Shop", Description = "Hamngatan 14, Göteborg" },
+        new("Jönköping", 57.7826, 14.1618, "7–16") { Kind = "Warehouse", Description = "Industrivägen 5, Jönköping" },
+        new("Malmö", 55.6050, 13.0038, "10–18") { Kind = "Shop", Description = "Södra gatan 9, Malmö" },
+        new("Copenhagen", 55.6761, 12.5683, "9–17") { Kind = "Office", Description = "Havnegade 2, København" },
+        new("Oslo", 59.9139, 10.7522, "9–17") { Kind = "Office", Description = "Storgata 40, Oslo" },
+        new("Bergen", 60.3913, 5.3221, "10–17") { Kind = "Shop", Description = "Bryggegata 6, Bergen" },
+        new("Helsinki", 60.1699, 24.9384, "9–17") { Kind = "Office", Description = "Puistokatu 11, Helsinki" },
+        new("Oulu", 65.0121, 25.4651, "7–16") { Kind = "Warehouse", Description = "Teollisuustie 3, Oulu" },
+    ];
+
+    private static string StreetMap(StilMapPlace place) => FormattableString.Invariant(
+        $"https://www.openstreetmap.org/?mlat={place.Latitude}&mlon={place.Longitude}#map=16/{place.Latitude}/{place.Longitude}");
+}

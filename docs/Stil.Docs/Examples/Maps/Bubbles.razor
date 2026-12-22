@@ -1,0 +1,14 @@
+<StilMap Area="StilMapArea.Europe" Places="_orders" PlaceStyle="StilMapPlaceStyle.Bubbles" ShowPlaceNames
+         Title="Orders by city" Format="N0" PlacesText="Cities" />
+
+@code {
+    private static readonly StilMapPlace[] _orders =
+    [
+        new("London", 51.51, -0.13) { Value = 4200 }, new("Paris", 48.86, 2.35) { Value = 3100 },
+        new("Berlin", 52.52, 13.40) { Value = 2400 }, new("Stockholm", 59.33, 18.07) { Value = 1900 },
+        new("Madrid", 40.42, -3.70) { Value = 1500 }, new("Rome", 41.90, 12.50) { Value = 1100 },
+        new("Warsaw", 52.23, 21.01) { Value = 800 }, new("Amsterdam", 52.37, 4.90) { Value = 760 },
+        new("Oslo", 59.91, 10.75) { Value = 420 }, new("Lisbon", 38.72, -9.14) { Value = 300 },
+        new("Reykjavík", 64.15, -21.94) { Value = 90 },
+    ];
+}
