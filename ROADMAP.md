@@ -2968,11 +2968,19 @@ on any picture. A crop moves the marks, removes those outside, and is a step to
 undo. The marks are not shown while cropping, and the image cannot be turned
 there. `stil-drawing.js` is at 5.7 of its 6 KiB.
 
-### Phase 25.3: Keyboard and text alternatives
+### Phase 25.3: Keyboard and text alternatives ✅ Done
 
-- [ ] The shapes are also a list beside the canvas: choose one, move it
+- [x] The shapes are also a list beside the canvas: choose one, move it
   with the arrow keys, delete it, edit its text. A `Description` parameter
   holds the drawing's text alternative.
+
+Result: more than planned, since a list of marks helps nobody who cannot make
+one. "Add in the middle" places the chosen tool's shape without a pointer,
+Shift with the arrow keys resizes it, and buttons do the same with single
+clicks, for those who cannot drag. A screen reader hears the new place. The
+description is a parameter that the app saves, not a part of `StilDrawing`. The
+pad has the description but no list, since lines by hand need a pointer. Not
+tried with a real screen reader.
 
 ### Phase 25.4: Docs and release
 

@@ -24,6 +24,11 @@ version could contain breaking changes; they are marked **Breaking**.
   ellipses, texts, numbers, a pen and a highlighter. A mark can be chosen,
   moved, changed and deleted. The image can be cropped, and the marks follow.
   `ToImageAsync` gives the finished image. Also *experimental*.
+  The marks are also a list beside the image, so everything but the pen and
+  the highlighter works with the keyboard and with single clicks: add a mark,
+  choose it, move it with the arrow keys, resize it with Shift, delete it.
+- **Stil for Blazor**: `Description` on both, the text alternative of the
+  drawing. With `@bind-Description` the user writes it.
 - **Stil for Blazor**: `StilDrawing`, a drawing as data: `ToJson` and
   `FromJson` to save it and change it later, and `ToSvg`, which also works on
   the server. Its shapes (`StilDrawingStroke`, `StilDrawingArrow`,
