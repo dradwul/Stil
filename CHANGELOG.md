@@ -34,6 +34,11 @@ version could contain breaking changes; they are marked **Breaking**.
 - **Stil.Maps**: zoom, with buttons, the keys + - and 0, Ctrl and the mouse
   wheel, or two fingers. It runs in the browser, without calls to the server.
   The package has its own small script, which Blazor loads by itself.
+- **Stil.Maps**: your own regions (`StilMapArea.FromGeoJson`), such as sales
+  districts, municipalities or a floor plan, from the polygons in a GeoJSON
+  file, with the same features as the other maps. `tools/simplify-map.mjs`
+  makes a large file small enough for a page, and can join regions to
+  districts.
 - **Docs site**: a "Maps" page.
 
 ## [1.5.0] - 2026-12-21

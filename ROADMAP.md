@@ -2884,8 +2884,14 @@ choosing a place needs an interactive render mode.
 
 ### Phase 24.4: Your own map
 
-- [ ] An app's own GeoJSON (sales districts, municipalities, a floor plan)
+- [x] An app's own GeoJSON (sales districts, municipalities, a floor plan)
   with the same features, and docs on making one with the script.
+
+Result: `StilMapArea.FromGeoJson`, for longitude and latitude or a flat plan.
+The simplifying moved from `make-maps.mjs` to `tools/simplify-map.mjs`, one
+file that an app can take by itself; the maps in the package came out the
+same, byte for byte. The docs' example is Sweden's counties joined to four
+districts with it: 41 MB to 32 kB.
 
 ### Phase 24.5: Docs and release
 
