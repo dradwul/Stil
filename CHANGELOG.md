@@ -14,11 +14,21 @@ version could contain breaking changes; they are marked **Breaking**.
 ### Added
 
 - **Stil.Maps**: a new package, in development, for maps without a map
-  service. So far it holds the data: the shapes of the world's countries and
-  of the regions of Sweden, Norway, Denmark, Finland and Iceland, at two
-  levels of detail each, and their names in five languages. The shapes come
-  from Natural Earth, which is in the public domain. `tools/make-maps.mjs`
-  makes the files.
+  service. It holds the shapes of the world's countries and of the regions
+  of Sweden, Norway, Denmark, Finland and Iceland, at two levels of detail
+  each, and their names in five languages. The shapes come from Natural
+  Earth, which is in the public domain. `tools/make-maps.mjs` makes the
+  files.
+- **Stil.Maps**: `StilMap`, a map of the world, Europe, the Nordic countries
+  or one country (`Area`), with its regions colored by a value (`Values`) or
+  a category (`Categories`). Values go in steps with round limits, from
+  light to strong or in two colors around a midpoint, or between your own
+  `Limits`. It has a legend, labels where they fit, a tooltip, a selected
+  region (`@bind-SelectedRegion`), `OnRegionClick`, and the same data as a
+  table. The map is SVG drawn on the server, in the theme's colors.
+- **Stil CSS**: `stil.js` shows the tooltip of a map's regions and moves the
+  focus between them with the arrow keys, Home and End.
+- **Docs site**: a "Maps" page.
 
 ## [1.5.0] - 2026-12-21
 

@@ -2843,13 +2843,22 @@ in `release.yml`, so a patch release does not publish it unfinished.
 
 ### Phase 24.2: Regions with values
 
-- [ ] `StilMap`: a map (world, Europe, the Nordics or one country), values
+- [x] `StilMap`: a map (world, Europe, the Nordics or one country), values
   by region key, a color scale from the theme's tokens (sequential,
   diverging or categories), a legend, labels, tooltips, `OnRegionClick` and
   selection.
-- [ ] One tab stop, with the arrow keys between regions (as phase 21's
+- [x] One tab stop, with the arrow keys between regions (as phase 21's
   grid), each region named with its value, and a "Show as table" choice. A
   map alone is not accessible, so the table always exists.
+
+Result: the world is drawn in the Natural Earth projection, and Europe and
+the countries in an equal-area projection around their middle. Colors go in
+steps with round limits (five by default) and not in a smooth scale, since a
+step can be matched with the legend. A click selects the region and does not
+move the map, so zoom gets its own buttons in 24.3. The docs page "Maps" is
+there already, and grows until 24.5. `stil.js` is at 23.9 of 24 KiB: 24.3
+must start by moving the maps' script to a file of its own in `Stil.Maps`,
+or by raising the budget.
 
 ### Phase 24.3: Points, bubbles and zoom
 
@@ -2863,8 +2872,9 @@ in `release.yml`, so a patch release does not publish it unfinished.
   other, and the list has every place for the keyboard and a screen reader.
 - [ ] Pins close together become one with their number ("5"), and split as
   the map zooms in.
-- [ ] Zoom to a region with a click, buttons for in and out, and keys. The
-  mouse wheel zooms only with Ctrl, so the page still scrolls.
+- [ ] Zoom with buttons for in, out and the chosen region, and with keys (a
+  click chooses a region, 24.2). The mouse wheel zooms only with Ctrl, so
+  the page still scrolls.
 
 ### Phase 24.4: Your own map
 
