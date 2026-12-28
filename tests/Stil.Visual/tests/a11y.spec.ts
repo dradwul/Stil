@@ -48,6 +48,27 @@ const targets: Target[] = [
         },
     },
     {
+        name: 'demo survey, an answer the server refuses',
+        open: async (page, mode) => {
+            await openDemo(page, '/survey', mode);
+            const form = page.locator('main form').first();
+            await form.getByRole('radio').last().check({ force: true });
+            await form.locator('button[type=submit]').click();
+            await form.getByRole('textbox', { name: 'Order number' }).fill('42');
+            await form.locator('button[type=submit]').click();
+            await expect(form).toContainText('We have no order with that number.');
+        },
+    },
+    {
+        name: 'demo survey, a question being changed',
+        open: async (page, mode) => {
+            await openDemo(page, '/survey', mode);
+            await page.getByRole('tab', { name: 'Change the questions' }).click();
+            await page.locator('.stil-form-editor-field .stil-form-editor-toggle').first().click();
+            await expect(page.locator('.stil-form-editor').getByRole('textbox', { name: 'Label' }).first()).toBeVisible();
+        },
+    },
+    {
         name: 'demo orders, new order row being edited',
         open: async (page, mode) => {
             await openDemo(page, '/orders', mode);

@@ -1,0 +1,122 @@
+@page "/survey"
+@inject SurveyStore Store
+@inject IStilToastService Toasts
+
+<PageTitle>Survey · Stil for Blazor</PageTitle>
+
+<div class="stil-mb-4">
+    <h1 class="stil-mb-1">Delivery survey</h1>
+    <p class="stil-text-muted stil-mb-0">
+        The survey is data. The office changes its questions here, with no new version of the app, and the answers are
+        checked with the same rules on the page and on the server.
+    </p>
+</div>
+
+<StilTabs @bind-ActiveIndex="_tab" Label="The survey" KeepAlive>
+    <StilTab Title="Answer it">
+        <div class="stil-grid">
+            <div class="stil-col-lg-8">
+                <section class="stil-card">
+                    @if (_sent)
+                    {
+                        <StilAlert Variant="StilVariant.Success" Title="Thank you!">Your answer is saved. See it under Answers.</StilAlert>
+                        <StilButton class="stil-mt-4" Appearance="StilButtonAppearance.Outline" OnClick="StartOver">Answer again</StilButton>
+                    }
+                    else
+                    {
+                        <StilJsonForm @ref="_page" Form="Store.Survey" Answers="_answers" OnSubmit="SendAsync" SubmitText="Send the answer" />
+                    }
+                </section>
+            </div>
+        </div>
+    </StilTab>
+
+    <StilTab Title="Change the questions">
+        <StilFormEditor @bind-Form="_draft" FieldTypes="Types" style="--stil-form-editor-top: 6rem" />
+        <div class="stil-cluster stil-mt-5">
+            <StilButton OnClick="Publish">Publish the changes</StilButton>
+            <StilButton Variant="StilVariant.Secondary" Appearance="StilButtonAppearance.Outline" OnClick="Discard">Discard them</StilButton>
+        </div>
+    </StilTab>
+
+    <StilTab Title="@($"Answers ({Store.Answers.Count})")">
+        <div class="stil-stack">
+            @foreach (var answer in Store.Answers)
+            {
+                <section class="stil-card" @key="answer">
+                    <h2 class="stil-card-title">@answer.Time.ToString("g")</h2>
+                    <dl class="stil-mb-0">
+                        @foreach (var field in answer.Survey.GetFields().Where(field => answer.Answers.Values.ContainsKey(field.Key)))
+                        {
+                            <dt class="stil-fw-bold">@field.Label</dt>
+                            <dd>@Text(field, answer.Answers)</dd>
+                        }
+                    </dl>
+                </section>
+            }
+        </div>
+    </StilTab>
+</StilTabs>
+
+@code {
+    // The demo stores no files, so its surveys cannot ask for them.
+    private static readonly StilFormFieldType[] Types =
+        [.. Enum.GetValues<StilFormFieldType>().Except([StilFormFieldType.File, StilFormFieldType.Signature])];
+
+    private StilJsonForm? _page;
+    private StilFormAnswers _answers = new();
+    private StilFormData? _draft;
+    private bool _sent;
+    private int _tab;
+
+    private async Task SendAsync(StilFormSubmission submission)
+    {
+        var errors = Store.Receive(StilFormJson.SerializeAnswers(submission.Answers));
+        if (errors.Count > 0)
+        {
+            await _page!.ShowErrorsAsync(errors);
+            return;
+        }
+
+        _sent = true;
+    }
+
+    private void StartOver()
+    {
+        _sent = false;
+        _answers = new();
+    }
+
+    private void Publish()
+    {
+        if (Store.Publish(_draft!))
+        {
+            StartOver();
+            _tab = 0;
+            Toasts.Show("This is the survey that customers see now.", "Published", StilVariant.Success);
+        }
+        else
+        {
+            Toasts.Show("Fix what is listed above the preview first.", "Not published", StilVariant.Danger);
+        }
+    }
+
+    private void Discard() => _draft = Store.Survey.Clone();
+
+    protected override void OnInitialized() => Discard();
+
+    private static string Text(StilFormField field, StilFormAnswers answers) => field.Type switch
+    {
+        StilFormFieldType.Number => answers.GetNumber(field.Key)?.ToString("G29") ?? "",
+        StilFormFieldType.Rating => $"{answers.GetNumber(field.Key):0} of {field.Max ?? "5"}",
+        StilFormFieldType.Date => answers.GetDate(field.Key)?.ToString("d") ?? "",
+        StilFormFieldType.Time => answers.GetTime(field.Key)?.ToString("t") ?? "",
+        StilFormFieldType.Checkbox => answers.GetBool(field.Key) ? "Yes" : "No",
+        StilFormFieldType.Choice => Shown(field, answers.GetText(field.Key)),
+        StilFormFieldType.Choices => string.Join(", ", answers.GetList(field.Key).Select(value => Shown(field, value))),
+        _ => answers.GetText(field.Key) ?? "",
+    };
+
+    private static string Shown(StilFormField field, string? value) =>
+        field.Options.FirstOrDefault(option => option.Value == value)?.DisplayText ?? value ?? "";
+}
