@@ -244,6 +244,7 @@ public class StilFormModelTests
     [InlineData("""{ "key": "a", "type": "date", "min": "2026-12-31", "max": "2026-01-01" }""", StilFormIssueKind.InvalidLimit)]
     [InlineData("""{ "key": "a", "type": "text", "max": 2.5 }""", StilFormIssueKind.InvalidLimit)]
     [InlineData("""{ "key": "a", "type": "rating", "max": 0 }""", StilFormIssueKind.InvalidLimit)]
+    [InlineData("""{ "key": "a", "type": "rating", "max": 11 }""", StilFormIssueKind.InvalidLimit)]
     [InlineData("""{ "key": "a", "type": "file", "min": 2 }""", StilFormIssueKind.InvalidLimit)]
     [InlineData("""{ "key": "a", "type": "file", "maxFileSize": 0 }""", StilFormIssueKind.InvalidLimit)]
     [InlineData("""{ "key": "a", "pattern": "[a-z" }""", StilFormIssueKind.InvalidPattern)]

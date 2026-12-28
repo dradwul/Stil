@@ -273,6 +273,10 @@
     "List": "Valgte filer"
   },
   "Form": {
+    "Submit": "Send",
+    "Choose": "Velg…",
+    "RequiredNote": "Felt merket med * må fylles ut.",
+    "SavedFiles": "Lagrede filer",
     "Required": "Fyll ut feltet.",
     "RequiredChoice": "Velg et alternativ.",
     "RequiredChoices": "Velg minst ett alternativ.",

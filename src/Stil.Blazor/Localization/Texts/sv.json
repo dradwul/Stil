@@ -273,6 +273,10 @@
     "List": "Valda filer"
   },
   "Form": {
+    "Submit": "Skicka",
+    "Choose": "Välj…",
+    "RequiredNote": "Fält som är märkta med * måste fyllas i.",
+    "SavedFiles": "Sparade filer",
     "Required": "Fyll i fältet.",
     "RequiredChoice": "Välj ett alternativ.",
     "RequiredChoices": "Välj minst ett alternativ.",

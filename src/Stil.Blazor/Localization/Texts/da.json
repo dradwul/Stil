@@ -273,6 +273,10 @@
     "List": "Valgte filer"
   },
   "Form": {
+    "Submit": "Send",
+    "Choose": "Vælg…",
+    "RequiredNote": "Felter markeret med * skal udfyldes.",
+    "SavedFiles": "Gemte filer",
     "Required": "Udfyld feltet.",
     "RequiredChoice": "Vælg en mulighed.",
     "RequiredChoices": "Vælg mindst én mulighed.",

@@ -301,6 +301,39 @@ private async Task<StilDataGridResult<Order>> LoadOrders(StilDataGridRequest<Ord
   stays visible while scrolling. Rows should all have the same height
   (`ItemSize`, default 41 px).
 
+### Forms from JSON
+
+A form can be data: a `StilFormData`, from JSON or built in C#, with sections
+of fields, their rules, steps and `showWhen` conditions. `StilJsonForm` shows
+it, and `StilFormValidator` checks the answers on the server with the same
+rules. It needs an interactive render mode.
+
+```razor
+<StilJsonForm Form="form" OnSubmit="SendAsync" />
+
+@code {
+    private readonly StilFormData form = StilFormJson.Deserialize("""
+        { "title": "Report damage", "sections": [ { "fields": [
+          { "key": "title", "type": "text", "label": "What is damaged?", "required": true },
+          { "key": "kind", "type": "choice", "label": "Kind", "options": ["Dent", "Other"] },
+          { "key": "other", "type": "text", "label": "What kind?",
+            "showWhen": { "rules": [{ "field": "kind", "operator": "is", "value": "Other" }] } } ] } ] }
+        """);
+
+    private Task SendAsync(StilFormSubmission submission) =>
+        SaveAsync(StilFormJson.SerializeAnswers(submission.Answers));
+}
+```
+
+| Component | Parameters |
+| --- | --- |
+| `StilJsonForm` | `Form`, `@bind-Answers` (saved answers to start from, and each change), `OnSubmit` (a `StilFormSubmission`: the checked `Answers`, and `Files` by field key), `SubmitText`, `HeadingLevel` (2), `Disabled`. `ShowErrorsAsync` shows errors from the server at their fields. |
+
+The field types are `text`, `longText`, `email`, `number`, `date`, `time`,
+`choice`, `choices`, `checkbox`, `rating`, `file` and `signature`. In an API,
+`StilFormValidator.Validate(form, answers)` gives the errors, and the answers
+that belong to the form: save those, not the ones that came in.
+
 ### Filters and sorting
 
 A filter is data: a `StilFilter` holds rules and groups joined by AND or OR,
@@ -430,7 +463,7 @@ the same label, hint and error layout.
 | `StilAutocomplete<TItem>` | `TItem` | `Items` (searched in memory) or `Search` (`(text, cancellationToken) => Task<IEnumerable<TItem>>`), `ItemText`, `ItemTemplate`, `ItemKey`, `MinLength` (default 1 with Search, 0 with Items), `Debounce` (ms, default 250), `MaxResults` (default 50), `Placeholder`, `Size`, `NoResultsText`, `SearchingText` |
 | `StilMultiSelect<TItem>` | `IReadOnlyCollection<TItem>` | The same as `StilAutocomplete`, plus `RemoveLabelFormat`. The chosen options are chips; Backspace in the empty input removes the last one. |
 | `StilDateRangePicker<TValue>` | `@bind-Start`, `@bind-End` (`DateOnly`, `DateTime` or their nullables) | `Label` (a legend), `StartLabel`/`EndLabel`, `Min`/`Max`, `Hint`, `Size`, `RangeErrorText`. An end before the start is a validation error that blocks `OnValidSubmit`. |
-| `StilFileUpload` | `OnChange` (`IReadOnlyList<IBrowserFile>`) | `Multiple`, `Accept`, `MaxFileSize`, `MaxFiles`, `Icon`, `Text`, `ButtonText`, texts for errors. A drop zone around `InputFile`; rejected files are listed as errors. `Files` and `Clear()` are public. |
+| `StilFileUpload` | `OnChange` (`IReadOnlyList<IBrowserFile>`) | `Multiple`, `Accept`, `MaxFileSize`, `MaxFiles`, `Messages` (validation messages from the form), `Icon`, `Text`, `ButtonText`, texts for errors. A drop zone around `InputFile`; rejected files are listed as errors. `Files` and `Clear()` are public. |
 
 The pickers follow the WAI-ARIA combobox pattern: the input keeps focus, the
 arrow keys move the active option, Enter chooses it and Escape closes the

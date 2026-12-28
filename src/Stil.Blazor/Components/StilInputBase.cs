@@ -28,9 +28,13 @@ public abstract class StilInputBase<TValue> : ComponentBase, IDisposable
     [Inject]
     private IServiceProvider StilServices { get; set; } = default!;
 
+    // The language of the page or form around the field, for the built-in texts.
+    [CascadingParameter(Name = StilComponentBase.TextCultureCascade)]
+    private CultureInfo? CascadingTextCulture { get; set; }
+
     /// <summary><paramref name="text"/> when it is set, otherwise the localized built-in text for <paramref name="key"/>.</summary>
     protected string Localize(string? text, string key) =>
-        text ?? StilLocalizer.Get(_localizer ??= StilLocalizer.From(StilServices), key, CultureInfo.CurrentUICulture);
+        text ?? StilLocalizer.Get(_localizer ??= StilLocalizer.From(StilServices), key, CascadingTextCulture ?? CultureInfo.CurrentUICulture);
 
     /// <summary>The value of the field. Bind it with @bind-Value.</summary>
     [Parameter]

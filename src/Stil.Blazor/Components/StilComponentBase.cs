@@ -26,11 +26,14 @@ public abstract class StilComponentBase : ComponentBase
     /// <summary>The culture of the built-in texts: that of the surrounding <c>StilPage</c>'s language, or the current UI culture.</summary>
     protected virtual CultureInfo TextCulture => CascadingTextCulture ?? CultureInfo.CurrentUICulture;
 
+    /// <summary>The app's localizer, or Stil's own texts.</summary>
+    internal IStilLocalizer TextLocalizer => _localizer ??= StilLocalizer.From(StilServices);
+
     /// <summary>The component's classes followed by the consumer's <c>class</c> attribute.</summary>
     protected string Classes(params string?[] componentClasses) =>
         StilCssClasses.Merge(AdditionalAttributes, componentClasses);
 
     /// <summary><paramref name="text"/> when it is set, otherwise the localized built-in text for <paramref name="key"/>.</summary>
     protected internal string Localize(string? text, string key) =>
-        text ?? StilLocalizer.Get(_localizer ??= StilLocalizer.From(StilServices), key, TextCulture);
+        text ?? StilLocalizer.Get(TextLocalizer, key, TextCulture);
 }

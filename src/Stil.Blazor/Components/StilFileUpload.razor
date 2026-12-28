@@ -4,7 +4,7 @@
 @* A drop zone around Blazor's InputFile. The transparent file input covers the zone, so clicks,
    drops and the keyboard all reach the real input. Chosen files are listed with their size and a
    remove button; files that break Accept, MaxFileSize or MaxFiles are listed as errors. *@
-<StilField Label="@Label" Hint="@Hint" InputId="@InputId" Messages="@_rejections" Class="@FieldClass" Style="@FieldStyle">
+<StilField Label="@Label" Hint="@Hint" InputId="@InputId" Messages="@AllMessages" Class="@FieldClass" Style="@FieldStyle">
     <div class="stil-dropzone" data-dragover="@(_dragOver ? "true" : null)">
         <InputFile OnChange="HandleChange" @attributes="ControlAttributes" />
         @if (!string.IsNullOrWhiteSpace(Icon))
@@ -128,6 +128,15 @@
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
+    /// <summary>Validation messages from the form, such as "Add a file.", shown with the upload's own about files it did not take.</summary>
+    [Parameter]
+    public IReadOnlyList<string>? Messages { get; set; }
+
+    [CascadingParameter(Name = StilComponentBase.TextCultureCascade)]
+    private CultureInfo? CascadingTextCulture { get; set; }
+
+    private IReadOnlyList<string> AllMessages => Messages is { Count: > 0 } ? [.. _rejections, .. Messages] : _rejections;
+
     /// <summary>The accepted files, in the order they were added.</summary>
     public IReadOnlyList<IBrowserFile> Files => _files;
 
@@ -179,7 +188,7 @@
                 describedBy.Add($"{InputId}-hint");
             }
 
-            if (_rejections.Count > 0)
+            if (AllMessages.Count > 0)
             {
                 describedBy.Add($"{InputId}-error");
                 attributes["aria-invalid"] = "true";
@@ -306,5 +315,5 @@
     }
 
     private string Localize(string? text, string key) =>
-        text ?? StilLocalizer.Get(StilLocalizer.From(StilServices), key, System.Globalization.CultureInfo.CurrentUICulture);
+        text ?? StilLocalizer.Get(StilLocalizer.From(StilServices), key, CascadingTextCulture ?? CultureInfo.CurrentUICulture);
 }

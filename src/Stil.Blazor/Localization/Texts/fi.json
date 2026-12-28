@@ -273,6 +273,10 @@
     "List": "Valitut tiedostot"
   },
   "Form": {
+    "Submit": "Lähetä",
+    "Choose": "Valitse…",
+    "RequiredNote": "Tähdellä (*) merkityt kentät ovat pakollisia.",
+    "SavedFiles": "Tallennetut tiedostot",
     "Required": "Täytä kenttä.",
     "RequiredChoice": "Valitse vaihtoehto.",
     "RequiredChoices": "Valitse vähintään yksi vaihtoehto.",

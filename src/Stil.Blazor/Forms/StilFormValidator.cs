@@ -100,6 +100,7 @@ public sealed record StilFormResult(StilFormAnswers Answers, IReadOnlyList<StilF
 public static class StilFormValidator
 {
     private const int DefaultMaxRating = 5;
+    private const int HighestMaxRating = 10;
     private const int MostDecimals = 10;
 
     private static readonly EmailAddressAttribute Email = new();
@@ -169,7 +170,18 @@ public static class StilFormValidator
             throw new StilFormException(issues);
         }
 
-        var texts = new Texts(localizer ?? StilLocalizer.BuiltIn);
+        return Check(form, answers, localizer ?? StilLocalizer.BuiltIn, CultureInfo.CurrentUICulture).Result;
+    }
+
+    /// <summary>The result of a check, with the sections and fields that show for the answers.</summary>
+    internal sealed record Outcome(StilFormResult Result, IReadOnlySet<StilFormSection> Sections, IReadOnlySet<StilFormField> Fields);
+
+    /// <summary>Checks the answers to a form that is known to be right, with the messages in a culture's language.</summary>
+    internal static Outcome Check(StilFormData form, StilFormAnswers answers, IStilLocalizer localizer, CultureInfo culture)
+    {
+        var texts = new Texts(localizer, culture);
+        var shownSections = new HashSet<StilFormSection>(ReferenceEqualityComparer.Instance);
+        var shownFields = new HashSet<StilFormField>(ReferenceEqualityComparer.Instance);
         var fields = new Dictionary<string, StilFormField>(StringComparer.Ordinal);
         var values = new Dictionary<string, object>(StringComparer.Ordinal);
         var kept = new StilFormAnswers();
@@ -180,6 +192,11 @@ public static class StilFormValidator
         foreach (var section in form.Sections)
         {
             var sectionShows = StilFormCondition.Holds(section.ShowWhen, fields, values);
+            if (sectionShows)
+            {
+                shownSections.Add(section);
+            }
+
             foreach (var field in section.Fields)
             {
                 var shows = sectionShows && StilFormCondition.Holds(field.ShowWhen, fields, values);
@@ -189,6 +206,7 @@ public static class StilFormValidator
                     continue;
                 }
 
+                shownFields.Add(field);
                 var node = answers.Values[field.Key];
                 var value = Read(field, node);
                 if (value is null)
@@ -218,7 +236,7 @@ public static class StilFormValidator
             }
         }
 
-        return new StilFormResult(kept, errors);
+        return new Outcome(new StilFormResult(kept, errors), shownSections, shownFields);
 
         void Add(StilFormField field, StilFormErrorKind kind, string message) =>
             errors.Add(new StilFormError(field.Key, field.Label, kind, message));
@@ -295,6 +313,11 @@ public static class StilFormValidator
             if (field.Type is StilFormFieldType.Rating or StilFormFieldType.File && max is 0m)
             {
                 yield return Issue(StilFormIssueKind.InvalidLimit, "must have a highest value of 1 or more.");
+            }
+
+            if (field.Type == StilFormFieldType.Rating && max is > (decimal)HighestMaxRating)
+            {
+                yield return Issue(StilFormIssueKind.InvalidLimit, $"can have a highest score of {HighestMaxRating}, not {field.Max}.");
             }
 
             // One file is the most when no other limit is set.
@@ -381,8 +404,12 @@ public static class StilFormValidator
         }
     }
 
-    private static int HighestScore(StilFormField field) =>
-        field.Max is { } max && ParseLimit(field.Type, max) is decimal score ? (int)score : DefaultMaxRating;
+    internal static int HighestScore(StilFormField field) => MaxOr(field, DefaultMaxRating);
+
+    internal static int MostFiles(StilFormField field) => MaxOr(field, 1);
+
+    private static int MaxOr(StilFormField field, int other) =>
+        field.Max is { } max && ParseLimit(field.Type, max) is decimal count ? (int)count : other;
 
     // The first rule the answer breaks.
     private static (StilFormErrorKind Kind, string Message)? Broken(StilFormField field, object value, Texts texts)
@@ -444,11 +471,9 @@ public static class StilFormValidator
 
     private static bool IsEmail(string text) => Email.IsValid(text) && !text.Any(char.IsWhiteSpace);
 
-    private readonly struct Texts(IStilLocalizer localizer)
+    private sealed class Texts(IStilLocalizer localizer, CultureInfo culture)
     {
-        private readonly IStilLocalizer _localizer = localizer;
-
-        public string Get(string key) => StilLocalizer.Get(_localizer, key, CultureInfo.CurrentUICulture);
+        public string Get(string key) => StilLocalizer.Get(localizer, key, culture);
 
         public string Format(string key, params object[] values) => string.Format(CultureInfo.CurrentCulture, Get(key), values);
 

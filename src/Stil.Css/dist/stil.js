@@ -1806,6 +1806,11 @@ export function writeStorage(key, value) {
     }
 }
 
+// Focuses the first field with an error in a form (StilJsonForm), after the user tried to go on.
+export function focusInvalid(form) {
+    form?.querySelector(':is([aria-invalid="true"], [data-stil-invalid] :is(input, button)):not([hidden] *)')?.focus();
+}
+
 // Focuses the first field of the row or cell being edited in a data grid (StilDataGrid EditMode).
 export function focusEditor(table) {
     table?.querySelector('[data-stil-editor] :is(input, select, textarea)')?.focus();

@@ -1,4 +1,6 @@
 #nullable enable
+Stil.Blazor.Components.StilFileUpload.Messages.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Stil.Blazor.Components.StilFileUpload.Messages.set -> void
 Stil.Blazor.Components.StilFormAnswers
 Stil.Blazor.Components.StilFormAnswers.GetBool(string! key) -> bool
 Stil.Blazor.Components.StilFormAnswers.GetDate(string! key) -> System.DateOnly?
@@ -174,7 +176,33 @@ Stil.Blazor.Components.StilFormStep.Sections.init -> void
 Stil.Blazor.Components.StilFormStep.StilFormStep(string! Title, System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFormSection!>! Sections) -> void
 Stil.Blazor.Components.StilFormStep.Title.get -> string!
 Stil.Blazor.Components.StilFormStep.Title.init -> void
+Stil.Blazor.Components.StilFormSubmission
+Stil.Blazor.Components.StilFormSubmission.<Clone>$() -> Stil.Blazor.Components.StilFormSubmission!
+Stil.Blazor.Components.StilFormSubmission.Answers.get -> Stil.Blazor.Components.StilFormAnswers!
+Stil.Blazor.Components.StilFormSubmission.Answers.init -> void
+Stil.Blazor.Components.StilFormSubmission.Deconstruct(out Stil.Blazor.Components.StilFormAnswers! Answers, out System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<Microsoft.AspNetCore.Components.Forms.IBrowserFile!>!>! Files) -> void
+Stil.Blazor.Components.StilFormSubmission.Equals(Stil.Blazor.Components.StilFormSubmission? other) -> bool
+Stil.Blazor.Components.StilFormSubmission.Files.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<Microsoft.AspNetCore.Components.Forms.IBrowserFile!>!>!
+Stil.Blazor.Components.StilFormSubmission.Files.init -> void
+Stil.Blazor.Components.StilFormSubmission.StilFormSubmission(Stil.Blazor.Components.StilFormAnswers! Answers, System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<Microsoft.AspNetCore.Components.Forms.IBrowserFile!>!>! Files) -> void
 Stil.Blazor.Components.StilFormValidator
+Stil.Blazor.Components.StilJsonForm
+Stil.Blazor.Components.StilJsonForm.Answers.get -> Stil.Blazor.Components.StilFormAnswers?
+Stil.Blazor.Components.StilJsonForm.Answers.set -> void
+Stil.Blazor.Components.StilJsonForm.AnswersChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Stil.Blazor.Components.StilFormAnswers!>
+Stil.Blazor.Components.StilJsonForm.AnswersChanged.set -> void
+Stil.Blazor.Components.StilJsonForm.Disabled.get -> bool
+Stil.Blazor.Components.StilJsonForm.Disabled.set -> void
+Stil.Blazor.Components.StilJsonForm.Form.get -> Stil.Blazor.Components.StilFormData!
+Stil.Blazor.Components.StilJsonForm.Form.set -> void
+Stil.Blazor.Components.StilJsonForm.HeadingLevel.get -> int
+Stil.Blazor.Components.StilJsonForm.HeadingLevel.set -> void
+Stil.Blazor.Components.StilJsonForm.OnSubmit.get -> Microsoft.AspNetCore.Components.EventCallback<Stil.Blazor.Components.StilFormSubmission!>
+Stil.Blazor.Components.StilJsonForm.OnSubmit.set -> void
+Stil.Blazor.Components.StilJsonForm.ShowErrorsAsync(System.Collections.Generic.IEnumerable<Stil.Blazor.Components.StilFormError!>! errors) -> System.Threading.Tasks.Task!
+Stil.Blazor.Components.StilJsonForm.StilJsonForm() -> void
+Stil.Blazor.Components.StilJsonForm.SubmitText.get -> string?
+Stil.Blazor.Components.StilJsonForm.SubmitText.set -> void
 const Stil.Blazor.Components.StilFormJson.CurrentVersion = 1 -> int
 override Stil.Blazor.Components.StilFormError.Equals(object? obj) -> bool
 override Stil.Blazor.Components.StilFormError.GetHashCode() -> int
@@ -194,6 +222,12 @@ override Stil.Blazor.Components.StilFormResult.ToString() -> string!
 override Stil.Blazor.Components.StilFormStep.Equals(object? obj) -> bool
 override Stil.Blazor.Components.StilFormStep.GetHashCode() -> int
 override Stil.Blazor.Components.StilFormStep.ToString() -> string!
+override Stil.Blazor.Components.StilFormSubmission.Equals(object? obj) -> bool
+override Stil.Blazor.Components.StilFormSubmission.GetHashCode() -> int
+override Stil.Blazor.Components.StilFormSubmission.ToString() -> string!
+override Stil.Blazor.Components.StilJsonForm.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override Stil.Blazor.Components.StilJsonForm.OnParametersSet() -> void
+override Stil.Blazor.Components.StilJsonForm.TextCulture.get -> System.Globalization.CultureInfo!
 static Stil.Blazor.Components.StilFormError.operator !=(Stil.Blazor.Components.StilFormError? left, Stil.Blazor.Components.StilFormError? right) -> bool
 static Stil.Blazor.Components.StilFormError.operator ==(Stil.Blazor.Components.StilFormError? left, Stil.Blazor.Components.StilFormError? right) -> bool
 static Stil.Blazor.Components.StilFormFile.operator !=(Stil.Blazor.Components.StilFormFile? left, Stil.Blazor.Components.StilFormFile? right) -> bool
@@ -210,5 +244,8 @@ static Stil.Blazor.Components.StilFormResult.operator !=(Stil.Blazor.Components.
 static Stil.Blazor.Components.StilFormResult.operator ==(Stil.Blazor.Components.StilFormResult? left, Stil.Blazor.Components.StilFormResult? right) -> bool
 static Stil.Blazor.Components.StilFormStep.operator !=(Stil.Blazor.Components.StilFormStep? left, Stil.Blazor.Components.StilFormStep? right) -> bool
 static Stil.Blazor.Components.StilFormStep.operator ==(Stil.Blazor.Components.StilFormStep? left, Stil.Blazor.Components.StilFormStep? right) -> bool
+static Stil.Blazor.Components.StilFormSubmission.operator !=(Stil.Blazor.Components.StilFormSubmission? left, Stil.Blazor.Components.StilFormSubmission? right) -> bool
+static Stil.Blazor.Components.StilFormSubmission.operator ==(Stil.Blazor.Components.StilFormSubmission? left, Stil.Blazor.Components.StilFormSubmission? right) -> bool
 static Stil.Blazor.Components.StilFormValidator.Validate(Stil.Blazor.Components.StilFormData! form, Stil.Blazor.Components.StilFormAnswers! answers, Stil.Blazor.IStilLocalizer? localizer = null) -> Stil.Blazor.Components.StilFormResult!
 static Stil.Blazor.Components.StilFormValidator.ValidateForm(Stil.Blazor.Components.StilFormData! form) -> System.Collections.Generic.IReadOnlyList<Stil.Blazor.Components.StilFormIssue!>!
+~override Stil.Blazor.Components.StilJsonForm.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

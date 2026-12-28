@@ -85,7 +85,7 @@ public sealed class StilFormField
     /// <summary>
     /// The highest value, in the same form as <see cref="Min"/>: for text the most characters, for
     /// options and files the most of them (a file field takes one file when it is not set), and for
-    /// a rating the highest score (5 when it is not set).
+    /// a rating the highest score (5 when it is not set, and at most 10).
     /// </summary>
     public string? Max { get; set; }
 

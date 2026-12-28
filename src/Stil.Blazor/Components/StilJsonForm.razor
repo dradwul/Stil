@@ -1,0 +1,610 @@
+@using System.Globalization
+@inherits StilComponentBase
+@inject IJSRuntime JS
+
+@* A form described as data (StilFormData): its fields with Stil's inputs, the rules checked as the
+   user goes, fields and steps that show by the answers, and the answers as JSON. The app checks the
+   same answers again with StilFormValidator where they are received. It has its own steps rather
+   than a StilWizard, since a step can come and go. It needs an interactive render mode. *@
+<div @attributes="AdditionalAttributes" @ref="_root" class="@Classes("stil-json-form", HasSteps ? "stil-wizard" : null)" lang="@(Form.Language ?? Attribute("lang"))">
+    <CascadingValue Name="@TextCultureCascade" Value="TextCulture" IsFixed="false">
+        <EditForm EditContext="_context" OnSubmit="SubmitAsync" novalidate>
+            <div class="stil-stack stil-gap-5">
+                @if (!string.IsNullOrWhiteSpace(Form.Title))
+                {
+                    <StilHeading Level="HeadingLevel" id="@TitleId">@Form.Title</StilHeading>
+                }
+                @if (!string.IsNullOrWhiteSpace(Form.Description))
+                {
+                    <p>@Form.Description</p>
+                }
+                @if (_slots.Values.Any(slot => slot.Field.Required))
+                {
+                    <p class="stil-field-hint">@Localize(null, "Form.RequiredNote")</p>
+                }
+                @if (HasSteps)
+                {
+                    <StilStepper Steps="StepItems" Step="StepIndex" OnStepClick="GoToAsync" />
+                }
+                <div class="stil-wizard-panel" tabindex="@(HasSteps ? "-1" : null)" @ref="_panel">
+                    @foreach (var step in _steps)
+                    {
+                        @* A step that has been shown stays, hidden: the files chosen in it can only be read while its input is there. *@
+                        @if (ReferenceEquals(step, _current) || (_visited.Contains(step) && Shows(step)))
+                        {
+                            <div @key="step" hidden="@(!ReferenceEquals(step, _current))">
+                                <div class="stil-stack stil-gap-5">
+                                    @if (HasSteps)
+                                    {
+                                        <StilHeading Level="TopLevel" class="stil-wizard-title">@step.Title</StilHeading>
+                                    }
+                                    @foreach (var section in step.Sections.Where(Shows))
+                                    {
+                                        @Section(section, HasSteps ? TopLevel + 1 : TopLevel)
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+                @if (_otherErrors.Count > 0)
+                {
+                    <StilAlert Variant="StilVariant.Danger" role="alert">
+                        @foreach (var message in _otherErrors)
+                        {
+                            <div>@message</div>
+                        }
+                    </StilAlert>
+                }
+                <div class="stil-wizard-actions stil-mt-0">
+                    <div>
+                        @if (StepIndex > 0)
+                        {
+                            <StilButton Variant="StilVariant.Secondary" Appearance="StilButtonAppearance.Outline" Disabled="_submitting" OnClick="() => GoToAsync(StepIndex - 1)">
+                                <StilIcon Name="@StilIcons.ArrowLeft" /> @Localize(null, "Wizard.Back")
+                            </StilButton>
+                        }
+                    </div>
+                    @if (IsLastStep)
+                    {
+                        <StilButton Type="submit" Loading="_submitting" Disabled="@(Disabled || !_interactive)">@Localize(SubmitText, "Form.Submit")</StilButton>
+                    }
+                    else
+                    {
+                        <StilButton Type="submit" Disabled="@(!_interactive)">@Localize(null, "Wizard.Next") <StilIcon Name="@StilIcons.ArrowRight" /></StilButton>
+                    }
+                </div>
+            </div>
+        </EditForm>
+    </CascadingValue>
+</div>
+
+@code {
+    // More options than this are hard to scan as a list, so they become a field to search or open.
+    private const int MostRadios = 6;
+    private const int MostCheckboxes = 12;
+
+    private readonly string _id = StilIds.Next("json-form");
+    private readonly Dictionary<StilFormField, StilFormSlot> _slots = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<StilFormStep> _visited = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<string, string> _givenErrors = new(StringComparer.Ordinal);
+    private readonly List<string> _otherErrors = [];
+    private IReadOnlyList<StilFormStep> _steps = [];
+    private StilFormStep? _current;
+    private StilFormData? _form;
+    private StilFormAnswers _answers = new();
+    private StilFormValidator.Outcome? _outcome;
+    private EditContext _context = new(new object());
+    private ValidationMessageStore? _messages;
+    private CultureInfo? _culture;
+    private IJSObjectReference? _module;
+    private ElementReference _root;
+    private ElementReference _panel;
+    private bool _submitting;
+
+    // Before that, the browser itself would post the form and leave the page.
+    private bool _interactive;
+    private bool _focusPanel;
+    private bool _focusError;
+
+    /// <summary>
+    /// The form to show. A form with a mistake in it throws a <see cref="StilFormException"/>; check it
+    /// with <see cref="StilFormValidator.ValidateForm"/> when it is saved. Give a new object to show
+    /// a changed form.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public StilFormData Form { get; set; } = new();
+
+    /// <summary>The answers to start from, such as saved ones. The form changes them in place. Leave it out for an empty form.</summary>
+    [Parameter]
+    public StilFormAnswers? Answers { get; set; }
+
+    /// <summary>Raised after each change with the answers so far, not checked. Set by @bind-Answers, for example to save a draft.</summary>
+    [Parameter]
+    public EventCallback<StilFormAnswers> AnswersChanged { get; set; }
+
+    /// <summary>Raised when the user submits answers that break no rule, with the answers and the chosen files.</summary>
+    [Parameter]
+    public EventCallback<StilFormSubmission> OnSubmit { get; set; }
+
+    /// <summary>The submit button's text. The default is the localized "Send".</summary>
+    [Parameter]
+    public string? SubmitText { get; set; }
+
+    /// <summary>The heading level of the form's title. Steps and sections come under it. The default is 2.</summary>
+    [Parameter]
+    public int HeadingLevel { get; set; } = 2;
+
+    /// <summary>The fields cannot be changed and the form cannot be submitted. The user can still go between steps.</summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    protected override CultureInfo TextCulture => _culture ?? base.TextCulture;
+
+    private string TitleId => $"{_id}-title";
+
+    // The level of a step's heading, or of a section's in a form without steps.
+    private int TopLevel => string.IsNullOrWhiteSpace(Form.Title) ? HeadingLevel : HeadingLevel + 1;
+
+    private bool HasSteps => _form is not null && _form.Sections.Any(StilFormData.StartsStep);
+
+    private List<StilFormStep> ShownSteps => [.. _steps.Where(Shows)];
+
+    private int StepIndex => Math.Max(0, ShownSteps.FindIndex(step => ReferenceEquals(step, _current)));
+
+    private bool IsLastStep => StepIndex >= ShownSteps.Count - 1;
+
+    private IEnumerable<StilStepItem> StepItems =>
+        ShownSteps.Select(step => new StilStepItem(step.Title, null, HasError(step) ? StilStepState.Error : StilStepState.Auto));
+
+    private object? Attribute(string name) => AdditionalAttributes?.GetValueOrDefault(name);
+
+    /// <summary>
+    /// Shows errors from the server, such as those of <see cref="StilFormValidator.Validate"/> in an
+    /// API: at their fields, on the step of the first one. An error for a field that does not show is
+    /// listed above the button.
+    /// </summary>
+    public Task ShowErrorsAsync(IEnumerable<StilFormError> errors)
+    {
+        ArgumentNullException.ThrowIfNull(errors);
+        _givenErrors.Clear();
+        _otherErrors.Clear();
+        foreach (var error in errors)
+        {
+            if (_slots.Values.Any(slot => slot.Field.Key == error.Field && Shows(slot.Field)))
+            {
+                _givenErrors.TryAdd(error.Field, error.Message);
+            }
+            else
+            {
+                _otherErrors.Add(string.IsNullOrWhiteSpace(error.Label) ? error.Message : $"{error.Label}: {error.Message}");
+            }
+        }
+
+        return InvokeAsync(() =>
+        {
+            Check();
+            GoToFirstError();
+            StateHasChanged();
+        });
+    }
+
+    protected override void OnParametersSet()
+    {
+        ArgumentNullException.ThrowIfNull(Form);
+        if (ReferenceEquals(Form, _form) && (Answers is null || ReferenceEquals(Answers, _answers)))
+        {
+            return;
+        }
+
+        if (StilFormValidator.ValidateForm(Form) is { Count: > 0 } issues)
+        {
+            throw new StilFormException(issues);
+        }
+
+        _form = Form;
+        _answers = Answers ?? _answers;
+        _culture = CultureOf(Form.Language);
+        _steps = HasSteps ? Form.GetSteps() : [new StilFormStep("", Form.Sections)];
+        _slots.Clear();
+        _visited.Clear();
+        _givenErrors.Clear();
+        _otherErrors.Clear();
+        foreach (var field in Form.GetFields())
+        {
+            _slots.Add(field, new StilFormSlot(field, _answers, $"{_id}-{_slots.Count}"));
+        }
+
+        _context.OnFieldChanged -= OnFieldChanged;
+        _context = new EditContext(_answers);
+        _context.OnFieldChanged += OnFieldChanged;
+        _messages = new ValidationMessageStore(_context);
+        Check();
+        _current = _steps.FirstOrDefault(Shows) ?? _steps.FirstOrDefault();
+        if (_current is not null)
+        {
+            _visited.Add(_current);
+        }
+    }
+
+    private static CultureInfo? CultureOf(string? language)
+    {
+        try
+        {
+            return string.IsNullOrWhiteSpace(language) ? null : CultureInfo.GetCultureInfo(language);
+        }
+        catch (CultureNotFoundException)
+        {
+            return null;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _interactive = true;
+            StateHasChanged();
+        }
+
+        if (_focusError)
+        {
+            _focusError = _focusPanel = false;
+            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Stil/stil.js");
+            await _module.InvokeVoidAsync("focusInvalid", _root);
+        }
+        else if (_focusPanel)
+        {
+            _focusPanel = false;
+            await _panel.FocusAsync();
+        }
+    }
+
+    // ---- What shows, and what is wrong
+
+    private bool Shows(StilFormField field) => _outcome?.Fields.Contains(field) == true;
+
+    // A section whose fields are all hidden is hidden too; one that only has a text shows.
+    private bool Shows(StilFormSection section) =>
+        _outcome?.Sections.Contains(section) == true && (section.Fields.Count == 0 || section.Fields.Any(Shows));
+
+    private bool Shows(StilFormStep step) => step.Sections.Any(Shows);
+
+    private IReadOnlyList<string> MessagesOf(StilFormSlot slot) => [.. _context.GetValidationMessages(slot.Identifier)];
+
+    private IEnumerable<StilFormSlot> SlotsOf(StilFormStep step) =>
+        step.Sections.SelectMany(section => section.Fields).Where(Shows).Select(field => _slots[field]);
+
+    private bool HasError(StilFormStep step) => SlotsOf(step).Any(slot => MessagesOf(slot).Count > 0);
+
+    // Checks the answers, and shows what is wrong with the fields the user has been to.
+    private void Check()
+    {
+        _outcome = StilFormValidator.Check(Form, _answers, TextLocalizer, TextCulture);
+        _messages!.Clear();
+        foreach (var slot in _slots.Values)
+        {
+            var field = slot.Field;
+            if (!Shows(field))
+            {
+                // The input of a hidden field is gone, and its files with it.
+                if (slot.Files.Count > 0)
+                {
+                    slot.SetFiles(slot.SavedFiles, []);
+                }
+
+                continue;
+            }
+
+            var message = _givenErrors.GetValueOrDefault(field.Key);
+            if (slot.NotANumber)
+            {
+                message = Localize(null, "Form.InvalidNumber");
+            }
+            else if (slot.Touched)
+            {
+                message = _outcome.Result.Errors.FirstOrDefault(error => error.Field == field.Key)?.Message ?? message;
+            }
+
+            if (message is not null)
+            {
+                _messages.Add(slot.Identifier, message);
+            }
+        }
+
+        _context.NotifyValidationStateChanged();
+    }
+
+    private void OnFieldChanged(object? sender, FieldChangedEventArgs e)
+    {
+        if (e.FieldIdentifier.Model is StilFormSlot slot)
+        {
+            _ = InvokeAsync(() => ChangedAsync(slot));
+        }
+    }
+
+    private async Task ChangedAsync(StilFormSlot slot)
+    {
+        slot.Touched = true;
+        _givenErrors.Remove(slot.Field.Key);
+        Check();
+        StateHasChanged();
+        try
+        {
+            await AnswersChanged.InvokeAsync(_answers);
+        }
+        catch (Exception error)
+        {
+            await DispatchExceptionAsync(error);
+        }
+    }
+
+    private void Change(StilFormSlot slot) => _context.NotifyFieldChanged(slot.Identifier);
+
+    // ---- Steps and submit
+
+    // The submit button and Enter in a field: to the next step, or done on the last one.
+    private async Task SubmitAsync()
+    {
+        if (_submitting)
+        {
+            return;
+        }
+
+        if (!IsLastStep)
+        {
+            foreach (var slot in SlotsOf(_current!))
+            {
+                slot.Touched = true;
+            }
+
+            Check();
+            if (HasError(_current!))
+            {
+                _focusError = true;
+            }
+            else
+            {
+                await GoToAsync(StepIndex + 1);
+            }
+
+            return;
+        }
+
+        if (Disabled)
+        {
+            return;
+        }
+
+        _givenErrors.Clear();
+        _otherErrors.Clear();
+        foreach (var slot in _slots.Values)
+        {
+            slot.Touched = true;
+        }
+
+        Check();
+        if (GoToFirstError())
+        {
+            return;
+        }
+
+        _submitting = true;
+        try
+        {
+            var files = _slots.Values.Where(slot => slot.Files.Count > 0 && Shows(slot.Field)).ToDictionary(slot => slot.Field.Key, slot => slot.Files);
+            await OnSubmit.InvokeAsync(new StilFormSubmission(_outcome!.Result.Answers, files));
+        }
+        finally
+        {
+            _submitting = false;
+        }
+    }
+
+    private bool GoToFirstError()
+    {
+        if (ShownSteps.FirstOrDefault(HasError) is not { } step)
+        {
+            return false;
+        }
+
+        _current = step;
+        _visited.Add(step);
+        _focusError = true;
+        return true;
+    }
+
+    private Task GoToAsync(int index)
+    {
+        var steps = ShownSteps;
+        if (index >= 0 && index < steps.Count)
+        {
+            _current = steps[index];
+            _visited.Add(_current);
+            _focusPanel = true;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    // ---- Fields
+
+    private RenderFragment Section(StilFormSection section, int level)
+    {
+        var titleId = $"{_id}-section-{Form.Sections.IndexOf(section)}";
+        var titled = !string.IsNullOrWhiteSpace(section.Title);
+        return @<section @key="section" class="stil-stack stil-gap-4" aria-labelledby="@(titled ? titleId : null)">
+            @if (titled)
+            {
+                <StilHeading Level="@level" id="@titleId">@section.Title</StilHeading>
+            }
+            @if (!string.IsNullOrWhiteSpace(section.Description))
+            {
+                <p>@section.Description</p>
+            }
+            @foreach (var field in section.Fields.Where(Shows))
+            {
+                <div @key="field">@Input(_slots[field])</div>
+            }
+        </section>;
+    }
+
+    private static string LabelOf(StilFormField field) => field.Required ? $"{field.Label} *" : field.Label;
+
+    // A number with a minus sign needs the full keyboard on some phones.
+    private static string? InputMode(StilFormField field) =>
+        field.Min is null || field.Min.TrimStart().StartsWith('-') ? null : field.Decimals == 0 ? "numeric" : "decimal";
+
+    private RenderFragment Input(StilFormSlot slot)
+    {
+        var field = slot.Field;
+        var label = LabelOf(field);
+        switch (field.Type)
+        {
+            case StilFormFieldType.LongText:
+                return @<StilTextArea @bind-Value="slot.Text" Label="@label" Hint="@field.Help" Id="@slot.Id" Disabled="Disabled" Rows="4"
+                                      Placeholder="@field.Placeholder" name="@field.Key" required="@field.Required" />;
+
+            case StilFormFieldType.Email:
+                return @<StilTextBox @bind-Value="slot.Text" Label="@label" Hint="@field.Help" Id="@slot.Id" Disabled="Disabled" Type="email"
+                                     Placeholder="@field.Placeholder" name="@field.Key" required="@field.Required" autocomplete="email" />;
+
+            case StilFormFieldType.Number:
+                return @<StilTextBox @bind-Value="slot.Number" Label="@label" Hint="@field.Help" Id="@slot.Id" Disabled="Disabled"
+                                     Placeholder="@field.Placeholder" name="@field.Key" required="@field.Required" inputmode="@InputMode(field)" autocomplete="off" />;
+
+            case StilFormFieldType.Date:
+                return @<StilDatePicker @bind-Value="slot.Date" Label="@label" Hint="@field.Help" Id="@slot.Id" Disabled="Disabled"
+                                        Min="@field.Min" Max="@field.Max" name="@field.Key" required="@field.Required" />;
+
+            // The browser's own time field: it never holds a text that is not a time.
+            case StilFormFieldType.Time:
+                return @<StilDatePicker @bind-Value="slot.Time" Type="InputDateType.Time" Label="@label" Hint="@field.Help" Id="@slot.Id" Disabled="Disabled"
+                                        Min="@field.Min" Max="@field.Max" name="@field.Key" required="@field.Required" />;
+
+            // Radio buttons cannot be cleared, so a choice that may be left out is a list.
+            case StilFormFieldType.Choice when field.Required && field.Options.Count <= MostRadios:
+                return @<StilRadioGroup TValue="string" @bind-Value="slot.Text" Label="@label" Hint="@field.Help" Id="@slot.Id" Disabled="Disabled"
+                                        Items="field.Options.Select(option => option.Value)" ItemText="value => TextOf(field, value)" />;
+
+            case StilFormFieldType.Choice:
+                return @<StilSelect TValue="string" @bind-Value="slot.Text" Label="@label" Hint="@field.Help" Id="@slot.Id" Disabled="Disabled"
+                                    Items="field.Options.Select(option => option.Value)" ItemText="value => TextOf(field, value)"
+                                    Placeholder="@(field.Placeholder ?? Localize(null, "Form.Choose"))" name="@field.Key" required="@field.Required" />;
+
+            case StilFormFieldType.Choices when field.Options.Count > MostCheckboxes:
+                return @<StilMultiSelect TItem="string" @bind-Value="slot.Chosen" Label="@label" Hint="@field.Help" Id="@slot.Id" Disabled="Disabled"
+                                         Items="field.Options.Select(option => option.Value)" ItemText="value => TextOf(field, value)"
+                                         MaxResults="field.Options.Count" Placeholder="@(field.Placeholder ?? Localize(null, "Form.Choose"))"
+                                         aria-required="@(field.Required ? "true" : null)" />;
+
+            case StilFormFieldType.Choices:
+                return Checkboxes(slot, label);
+
+            case StilFormFieldType.Checkbox:
+                return @<StilCheckbox @bind-Value="slot.Checked" Label="@label" Hint="@field.Help" Id="@slot.Id" Disabled="Disabled"
+                                      name="@field.Key" required="@field.Required" />;
+
+            case StilFormFieldType.Rating:
+                return @<StilRating TValue="int?" @bind-Value="slot.Rating" Label="@label" Hint="@field.Help" Id="@slot.Id" Disabled="Disabled"
+                                    Max="@StilFormValidator.HighestScore(field)" />;
+
+            case StilFormFieldType.File:
+                return FileInput(slot, label);
+
+            case StilFormFieldType.Signature:
+                return @<StilSignaturePad @bind-Value="slot.Signature" Label="@label" Hint="@field.Help" Id="@slot.Id" Disabled="Disabled" Placeholder="@field.Placeholder" />;
+
+            default:
+                return @<StilTextBox @bind-Value="slot.Text" Label="@label" Hint="@field.Help" Id="@slot.Id" Disabled="Disabled"
+                                     Placeholder="@field.Placeholder" name="@field.Key" required="@field.Required" />;
+        }
+    }
+
+    private static string TextOf(StilFormField field, string value) =>
+        field.Options.FirstOrDefault(option => option.Value == value)?.DisplayText ?? value;
+
+    private RenderFragment Checkboxes(StilFormSlot slot, string label)
+    {
+        var messages = MessagesOf(slot);
+        var describedBy = string.Join(' ', new[]
+        {
+            string.IsNullOrWhiteSpace(slot.Field.Help) ? null : $"{slot.Id}-hint",
+            messages.Count > 0 ? $"{slot.Id}-error" : null,
+        }.OfType<string>());
+
+        return @<fieldset class="stil-field" id="@slot.Id" aria-describedby="@(describedBy.Length > 0 ? describedBy : null)">
+            <legend class="stil-label">@label</legend>
+            <div class="stil-stack stil-gap-2">
+                @foreach (var option in slot.Field.Options)
+                {
+                    <label class="stil-check" @key="option.Value">
+                        <input type="checkbox" class="stil-check-input" name="@slot.Field.Key" value="@option.Value" disabled="@Disabled"
+                               checked="@(slot.Chosen!.Contains(option.Value))" aria-invalid="@(messages.Count > 0 ? "true" : null)"
+                               @onchange="e => Choose(slot, option.Value, e.Value is true)" />
+                        @option.DisplayText
+                    </label>
+                }
+            </div>
+            @if (!string.IsNullOrWhiteSpace(slot.Field.Help))
+            {
+                <div class="stil-field-hint" id="@($"{slot.Id}-hint")">@slot.Field.Help</div>
+            }
+            @if (messages.Count > 0)
+            {
+                <div class="stil-field-error" id="@($"{slot.Id}-error")">
+                    @foreach (var message in messages)
+                    {
+                        <div>@message</div>
+                    }
+                </div>
+            }
+        </fieldset>;
+    }
+
+    private void Choose(StilFormSlot slot, string value, bool chosen)
+    {
+        slot.Chosen = [.. slot.Chosen!.Where(other => other != value), .. chosen ? new[] { value } : []];
+        Change(slot);
+    }
+
+    private RenderFragment FileInput(StilFormSlot slot, string label)
+    {
+        var field = slot.Field;
+        var most = StilFormValidator.MostFiles(field);
+        return @<div class="stil-stack stil-gap-2">
+            <StilFileUpload Label="@label" Hint="@field.Help" Id="@slot.Id" Disabled="Disabled" Accept="@field.Accept" MaxFileSize="field.MaxFileSize"
+                            Multiple="most > 1" MaxFiles="@(most > 1 ? Math.Max(0, most - slot.SavedFiles.Count) : null)" Messages="MessagesOf(slot)"
+                            aria-required="@(field.Required ? "true" : null)" OnChange="files => ChooseFiles(slot, files, most)" />
+            @if (slot.SavedFiles.Count > 0)
+            {
+                <ul class="stil-file-list" aria-label="@Localize(null, "Form.SavedFiles")">
+                    @foreach (var file in slot.SavedFiles)
+                    {
+                        <li class="stil-file-list-item" @key="file">
+                            <span class="stil-file-list-name" title="@file.Name">@file.Name</span>
+                            <span class="stil-file-list-size">@StilFileUpload.FormatSize(file.Size)</span>
+                            @if (!Disabled)
+                            {
+                                <StilCloseButton Label="@string.Format(CultureInfo.CurrentCulture, Localize(null, "FileUpload.RemoveFormat"), file.Name)" OnClick="() => RemoveSaved(slot, file)" />
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </div>;
+    }
+
+    private void ChooseFiles(StilFormSlot slot, IReadOnlyList<IBrowserFile> files, int most)
+    {
+        // Where there is room for one file, a new one takes the place of the saved one.
+        slot.SetFiles(most == 1 && files.Count > 0 ? [] : slot.SavedFiles, files);
+        Change(slot);
+    }
+
+    private void RemoveSaved(StilFormSlot slot, StilFormFile file)
+    {
+        slot.SetFiles([.. slot.SavedFiles.Where(other => !ReferenceEquals(other, file))], slot.Files);
+        Change(slot);
+    }
+}

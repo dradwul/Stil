@@ -273,6 +273,10 @@
     "List": "Selected files"
   },
   "Form": {
+    "Submit": "Send",
+    "Choose": "Choose…",
+    "RequiredNote": "Fields marked with * are required.",
+    "SavedFiles": "Saved files",
     "Required": "Fill in this field.",
     "RequiredChoice": "Choose an option.",
     "RequiredChoices": "Choose at least one option.",
