@@ -35,7 +35,10 @@
             </tbody>
         </table>
     </div>
-    <p class="stil-text-muted stil-fs-sm">Other attributes, such as <code>class</code>, <code>id</code> and <code>aria-*</code>, go on the root element@(IsField ? " (for fields: class and style go on the field wrapper, the rest on the control)" : "").</p>
+    @if (TakesAttributes)
+    {
+        <p class="stil-text-muted stil-fs-sm">Other attributes, such as <code>class</code>, <code>id</code> and <code>aria-*</code>, go on the root element@(IsField ? " (for fields: class and style go on the field wrapper, the rest on the control)" : "").</p>
+    }
     @if (ApiDocs.Methods(Type) is { Count: > 0 } methods)
     {
         <div class="stil-table-responsive" tabindex="0" role="group" aria-label="@($"Methods of {Name}")">
@@ -78,6 +81,8 @@
         : Type.Name;
 
     private bool IsField => IsFieldType(Type);
+
+    private bool TakesAttributes => Type.GetProperties().Any(p => p.GetCustomAttributes(typeof(ParameterAttribute), true).OfType<ParameterAttribute>().Any(a => a.CaptureUnmatchedValues));
 
     private static bool IsFieldType(Type? type)
     {

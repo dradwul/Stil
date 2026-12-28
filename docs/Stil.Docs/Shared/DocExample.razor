@@ -18,7 +18,14 @@
         <div class="docs-example-description">@ChildContent</div>
     }
     <div class="docs-example-preview stil-scope">
-        <DynamicComponent Type="Type" />
+        @if (EmailHeight is { } height)
+        {
+            <EmailPreview Type="Type" Height="height" />
+        }
+        else
+        {
+            <DynamicComponent Type="Type" />
+        }
     </div>
     <details class="docs-example-source" open="@(ShowCode || _reopened)">
         <summary>Code</summary>
@@ -62,6 +69,10 @@
     /// <summary>Show the code without a click.</summary>
     [Parameter]
     public bool ShowCode { get; set; }
+
+    /// <summary>For an example that is an e-mail: the height of its preview, in pixels.</summary>
+    [Parameter]
+    public int? EmailHeight { get; set; }
 
     /// <summary>A description above the example.</summary>
     [Parameter]

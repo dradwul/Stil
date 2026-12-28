@@ -1,0 +1,17 @@
+<StilEmail Subject="Your sign-in code" Preview="It works for 10 minutes." Name="Harbor">
+    <ChildContent>
+        <StilEmailHeading>Sign in to Harbor</StilEmailHeading>
+        <StilEmailText>Write this code on the page where you started. It works for 10 minutes.</StilEmailText>
+        <StilEmailCode Value="@Code" Label="Your code" />
+        <StilEmailText Muted>
+            Did you not try to sign in? Then you can ignore this e-mail. Never give the code to anyone, not to us either.
+        </StilEmailText>
+    </ChildContent>
+    <Footer>Harbor AB, Storgatan 12, Lund</Footer>
+</StilEmail>
+
+@code {
+    // The value here is what the preview shows; the app gives the real one.
+    [Parameter]
+    public string Code { get; set; } = "482913";
+}

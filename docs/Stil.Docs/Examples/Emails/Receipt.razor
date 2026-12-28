@@ -1,0 +1,30 @@
+<StilEmail Subject="@($"Receipt for order {Number}")" Preview="Thank you! It leaves us tomorrow." Name="Harbor Coffee">
+    <ChildContent>
+        <StilEmailHeading>Thank you for your order</StilEmailHeading>
+        <StilEmailText>We pack it today, and it leaves us tomorrow. Order number: <strong>@Number</strong>.</StilEmailText>
+        <StilEmailTable Label="Your order">
+            @foreach (var line in Lines)
+            {
+                <StilEmailRow Value="@Euro(line.Count * line.Price)" Detail="@($"{line.Count} × {Euro(line.Price)}")">@line.Name</StilEmailRow>
+            }
+            <StilEmailRow Value="@Euro(Lines.Sum(line => line.Count * line.Price))" Strong>Total</StilEmailRow>
+        </StilEmailTable>
+        <StilEmailButton Href="@($"https://harbor.example/orders/{Number}")">Follow the delivery</StilEmailButton>
+    </ChildContent>
+    <Footer>
+        Harbor Coffee AB, Storgatan 12, Lund<br />
+        Questions? <StilEmailLink Href="tel:+4646123456">046-12 34 56</StilEmailLink>
+    </Footer>
+</StilEmail>
+
+@code {
+    public sealed record Line(string Name, int Count, decimal Price);
+
+    [Parameter]
+    public int Number { get; set; } = 1043;
+
+    [Parameter]
+    public IReadOnlyList<Line> Lines { get; set; } = [new("Dark roast, 500 g", 2, 8.90m), new("Paper filters", 1, 3.50m), new("Shipping", 1, 4.00m)];
+
+    private static string Euro(decimal amount) => $"{amount:N2} €";
+}

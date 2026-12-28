@@ -86,6 +86,7 @@ public static class DocsPages
         [
             new("Markdown", "components/markdown", Audience: DocsAudience.BlazorOnly, Keywords: "markdown editor preview md"),
             new("Rich text", "components/rich-text", Audience: DocsAudience.BlazorOnly, Keywords: "wysiwyg editor html formatting"),
+            new("E-mails", "components/emails", Audience: DocsAudience.BlazorOnly, Keywords: "email mail template templates newsletter transactional sign-in code one-time password otp invitation receipt smtp outlook gmail html text send"),
         ]),
         new("Website", StilIcons.Globe,
         [

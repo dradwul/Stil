@@ -108,6 +108,21 @@
 /* A scrolling box would keep the editor's preview from staying in view. */
 .docs-example-preview:has(.stil-form-editor) { overflow: visible; }
 
+/* An e-mail has its own styles; the frame only shows it. */
+.docs-email {
+    display: block;
+    width: 100%;
+    margin-top: var(--stil-space-3);
+    border: 1px solid var(--stil-color-border);
+    border-radius: var(--stil-radius-md);
+}
+
+.docs-email-text {
+    margin: var(--stil-space-3) 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 .docs-example-source { border-top: 1px solid var(--stil-color-border); }
 
 .docs-example-source > summary {

@@ -1,0 +1,33 @@
+<StilEmail Subject="@($"{From} invites you to {Team}")" Preview="Plan the summer's trips together." Name="Harbor" Theme="Purple">
+    <ChildContent>
+        <StilEmailHeading>Join @Team</StilEmailHeading>
+        <StilEmailText><strong>@From</strong> wants to plan trips with you in Harbor.</StilEmailText>
+        <StilEmailBox Variant="StilVariant.Primary">
+            <StilEmailText>“You can see the boats and book the ones you need. Welcome!”</StilEmailText>
+        </StilEmailBox>
+        <StilEmailButton Href="@Link">Accept the invitation</StilEmailButton>
+        <StilEmailText>The invitation is open until @Until.ToString("D").</StilEmailText>
+        <StilEmailDivider />
+        <StilEmailText Muted>
+            Do you not know @From? Then you can ignore this e-mail, or tell us at
+            <StilEmailLink Href="mailto:help@harbor.example" />.
+        </StilEmailText>
+    </ChildContent>
+    <Footer>Harbor AB, Storgatan 12, Lund</Footer>
+</StilEmail>
+
+@code {
+    private static readonly StilTheme Purple = new() { Primary = "#6741d9", Radius = "8px" };
+
+    [Parameter]
+    public string From { get; set; } = "Maja Lind";
+
+    [Parameter]
+    public string Team { get; set; } = "the boat club";
+
+    [Parameter]
+    public string Link { get; set; } = "https://harbor.example/invitations/7f3a";
+
+    [Parameter]
+    public DateOnly Until { get; set; } = new(2027, 1, 15);
+}

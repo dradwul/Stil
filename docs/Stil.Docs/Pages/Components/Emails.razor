@@ -1,0 +1,127 @@
+@page "/components/emails"
+@using Stil.Docs.Examples.Emails
+
+<DocsHeader Title="E-mails" Eyebrow="Writing"
+            Description="The e-mails an app sends, such as a sign-in code, an invitation or a receipt, written as Razor components in the app's own colors. You get the subject, the HTML and a text version, and send them with what you already have." />
+
+<p>
+    An e-mail is a component with a <code>StilEmail</code> as its root and the other <code>StilEmail</code> components in it.
+    <code>StilEmailRenderer</code> makes the message of it, on the server or in a background service. Stil does not send
+    it. The components are in <code>Stil.Blazor.Emails</code>; add <code>@@using Stil.Blazor.Emails</code>.
+</p>
+
+<h2 id="code">A sign-in code</h2>
+<DocExample Type="typeof(SignInCode)" EmailHeight="460">
+    <p>
+        The code is one piece of text, so a double click takes all of it, and a screen reader reads it digit by digit.
+        End with a line for whoever did not expect the e-mail.
+    </p>
+</DocExample>
+
+<h2 id="invitation">An invitation</h2>
+<DocExample Type="typeof(Invitation)" EmailHeight="590">
+    <p>
+        The colors come from the theme in <code>AddStil()</code>, or from a <code>Theme</code> of the e-mail's own as here. The text
+        on the button is white or dark, whichever can be read. The text version has the address of each link.
+    </p>
+</DocExample>
+
+<h2 id="receipt">A receipt</h2>
+<DocExample Type="typeof(Receipt)" EmailHeight="650">
+    <p>The rows are a table, also for a screen reader, and line up in the text version.</p>
+</DocExample>
+
+<h2 id="send">Make it and send it</h2>
+<p>
+    <code>AddStil()</code> registers the renderer. Send the text version along with the HTML: some people read only text, and
+    e-mail without it is more often taken for spam. This is .NET's own <code>SmtpClient</code>; with another library or a service, give
+    it the same three texts.
+</p>
+<CodeBlock Code="@Send" Language="csharp" />
+<p>
+    The <code>culture</code> is the reader's language, for dates, amounts and your own texts, and it applies only while the e-mail
+    is rendered. In a background service there is no other way to know it. The renderer gives each e-mail services of its
+    own, so give it what it shows as parameters rather than the signed-in user's services.
+</p>
+
+<h2 id="look">Look at it while you work</h2>
+<p>Show it at an address in your own app, only while you develop. It reloads like any other page.</p>
+<CodeBlock Code="@Look" Language="csharp" />
+
+<h2 id="know">Good to know</h2>
+<ul>
+    <li>
+        <strong>Links and images</strong> need whole addresses, since an e-mail has no page around it. A link that is not http, https,
+        mailto or tel is refused, also in an <code>&lt;a&gt;</code> you write yourself. Everything else you show is encoded.
+    </li>
+    <li>
+        <strong>Images</strong> are often hidden until the reader asks for them, so nothing should depend on one. Use PNG or JPEG:
+        Gmail and Outlook show no SVG.
+    </li>
+    <li>
+        <strong>Colors</strong> are written out as hex, since e-mail apps do not know Stil's tokens. The theme's colors can be hex,
+        <code>rgb()</code>, <code>hsl()</code>, <code>oklch()</code> or names. With <code>var()</code> or <code>color-mix()</code>,
+        give the e-mail a <code>Theme</code> of its own.
+    </li>
+    <li>
+        <strong>Dark mode</strong> follows the reader's in apps that support it, such as Apple Mail. Others leave the e-mail as it is or change
+        its colors in their own way.
+    </li>
+    <li><strong>Fonts</strong> are the reader's own, since most e-mail apps do not load web fonts.</li>
+    <li><strong>Size:</strong> Gmail cuts off an e-mail over 102 kB. Those on this page are less than a tenth of that.</li>
+    <li><strong>Other components</strong> of Stil do not work in an e-mail: they need its stylesheet.</li>
+</ul>
+
+<h2 id="image">An image</h2>
+<p>
+    Say how wide it is, since Outlook on Windows otherwise shows the file as large as it is. An address that starts with <code>cid:</code> is
+    an image that you attach to the e-mail.
+</p>
+<CodeBlock Code="@Image" />
+
+<h2 id="api">API</h2>
+<ApiTable Type="typeof(StilEmail)" />
+<ApiTable Type="typeof(StilEmailHeading)" />
+<ApiTable Type="typeof(StilEmailText)" />
+<ApiTable Type="typeof(StilEmailLink)" />
+<ApiTable Type="typeof(StilEmailCode)" />
+<ApiTable Type="typeof(StilEmailButton)" />
+<ApiTable Type="typeof(StilEmailBox)" />
+<ApiTable Type="typeof(StilEmailTable)" />
+<ApiTable Type="typeof(StilEmailRow)" />
+<ApiTable Type="typeof(StilEmailImage)" />
+<ApiTable Type="typeof(StilEmailDivider)" />
+
+@code {
+    private const string Send = """
+        public sealed class SignInMailer(StilEmailRenderer emails, SmtpClient smtp)
+        {
+            public async Task SendCodeAsync(User user, string code)
+            {
+                var message = await emails.RenderAsync<SignInCode>(
+                    new() { [nameof(SignInCode.Code)] = code },
+                    culture: CultureInfo.GetCultureInfo(user.Language));
+
+                using var mail = new MailMessage("no-reply@harbor.example", user.Email)
+                {
+                    Subject = message.Subject,
+                    Body = message.Text,
+                };
+                mail.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(message.Html, Encoding.UTF8, "text/html"));
+                await smtp.SendMailAsync(mail);
+            }
+        }
+        """;
+
+    private const string Look = """
+        if (app.Environment.IsDevelopment())
+        {
+            app.MapGet("/dev/emails/sign-in-code", async (StilEmailRenderer emails) =>
+                Results.Content((await emails.RenderAsync<SignInCode>()).Html, "text/html"));
+        }
+        """;
+
+    private const string Image = """
+        <StilEmailImage Src="https://harbor.example/mail/map.png" Width="480" Alt="Map: the harbor is behind the station." />
+        """;
+}

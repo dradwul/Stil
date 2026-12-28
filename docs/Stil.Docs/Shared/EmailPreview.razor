@@ -1,0 +1,41 @@
+@inject StilEmailRenderer Emails
+
+@* An e-mail as StilEmailRenderer makes it. The frame keeps the page's styles out, and runs no scripts. *@
+@if (_message is not null)
+{
+    <p class="stil-mb-3"><span class="stil-text-muted">Subject:</span> <strong>@_message.Subject</strong></p>
+    <StilTabs @bind-ActiveIndex="_tab" Label="@($"The e-mail: {_message.Subject}")" KeepAlive>
+        <StilTab Title="E-mail">
+            <iframe class="docs-email" title="@($"E-mail: {_message.Subject}")" sandbox="" srcdoc="@_message.Html" style="height: @(Height)px"></iframe>
+        </StilTab>
+        <StilTab Title="Text version">
+            <pre class="docs-email-text" tabindex="0">@_message.Text</pre>
+        </StilTab>
+        <StilTab Title="HTML">
+            <CodeBlock Code="@_message.Html" Language="html" />
+        </StilTab>
+    </StilTabs>
+}
+
+@code {
+    private Type? _type;
+    private StilEmailMessage? _message;
+    private int _tab;
+
+    /// <summary>The example, a component with a StilEmail as its root.</summary>
+    [Parameter, EditorRequired]
+    public Type Type { get; set; } = default!;
+
+    /// <summary>The height of the frame, in pixels.</summary>
+    [Parameter]
+    public int Height { get; set; } = 560;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Type != _type)
+        {
+            _type = Type;
+            _message = await Emails.RenderAsync(Type, null, null);
+        }
+    }
+}
