@@ -11,6 +11,20 @@ version could contain breaking changes; they are marked **Breaking**.
 
 ## [Unreleased]
 
+### Added
+
+- **Stil for Blazor**: `StilFormData`, a form as data: sections and steps of
+  fields (text, long text, e-mail, number, date, time, choice, several
+  choices, checkbox, rating, files and signature) with their rules, and
+  "show when" conditions, which are a `StilFilter` on the answers.
+  `StilFormJson` reads and writes it, and refuses a name it does not know, so
+  a misspelled rule is not skipped in silence. The component that shows such a
+  form comes in a later version.
+- **Stil for Blazor**: `StilFormValidator` checks a form, and the answers to
+  it (`StilFormAnswers`), without a browser, so an API runs the same rules as
+  the page. It returns only the answers that belong to the form: those of
+  fields that show. The messages are in the five languages.
+
 ## [1.7.0] - 2026-12-22
 
 Drawing. `StilDrawingPad` is an area to draw in, and `StilImageAnnotator`

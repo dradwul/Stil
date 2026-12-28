@@ -52,7 +52,7 @@ end, so they never keep a phase open.
 
 Every package is published: `Stil`, `Stil.Charts`, `Stil.Maps`,
 `Stil.Markdown`, `Stil.RichText`, `Stil.Mcp` and `Stil.Templates` on
-nuget.org, at `1.7.0` once its tag is pushed, and `stil-css` on npm, still at
+nuget.org, at `1.7.0`, and `stil-css` on npm, still at
 `1.4.1` (see the owner tasks). The docs site is hosted at
 <https://dradwul.github.io/Stil/> as static pages rendered by
 `docs/Stil.Docs.Host`, with a sitemap, and as Markdown for AI assistants
@@ -3021,12 +3021,17 @@ shows and hides fields by conditions, and can run as steps; a generated
 editor builds forms; and bUnit and the docs cover it. Released as a minor
 version.
 
-### Phase 26.1: The model
+### Phase 26.1: The model ✅ Done
 
-- [ ] `StilFormJson`: text, long text, number, date, time, choice, several
+- [x] `StilFormJson`: text, long text, number, date, time, choice, several
   choices, checkbox, rating, file and signature fields; required, minimum
   and maximum, pattern and help text; sections, steps and "show when"
   conditions. The answer is JSON; a server-side validator checks it.
+  An e-mail field was added. A condition is a `StilFilter` and only looks at
+  fields before it, so there are no circles. A section with a `step` starts a
+  step. Patterns run without backtracking, so an answer cannot make the
+  server slow. A file's answer is about the file (name, size, type and an id
+  the app sets); the app checks the file itself.
 
 ### Phase 26.2: The form
 
@@ -3380,10 +3385,10 @@ These need the repository or package owner.
   the menu has "Order views", "Stores" and "Inspections".
 - [x] Push the `v1.6.0` tag (2026-12-22): `release.yml` published the seven
   NuGet packages, `Stil.Maps` among them for the first time.
-- [ ] Push the `v1.7.0` tag, after CI passes on `main` (the MCP tests and
-  the axe checks of the drawing pages run only there).
-- [ ] Try the drawing pad and the image annotator with a real pen, on a
-  phone and with a screen reader.
+- [x] Push the `v1.7.0` tag (2026-12-22): CI passed on `main`, and
+  `release.yml` published the NuGet packages.
+- [x] Try the drawing pad and the image annotator on a phone (2026-12-28).
+- [ ] Try them with a real pen and with a screen reader.
 
 ## CSS backlog (no phase yet)
 
