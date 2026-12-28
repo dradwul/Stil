@@ -11,6 +11,13 @@ version could contain breaking changes; they are marked **Breaking**.
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-28
+
+Forms from JSON. A form is data: `StilJsonForm` shows it, `StilFormEditor`
+builds it, and `StilFormValidator` checks the answers on the server with the
+same rules, so an app's users can change a form without a new version of the
+app. Nothing is renamed or removed: `1.7` apps update without changes.
+
 ### Added
 
 - **Stil for Blazor**: `StilFormData`, a form as data: sections and steps of
@@ -34,6 +41,9 @@ version could contain breaking changes; they are marked **Breaking**.
   fields that show. The messages are in the five languages.
 - **Stil for Blazor**: `StilFileUpload` has `Messages`, for validation
   messages from the form around it.
+- **Docs site**: a "Forms from JSON" page, with a damage report, a survey in
+  steps and a form builder. The demo has a "Survey" page, where the questions
+  can be changed and published.
 
 ### Changed
 
@@ -1011,7 +1021,8 @@ Tagged but not published: the release failed. These changes ship in
 - A documentation site with live examples, API tables and a theme builder.
 - A guide for migrating from Bootstrap.
 
-[Unreleased]: https://github.com/dradwul/Stil/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/dradwul/Stil/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/dradwul/Stil/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/dradwul/Stil/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/dradwul/Stil/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/dradwul/Stil/compare/v1.4.1...v1.5.0

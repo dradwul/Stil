@@ -8,8 +8,8 @@ Stil is a themeable UI toolkit in two parts:
 
 | Part | What it is | Docs |
 | --- | --- | --- |
-| **Stil CSS** | A framework-independent CSS class library: layout, components and utilities, about 24 kB gzipped. Works with plain HTML or any framework. | [`src/Stil.Css`](src/Stil.Css/README.md) |
-| **Stil for Blazor** | A Blazor component library built on Stil CSS: forms with validation, a data grid with a filter and sort builder, pickers, tree view, a file manager, weather, tabs, dropdowns, dialogs and toasts. Shipped as the `Stil` NuGet package. | [`src/Stil.Blazor`](src/Stil.Blazor/README.md) |
+| **Stil CSS** | A framework-independent CSS class library: layout, components and utilities, about 25 kB gzipped. Works with plain HTML or any framework. | [`src/Stil.Css`](src/Stil.Css/README.md) |
+| **Stil for Blazor** | A Blazor component library built on Stil CSS: forms with validation, also from JSON with an editor to build them, a data grid with a filter and sort builder, pickers, tree view, a file manager, weather, tabs, dropdowns, dialogs and toasts. Shipped as the `Stil` NuGet package. | [`src/Stil.Blazor`](src/Stil.Blazor/README.md) |
 
 Around them: `Stil.Charts`, themeable SVG charts for Blazor
 ([`src/Stil.Charts`](src/Stil.Charts/README.md)); `Stil.Maps`, maps of regions, countries and
@@ -42,7 +42,7 @@ Choosing a UI library? [Why Stil?](https://dradwul.github.io/Stil/why-stil)
 says what Stil does differently, with a link to check each point, and when it
 may not be the right choice.
 
-> **Status:** stable (`1.7`). Class names, token names and component APIs
+> **Status:** stable (`1.8`). Class names, token names and component APIs
 > change only in a major version ([Semantic Versioning](https://semver.org/));
 > CI checks the public .NET API against a baseline. Coming from a `0.1`
 > preview? The [migration notes](MIGRATING-TO-1.0.md) list every rename. See
@@ -132,7 +132,7 @@ templates/           dotnet new stil-app (Stil.Templates) and its test script
 docs/Stil.Docs/      Documentation site: its pages, examples and theme builder (WebAssembly)
 docs/Stil.Docs.Host/ The docs site's server: renders each page first, exported to GitHub Pages
 samples/Stil.Html/   Plain-HTML showcase of every CSS class, an admin page and a product site built with Stil
-samples/Stil.Demo/   Blazor web app: gallery, orders with a dashboard, stores on a map, budget, check-in, vehicle inspections with a drawing, task board, rooms, a project plan and files
+samples/Stil.Demo/   Blazor web app: gallery, orders with a dashboard, stores on a map, budget, check-in, vehicle inspections with a drawing, a survey that is data, task board, rooms, a project plan and files
 tests/               bUnit tests (Stil.Blazor.Tests, Stil.Charts.Tests, Stil.Maps.Tests, Stil.Markdown.Tests, Stil.RichText.Tests), docs tests (Stil.Docs.Tests), MCP tests (Stil.Mcp.Tests) and Playwright tests (Stil.Visual)
 tools/               CI checks (WCAG contrast, size budget), update-public-api.mjs, and the scripts for map data
 CHANGELOG.md         Changes in every package

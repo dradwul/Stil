@@ -11,7 +11,7 @@
 
 Stil CSS is a themeable, framework-independent CSS class library. It is a
 Bootstrap replacement with dark mode and WCAG AA colors built in. It is a
-single stylesheet, about 24 kB minified and gzipped, with no JavaScript. It
+single stylesheet, about 25 kB minified and gzipped, with no JavaScript. It
 works with plain HTML, Razor, React, Vue, or any other front end.
 
 The [docs site](https://dradwul.github.io/Stil/get-started/css) has live
@@ -25,7 +25,7 @@ run next to Bootstrap, Tailwind or your own CSS without clashing. If you are
 coming from Bootstrap, see the [migration guide](MIGRATING-FROM-BOOTSTRAP.md)
 (also on the [docs site](https://dradwul.github.io/Stil/css/from-bootstrap)).
 
-> **Status:** stable (`1.7`). Class names, token names and the `stil.js`
+> **Status:** stable (`1.8`). Class names, token names and the `stil.js`
 > API ([listed on the docs site](https://dradwul.github.io/Stil/css/javascript)) change only in a major version
 > ([Semantic Versioning](https://semver.org/)). See the
 > [roadmap](../../ROADMAP.md).
@@ -41,7 +41,7 @@ Use one of these options:
 - **CDN:** jsDelivr serves the files from a release tag:
 
   ```html
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dradwul/Stil@v1.7.0/src/Stil.Css/dist/stil.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dradwul/Stil@v1.8.0/src/Stil.Css/dist/stil.min.css" />
   ```
 
 - **npm:** `npm install stil-css`, then import `stil-css` (the stylesheet),
@@ -259,7 +259,7 @@ the `ul` instead. Name the source under it, as SMHI and MET Norway ask.
 
 ## Optional JavaScript
 
-Stil works without JavaScript. The optional `dist/stil.js` module (22 kB
+Stil works without JavaScript. The optional `dist/stil.js` module (23 kB
 gzipped, no dependencies) closes dropdowns, opens dialogs, dismisses alerts,
 formats masked inputs, runs carousels and splitters, and more, from
 `data-stil-*` attributes in your HTML. Stil for Blazor loads it

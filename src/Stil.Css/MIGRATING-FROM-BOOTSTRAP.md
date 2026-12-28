@@ -13,7 +13,7 @@ The main differences:
   markup accessible by default.
 - **No JavaScript bundle.** Dialogs use the native `<dialog>` element,
   dropdowns use `<details>`, and tooltips are pure CSS. The optional
-  `stil.js` (22 kB gzipped) closes dropdowns on an outside click and handles
+  `stil.js` (23 kB gzipped) closes dropdowns on an outside click and handles
   `data-stil-dismiss` and `data-stil-dialog-open`. Tabs need a few lines of
   your own script, or the Stil Blazor components.
 - **Base styles are opt-in.** Bootstrap's Reboot styles every page. Stil

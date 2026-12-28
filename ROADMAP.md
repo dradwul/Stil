@@ -35,7 +35,7 @@ something usable.
 | 23 | Filter and sort builder: filters with AND and OR groups and sorting on several columns, in the data grid, saved and shared as links | ✅ Done (released in `1.5.0`, with the weather detour) |
 | 24 | Maps without a map service: regions colored by data, points and bubbles, in a new package `Stil.Maps` | ✅ Done (released in `1.6.0`) |
 | 25 | Drawing and image annotation: a drawing pad, and arrows, boxes and text on a photo or screenshot | ✅ Done (released in `1.7.0`) |
-| 26 | Forms from JSON: forms as data, validated on both sides, with a generated editor | Planned |
+| 26 | Forms from JSON: forms as data, validated on both sides, with a generated editor | ✅ Done (released in `1.8.0`) |
 | 27 | Compare versions: what changed in a text, a JSON document or a record | Planned |
 | 28 | Guided tour: steps that show a new user around an app | Planned |
 | 29 | More charts: funnel, radar, treemap and sankey | Planned |
@@ -48,11 +48,11 @@ A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
 end, so they never keep a phase open.
 
-## Where we are (1.7.0, Phases 0–17 and 19–25, V2.1 and V2.2 done, 18 in part)
+## Where we are (1.8.0, Phases 0–17 and 19–26, V2.1 and V2.2 done, 18 in part)
 
 Every package is published: `Stil`, `Stil.Charts`, `Stil.Maps`,
 `Stil.Markdown`, `Stil.RichText`, `Stil.Mcp` and `Stil.Templates` on
-nuget.org, at `1.7.0`, and `stil-css` on npm, still at
+nuget.org, at `1.8.0` once its tag is pushed, and `stil-css` on npm, still at
 `1.4.1` (see the owner tasks). The docs site is hosted at
 <https://dradwul.github.io/Stil/> as static pages rendered by
 `docs/Stil.Docs.Host`, with a sitemap, and as Markdown for AI assistants
@@ -65,8 +65,8 @@ migration guide. A "Why Stil?" page says what Stil does differently, with a
 link to check each point, and when it may not be the right choice.
 
 - **Stil CSS:** an npm package (`stil-css`). It is built with Lightning CSS
-  from partials into `dist/stil.css` and `stil.min.css` (about 24 kB
-  gzipped), plus the optional `stil.js` (22 kB gzipped) and the opt-in
+  from partials into `dist/stil.css` and `stil.min.css` (about 25 kB
+  gzipped), plus the optional `stil.js` (23 kB gzipped) and the opt-in
   `stil-blocks.css` for websites (4 kB gzipped) and `stil-weather.css` for
   the weather (1.3 kB gzipped). The default font is Geologica (free, from
   Google Fonts). It has:
@@ -114,6 +114,9 @@ link to check each point, and when it may not be the right choice.
     a handheld scanner, signature pad, activity log and timeline, chat and
     comments; a drawing pad and an image annotator, whose drawings are images
     and data (`StilDrawing`).
+  - Forms from JSON: a form as data (`StilFormData`, `StilFormJson`) with
+    steps and conditions, shown by `StilJsonForm`, built with
+    `StilFormEditor` and checked on the server by `StilFormValidator`.
   - Boards and workspace: kanban board, command palette, notification
     center, recurring events, resource schedule and Gantt chart.
   - Websites (`Stil.Blazor.Blocks`): page blocks (hero, sections, features,
@@ -122,7 +125,7 @@ link to check each point, and when it may not be the right choice.
     (`StilPageJson`, `StilPage`, a generated `StilBlockEditor`, a site's
     theme and languages); and SEO (`StilSeo`, structured data, a sitemap and
     robots.txt).
-  - 1356 bUnit tests in `Stil.Blazor.Tests`, and a public API baseline that
+  - 1551 bUnit tests in `Stil.Blazor.Tests`, and a public API baseline that
     the build guards.
 - **Stil.Charts:** SVG line, area, bar (also with a line and a second value
   axis), donut, scatter, bubble and sparkline charts, heat maps and gauges
@@ -151,7 +154,8 @@ link to check each point, and when it may not be the right choice.
   - `samples/Stil.Demo` is an interactive Blazor app with a component
     gallery and an orders CRUD page built on `StilDataGrid`, with a
     dashboard and the week's delivery weather, a page with stores on a
-    map, and one that marks damage on a van.
+    map, one that marks damage on a van, and a survey whose questions can be
+    changed.
 - **Groundwork:** [CONTRIBUTING.md](CONTRIBUTING.md) holds the conventions.
   CI checks the CSS build and contrast, then builds, tests and packs. It also
   tests the templates and runs the axe checks. Playwright screenshot tests run
@@ -3005,7 +3009,7 @@ API moved to `PublicAPI.Shipped.txt`, and the tag is among the owner tasks.
 
 ---
 
-## Phase 26: Forms from JSON
+## Phase 26: Forms from JSON ✅ Done
 
 Goal: a form described as data (fields, types, rules, sections and when a
 field shows) renders with Stil's inputs and EditForm validation. Surveys,
@@ -3055,10 +3059,21 @@ version.
   key from its label. While something is wrong, the preview keeps the last
   form that worked. The form's language is kept but not edited.
 
-### Phase 26.4: Docs and release
+### Phase 26.4: Docs and release ✅ Done
 
-- [ ] A docs page, a demo page, README, CHANGELOG, "Where we are" and a
+- [x] A docs page, a demo page, README, CHANGELOG, "Where we are" and a
   release.
+
+Result: the demo's "Survey" page (`/survey`) is a delivery survey to answer,
+change and publish, and the first to run the form and its editor on Blazor
+Server. Its store takes the answers as JSON, as an API would, checks them with
+`StilFormValidator` and then with a rule only the server knows (the order must
+exist), whose error shows at its field. Each answer keeps the survey it was
+given to, so it can be read after the questions change. The docs page came with
+26.2 and 26.3. A test of the autocomplete failed once while other tests ran: the
+answer always came, but later than the second bUnit waits, so `Stil.Blazor.Tests`
+now waits up to 30 seconds. Released as `1.8.0`: the new public API moved to
+`PublicAPI.Shipped.txt`, and the tag is among the owner tasks.
 
 ---
 
@@ -3446,11 +3461,13 @@ These need the repository or package owner.
   `NPM_TOKEN`, and run the npm workflow with the latest tag.
 - [ ] Update the visual baseline of the demo's orders page (`npm run
   test:update` in `tests/Stil.Visual`): it shows the delivery weather, and
-  the menu has "Order views", "Stores" and "Inspections".
+  the menu has "Order views", "Stores", "Inspections" and "Survey".
 - [x] Push the `v1.6.0` tag (2026-12-22): `release.yml` published the seven
   NuGet packages, `Stil.Maps` among them for the first time.
 - [x] Push the `v1.7.0` tag (2026-12-22): CI passed on `main`, and
   `release.yml` published the NuGet packages.
+- [ ] Push the `v1.8.0` tag, after CI passes on `main` (the MCP tests and the
+  axe checks of the forms run only there).
 - [x] Try the drawing pad and the image annotator on a phone (2026-12-28).
 - [ ] Try them with a real pen and with a screen reader.
 
