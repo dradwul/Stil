@@ -210,7 +210,7 @@
 
         foreach (var file in chosen)
         {
-            if (!IsAccepted(file))
+            if (!IsAccepted(Accept, file.Name, file.ContentType))
             {
                 rejections.Add(Format(Localize(WrongTypeText, "FileUpload.WrongTypeFormat"), file.Name));
             }
@@ -254,16 +254,16 @@
         StateHasChanged();
     }
 
-    private bool IsAccepted(IBrowserFile file)
+    // Whether a file is of a type in an accept attribute, such as ".pdf,image/*". Forms as data use it too.
+    internal static bool IsAccepted(string? accept, string name, string? contentType)
     {
-        if (string.IsNullOrWhiteSpace(Accept))
+        if (string.IsNullOrWhiteSpace(accept))
         {
             return true;
         }
 
-        var name = file.Name;
-        var type = file.ContentType ?? "";
-        foreach (var raw in Accept.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        var type = contentType ?? "";
+        foreach (var raw in accept.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             if (raw.StartsWith('.'))
             {

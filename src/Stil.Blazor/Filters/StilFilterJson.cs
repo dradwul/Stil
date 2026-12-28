@@ -66,7 +66,7 @@ public static class StilFilterJson
         JsonSerializer.Serialize(filter, (JsonTypeInfo<StilFilter>)LinkOptions.GetTypeInfo(typeof(StilFilter)));
 
     // "rules": null and the like become empty lists, so the filter can be used without null checks.
-    private static void Normalize(StilFilter filter)
+    internal static void Normalize(StilFilter filter)
     {
         filter.Rules = [.. (filter.Rules ?? []).OfType<StilFilterRule>()];
         filter.Groups = [.. (filter.Groups ?? []).OfType<StilFilter>()];
