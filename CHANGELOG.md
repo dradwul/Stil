@@ -11,6 +11,22 @@ version could contain breaking changes; they are marked **Breaking**.
 
 ## [Unreleased]
 
+### Added
+
+- **Stil for Blazor**: the e-mails an app sends, written as Razor components,
+  in the new namespace `Stil.Blazor.Emails`. `StilEmail` is the frame, with
+  `StilEmailHeading`, `StilEmailText`, `StilEmailLink`, `StilEmailCode`,
+  `StilEmailButton`, `StilEmailBox`, `StilEmailTable` and `StilEmailRow`,
+  `StilEmailImage` and `StilEmailDivider` in it. They use tables and inline
+  styles, with the theme's colors written out as hex, and follow dark mode in
+  the apps that support it.
+- **Stil for Blazor**: `StilEmailRenderer`, which `AddStil()` registers, makes
+  a subject, HTML and a text version of such a component, in the reader's
+  language, also in a background service. The app sends it. A link that is not
+  http, https, mailto or tel is refused.
+- **Docs site**: an "E-mails" page, with a sign-in code, an invitation and a
+  receipt, each with its text version and its HTML.
+
 ## [1.8.0] - 2026-12-28
 
 Forms from JSON. A form is data: `StilJsonForm` shows it, `StilFormEditor`

@@ -43,6 +43,7 @@ something usable.
 | 31 | Accessibility statement: how Stil meets EN 301 549, tested by hand as well as automatically | Planned (docs only) |
 | 32 | A live demo: the demo app as WebAssembly on GitHub Pages | Planned |
 | 33 | More languages: Icelandic, German, French, Spanish, Dutch, Polish and Estonian | Planned |
+| 34 | E-mail templates: the e-mails an app sends as Razor components, with a text version | Built; the owner tries them in the e-mail apps before the release |
 
 A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
@@ -3356,26 +3357,42 @@ components, with their text versions; they are read in Outlook (classic and
 new), Gmail and Apple Mail by the owner; and bUnit and the docs cover it.
 Released as a minor version.
 
-### Phase 34.1: The frame and the renderer
+### Phase 34.1: The frame and the renderer ✅ Done
 
-- [ ] `StilEmail` (language, preview text, logo or name, footer, width),
+- [x] `StilEmail` (language, preview text, logo or name, footer, width),
   `StilEmailHeading`, `StilEmailText` and `StilEmailDivider`; the theme's
   colors as hex; `StilEmailRenderer`, from a component to HTML and text.
+  `StilEmailLink` was added, since a link needs its color inline too. The
+  components have a namespace of their own, `Stil.Blazor.Emails`, so they do not
+  mix with those for a page. The renderer is a singleton that gives each e-mail
+  a new scope, so a background service can use it, and takes the reader's
+  culture. The colors use the same math as `derived.css`; a test tries 4,096
+  primary colors for AA in light and dark. A theme that sets one neutral
+  without `light-dark()` keeps Stil's own in dark mode, since a mix could not be
+  read. The text version is made from the finished HTML, so it cannot say
+  something else, and every address is checked there too.
 
-### Phase 34.2: What stands out
+### Phase 34.2: What stands out ✅ Done
 
-- [ ] `StilEmailCode` (large, easy to copy, read out digit by digit),
+- [x] `StilEmailCode` (large, easy to copy, read out digit by digit),
   `StilEmailButton` (the whole area can be clicked in Outlook too, and the
   address is in the text version), `StilEmailBox`, `StilEmailImage` and
   `StilEmailTable` for the rows of a receipt.
+  A row is a `StilEmailRow`; the rows line up in columns in the text version.
+  The digits are the name of a group around the code, which can still be
+  selected and copied. The button's space in classic Outlook is wide characters
+  inside the link. That is not tried in Outlook yet (see 34.3).
 
 ### Phase 34.3: Docs, tested by hand, and release
 
-- [ ] A docs page with a live preview of the HTML and the text, and ready
+- [x] A docs page with a live preview of the HTML and the text, and ready
   examples: sign-in code, invitation, receipt; how to send it with what the
-  app already has; the parameters in `Stil.Mcp`; README, CHANGELOG, "Where we
-  are" and a release. Owner: send the examples to yourself and look at them
-  in each e-mail app.
+  app already has; the parameters in `Stil.Mcp` (it reads the docs); README and
+  CHANGELOG. The three examples are 6 to 10 kB, and axe finds nothing in them in
+  light or dark mode.
+- [ ] Owner: send the examples to yourself and look at them in Outlook
+  (classic and new), Gmail and Apple Mail, also in dark mode.
+- [ ] What that finds, "Where we are" and a release.
 
 ---
 
@@ -3466,8 +3483,9 @@ These need the repository or package owner.
   NuGet packages, `Stil.Maps` among them for the first time.
 - [x] Push the `v1.7.0` tag (2026-12-22): CI passed on `main`, and
   `release.yml` published the NuGet packages.
-- [ ] Push the `v1.8.0` tag, after CI passes on `main` (the MCP tests and the
-  axe checks of the forms run only there).
+- [x] Push the `v1.8.0` tag (2026-12-28).
+- [ ] Send the three e-mails of phase 34 to yourself, and look at them in
+  Outlook (classic and new), Gmail and Apple Mail, also in dark mode.
 - [x] Try the drawing pad and the image annotator on a phone (2026-12-28).
 - [ ] Try them with a real pen and with a screen reader.
 
