@@ -3033,11 +3033,16 @@ version.
   server slow. A file's answer is about the file (name, size, type and an id
   the app sets); the app checks the file itself.
 
-### Phase 26.2: The form
+### Phase 26.2: The form ✅ Done
 
-- [ ] `StilJsonForm` renders and validates the model, as steps with
-  `StilWizard` when it has steps, with the built-in texts in the five
-  languages.
+- [x] `StilJsonForm` renders and validates the model, as steps when it has
+  steps, with the built-in texts in the five languages.
+  It uses `StilStepper` and the wizard's look, but not `StilWizard`, which
+  puts a step that shows later last. A step that has been shown stays on the
+  page, hidden, so its files and signature are kept. Next and Submit check
+  the fields and move the focus to the first error, and `ShowErrorsAsync`
+  shows errors from the server. A first docs page is there; a form is sent
+  only when the page is interactive.
 
 ### Phase 26.3: The editor
 
@@ -3297,6 +3302,59 @@ them. Released as a minor version.
 
 - [ ] The localization page lists the languages and their status; README,
   CHANGELOG, "Where we are" and a release.
+
+---
+
+## Phase 34: E-mail templates
+
+Goal: the e-mails an app sends (a sign-in code, an invitation, a receipt) are
+written as Razor components in the app's own colors, and look right in Outlook,
+Gmail and Apple Mail. The app gets the subject, the HTML and a text version,
+and sends them itself.
+
+Two e-mails from a real app, a sign-in code and an invitation, show what is
+shared: the page around it, a heading, one thing that stands out (a code or a
+button), a help text and a line for whoever did not expect the e-mail.
+
+The rules:
+- Stil makes the e-mail; it does not send it. No SMTP, no service, no key.
+- No new package: `HtmlRenderer` is in `Microsoft.AspNetCore.Components.Web`,
+  which `Stil` already uses. It works without a web server, in a background
+  service too.
+- Tables and inline styles only. Classic Outlook for Windows draws e-mails
+  with Word, and is supported until at least 2035. Stil's CSS, tokens and
+  `light-dark()` do not work in an e-mail, so the theme's colors are written
+  out as hex, and the text color on them is computed for WCAG AA.
+- Dark mode is a bonus where it works (Apple Mail). Gmail changes the colors
+  its own way, so the e-mail must be readable after that too.
+- Everything is encoded, and a link can only be http, https, mailto or tel.
+- A test keeps each example well under 102 kB, where Gmail cuts it off.
+
+**Done when (all parts):** the two e-mails above can be written with the
+components, with their text versions; they are read in Outlook (classic and
+new), Gmail and Apple Mail by the owner; and bUnit and the docs cover it.
+Released as a minor version.
+
+### Phase 34.1: The frame and the renderer
+
+- [ ] `StilEmail` (language, preview text, logo or name, footer, width),
+  `StilEmailHeading`, `StilEmailText` and `StilEmailDivider`; the theme's
+  colors as hex; `StilEmailRenderer`, from a component to HTML and text.
+
+### Phase 34.2: What stands out
+
+- [ ] `StilEmailCode` (large, easy to copy, read out digit by digit),
+  `StilEmailButton` (the whole area can be clicked in Outlook too, and the
+  address is in the text version), `StilEmailBox`, `StilEmailImage` and
+  `StilEmailTable` for the rows of a receipt.
+
+### Phase 34.3: Docs, tested by hand, and release
+
+- [ ] A docs page with a live preview of the HTML and the text, and ready
+  examples: sign-in code, invitation, receipt; how to send it with what the
+  app already has; the parameters in `Stil.Mcp`; README, CHANGELOG, "Where we
+  are" and a release. Owner: send the examples to yourself and look at them
+  in each e-mail app.
 
 ---
 

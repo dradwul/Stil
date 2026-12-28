@@ -18,12 +18,24 @@ version could contain breaking changes; they are marked **Breaking**.
   choices, checkbox, rating, files and signature) with their rules, and
   "show when" conditions, which are a `StilFilter` on the answers.
   `StilFormJson` reads and writes it, and refuses a name it does not know, so
-  a misspelled rule is not skipped in silence. The component that shows such a
-  form comes in a later version.
+  a misspelled rule is not skipped in silence.
+- **Stil for Blazor**: `StilJsonForm` shows such a form with Stil's inputs,
+  as steps when it has steps. It checks the rules as the user goes, shows
+  fields and steps by the answers, moves the focus to the first error, and
+  gives the answers and the chosen files on submit. `ShowErrorsAsync` puts
+  errors from the server at their fields.
 - **Stil for Blazor**: `StilFormValidator` checks a form, and the answers to
   it (`StilFormAnswers`), without a browser, so an API runs the same rules as
   the page. It returns only the answers that belong to the form: those of
   fields that show. The messages are in the five languages.
+- **Stil for Blazor**: `StilFileUpload` has `Messages`, for validation
+  messages from the form around it.
+
+### Changed
+
+- **Stil for Blazor**: the form fields and `StilFileUpload` use the language
+  of the `StilPage` or `StilJsonForm` around them for their built-in texts,
+  as the other components do.
 
 ## [1.7.0] - 2026-12-22
 
