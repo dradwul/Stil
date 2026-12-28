@@ -105,6 +105,9 @@
     overflow-x: auto;
 }
 
+/* A scrolling box would keep the editor's preview from staying in view. */
+.docs-example-preview:has(.stil-form-editor) { overflow: visible; }
+
 .docs-example-source { border-top: 1px solid var(--stil-color-border); }
 
 .docs-example-source > summary {

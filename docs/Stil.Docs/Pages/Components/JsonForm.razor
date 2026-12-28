@@ -27,6 +27,21 @@
     </p>
 </DocExample>
 
+<h2 id="editor">Let people build forms</h2>
+<DocExample Type="typeof(FormBuilder)">
+    <p>
+        <code>StilFormEditor</code> adds, moves, changes and removes sections and fields, with the form beside it. Fill in
+        the preview to try the conditions; nothing is sent. It raises a new form after each change, also while something
+        is half done, so check it with <code>StilFormValidator.ValidateForm</code> before you publish it.
+    </p>
+</DocExample>
+<p>
+    A new field gets its key from its label. A field that came with the form keeps its key, since answers may be saved
+    under it, and conditions follow a key that is changed. <code>FieldTypes</code> limits what can be added, such as all
+    but files. The preview stays in view as you scroll; set <code>--stil-form-editor-top</code> to the height of a bar at the top
+    of the page. Do not put the editor inside a form: its preview is one.
+</p>
+
 <h2 id="types">Field types</h2>
 <div class="stil-table-responsive" tabindex="0" role="region" aria-label="Field types">
     <table class="stil-table">
@@ -44,7 +59,7 @@
         </tbody>
     </table>
 </div>
-<p>
+<p class="stil-mt-4">
     <code>showWhen</code>, on a field or a section, is a <a href="components/filter-builder">StilFilter</a> on the answers of
     fields before it. A name that is not part of the format is refused when the form is read, so a misspelled rule is
     not skipped in silence, and <code>StilFormValidator.ValidateForm</code> lists what is wrong when you save a form.
@@ -64,6 +79,7 @@
 
 <h2 id="api">API</h2>
 <ApiTable Type="typeof(StilJsonForm)" />
+<ApiTable Type="typeof(StilFormEditor)" />
 
 @code {
     private const string Server = """

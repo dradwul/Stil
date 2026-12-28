@@ -1,0 +1,19 @@
+@* Save StilFormJson.Serialize(_form), and show it with StilJsonForm where people fill it in. *@
+<StilFormEditor @bind-Form="_form" HeadingLevel="3" style="--stil-form-editor-top: 5rem" />
+
+<details class="stil-mt-4">
+    <summary>The form as JSON</summary>
+    <pre><code>@StilFormJson.Serialize(_form, indented: true)</code></pre>
+</details>
+
+@code {
+    private StilFormData _form = new StilFormData { Title = "Book a visit" }
+        .Add(new StilFormSection()
+            .Add(new() { Key = "name", Label = "Name", Required = true })
+            .Add(new() { Key = "what", Type = StilFormFieldType.Choice, Label = "What is it about?", Required = true, Options = [new("Repair"), new("Service"), new("Other")] })
+            .Add(new()
+            {
+                Key = "more", Type = StilFormFieldType.LongText, Label = "Tell us more",
+                ShowWhen = new() { Rules = [new() { Field = "what", Operator = StilFilterOperator.Is, Value = "Other" }] },
+            }));
+}
