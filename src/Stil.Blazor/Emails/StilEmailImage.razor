@@ -1,0 +1,24 @@
+@inherits StilEmailPart
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="@Start" style="padding:4px 0 20px;">
+<img src="@StilEmailUrl.Image(Src)" alt="@Alt" width="@Pixels" class="stil-email-muted" style="display:block;width:100%;max-width:@(Pixels)px;height:auto;border:0;border-radius:@(Palette.Radius)px;@(Font)font-size:14px;line-height:21px;color:@Palette.Muted;" />
+</td></tr></table>
+
+@code {
+    /// <summary>
+    /// The public address of a PNG, JPEG or GIF (http or https), or <c>cid:</c> and the id of an image that the app attaches.
+    /// Gmail shows no SVG and no <c>data:</c> address.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string? Src { get; set; }
+
+    /// <summary>What the image shows, for those who do not see it: many apps load images only when asked. Empty for one that only decorates.</summary>
+    [Parameter, EditorRequired]
+    public string Alt { get; set; } = "";
+
+    /// <summary>How wide the image is, in pixels. It shrinks on a phone. The default is the width of the text.</summary>
+    [Parameter]
+    public int? Width { get; set; }
+
+    private int Pixels => Math.Min(Width ?? int.MaxValue, ContentWidth);
+}

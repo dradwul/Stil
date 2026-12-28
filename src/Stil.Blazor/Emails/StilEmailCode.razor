@@ -1,0 +1,25 @@
+@inherits StilEmailPart
+
+@* The code is one piece of text without spaces, so a double click takes all of it. The group's name
+   spells it out, since a screen reader can read 123456 as one number. *@
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding:4px 0 20px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" class="stil-email-box" bgcolor="@Palette.Page" style="padding:20px 16px;background-color:@Palette.Page;border-radius:@(Palette.Radius)px;text-align:center;">
+@if (!string.IsNullOrWhiteSpace(Label))
+{
+    <div class="stil-email-muted" style="@(Font)font-size:14px;line-height:21px;color:@Palette.Muted;">@Label</div>
+}
+<div role="group" aria-label="@Spelled" dir="ltr" class="stil-email-text stil-email-code" style="font-family:Consolas, Menlo, Courier New, monospace;font-size:32px;line-height:40px;font-weight:bold;letter-spacing:4px;word-break:break-all;color:@Palette.Text;-webkit-user-select:all;user-select:all;">@Value?.Trim()</div>
+</td></tr></table>
+</td></tr></table>
+
+@code {
+    /// <summary>The code, such as <c>482913</c>.</summary>
+    [Parameter, EditorRequired]
+    public string? Value { get; set; }
+
+    /// <summary>A few words above the code, such as "Your code".</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    private string Spelled => string.Join(' ', (Value ?? "").Where(c => !char.IsWhiteSpace(c)));
+}

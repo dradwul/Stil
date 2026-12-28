@@ -103,8 +103,11 @@ public static class StilCulture
         culture ??= CultureInfo.CurrentUICulture;
         return culture.TextInfo.IsRightToLeft
             || RightToLeft.Contains(culture.TwoLetterISOLanguageName)
-            || RightToLeft.Contains(culture.Name.Split('-')[0]);
+            || IsRightToLeft(culture.Name);
     }
+
+    /// <summary>The same for a language that .NET may not know, or an app without culture data.</summary>
+    internal static bool IsRightToLeft(string language) => RightToLeft.Contains(language.Split('-')[0]);
 
     /// <summary>
     /// For WebAssembly apps: applies the culture from a <c>?culture=</c> link, else the one the

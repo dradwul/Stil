@@ -1,0 +1,17 @@
+@inherits StilEmailPart
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding:4px 0 20px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="@Start" class="stil-email-box stil-email-text" bgcolor="@Palette.Page" style="padding:16px 16px 4px;background-color:@Palette.Page;@Edge;border-radius:@(Palette.Radius)px;text-align:@Start;@(Font)font-size:16px;line-height:24px;color:@Palette.Text;">@ChildContent</td></tr></table>
+</td></tr></table>
+
+@code {
+    /// <summary>What stands out from the rest, in a <see cref="StilEmailText"/> or several.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>A colored edge, such as Warning. Say in words what it means too. Without it, the box has no edge.</summary>
+    [Parameter]
+    public StilVariant? Variant { get; set; }
+
+    private string Edge => Variant is { } variant ? $"border-{Start}:4px solid {Palette.Fill(variant).Fill}" : "border:0";
+}

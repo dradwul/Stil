@@ -1,1 +1,124 @@
 #nullable enable
+Stil.Blazor.Emails.StilEmail
+Stil.Blazor.Emails.StilEmail.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Stil.Blazor.Emails.StilEmail.ChildContent.set -> void
+Stil.Blazor.Emails.StilEmail.FontFamily.get -> string!
+Stil.Blazor.Emails.StilEmail.FontFamily.set -> void
+Stil.Blazor.Emails.StilEmail.Footer.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Stil.Blazor.Emails.StilEmail.Footer.set -> void
+Stil.Blazor.Emails.StilEmail.Language.get -> string?
+Stil.Blazor.Emails.StilEmail.Language.set -> void
+Stil.Blazor.Emails.StilEmail.Logo.get -> string?
+Stil.Blazor.Emails.StilEmail.Logo.set -> void
+Stil.Blazor.Emails.StilEmail.LogoWidth.get -> int
+Stil.Blazor.Emails.StilEmail.LogoWidth.set -> void
+Stil.Blazor.Emails.StilEmail.Name.get -> string?
+Stil.Blazor.Emails.StilEmail.Name.set -> void
+Stil.Blazor.Emails.StilEmail.Preview.get -> string?
+Stil.Blazor.Emails.StilEmail.Preview.set -> void
+Stil.Blazor.Emails.StilEmail.StilEmail() -> void
+Stil.Blazor.Emails.StilEmail.Subject.get -> string?
+Stil.Blazor.Emails.StilEmail.Subject.set -> void
+Stil.Blazor.Emails.StilEmail.Theme.get -> Stil.Blazor.StilTheme?
+Stil.Blazor.Emails.StilEmail.Theme.set -> void
+Stil.Blazor.Emails.StilEmail.Width.get -> int
+Stil.Blazor.Emails.StilEmail.Width.set -> void
+Stil.Blazor.Emails.StilEmailBox
+Stil.Blazor.Emails.StilEmailBox.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Stil.Blazor.Emails.StilEmailBox.ChildContent.set -> void
+Stil.Blazor.Emails.StilEmailBox.StilEmailBox() -> void
+Stil.Blazor.Emails.StilEmailBox.Variant.get -> Stil.Blazor.Components.StilVariant?
+Stil.Blazor.Emails.StilEmailBox.Variant.set -> void
+Stil.Blazor.Emails.StilEmailButton
+Stil.Blazor.Emails.StilEmailButton.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Stil.Blazor.Emails.StilEmailButton.ChildContent.set -> void
+Stil.Blazor.Emails.StilEmailButton.Href.get -> string?
+Stil.Blazor.Emails.StilEmailButton.Href.set -> void
+Stil.Blazor.Emails.StilEmailButton.StilEmailButton() -> void
+Stil.Blazor.Emails.StilEmailButton.Variant.get -> Stil.Blazor.Components.StilVariant
+Stil.Blazor.Emails.StilEmailButton.Variant.set -> void
+Stil.Blazor.Emails.StilEmailCode
+Stil.Blazor.Emails.StilEmailCode.Label.get -> string?
+Stil.Blazor.Emails.StilEmailCode.Label.set -> void
+Stil.Blazor.Emails.StilEmailCode.StilEmailCode() -> void
+Stil.Blazor.Emails.StilEmailCode.Value.get -> string?
+Stil.Blazor.Emails.StilEmailCode.Value.set -> void
+Stil.Blazor.Emails.StilEmailDivider
+Stil.Blazor.Emails.StilEmailDivider.StilEmailDivider() -> void
+Stil.Blazor.Emails.StilEmailHeading
+Stil.Blazor.Emails.StilEmailHeading.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Stil.Blazor.Emails.StilEmailHeading.ChildContent.set -> void
+Stil.Blazor.Emails.StilEmailHeading.Level.get -> int
+Stil.Blazor.Emails.StilEmailHeading.Level.set -> void
+Stil.Blazor.Emails.StilEmailHeading.StilEmailHeading() -> void
+Stil.Blazor.Emails.StilEmailImage
+Stil.Blazor.Emails.StilEmailImage.Alt.get -> string!
+Stil.Blazor.Emails.StilEmailImage.Alt.set -> void
+Stil.Blazor.Emails.StilEmailImage.Src.get -> string?
+Stil.Blazor.Emails.StilEmailImage.Src.set -> void
+Stil.Blazor.Emails.StilEmailImage.StilEmailImage() -> void
+Stil.Blazor.Emails.StilEmailImage.Width.get -> int?
+Stil.Blazor.Emails.StilEmailImage.Width.set -> void
+Stil.Blazor.Emails.StilEmailLink
+Stil.Blazor.Emails.StilEmailLink.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Stil.Blazor.Emails.StilEmailLink.ChildContent.set -> void
+Stil.Blazor.Emails.StilEmailLink.Href.get -> string?
+Stil.Blazor.Emails.StilEmailLink.Href.set -> void
+Stil.Blazor.Emails.StilEmailLink.StilEmailLink() -> void
+Stil.Blazor.Emails.StilEmailMessage
+Stil.Blazor.Emails.StilEmailMessage.<Clone>$() -> Stil.Blazor.Emails.StilEmailMessage!
+Stil.Blazor.Emails.StilEmailMessage.Deconstruct(out string! Subject, out string! Html, out string! Text) -> void
+Stil.Blazor.Emails.StilEmailMessage.Equals(Stil.Blazor.Emails.StilEmailMessage? other) -> bool
+Stil.Blazor.Emails.StilEmailMessage.Html.get -> string!
+Stil.Blazor.Emails.StilEmailMessage.Html.init -> void
+Stil.Blazor.Emails.StilEmailMessage.StilEmailMessage(string! Subject, string! Html, string! Text) -> void
+Stil.Blazor.Emails.StilEmailMessage.Subject.get -> string!
+Stil.Blazor.Emails.StilEmailMessage.Subject.init -> void
+Stil.Blazor.Emails.StilEmailMessage.Text.get -> string!
+Stil.Blazor.Emails.StilEmailMessage.Text.init -> void
+Stil.Blazor.Emails.StilEmailPart
+Stil.Blazor.Emails.StilEmailPart.StilEmailPart() -> void
+Stil.Blazor.Emails.StilEmailRenderer
+Stil.Blazor.Emails.StilEmailRenderer.RenderAsync(System.Type! email, System.Collections.Generic.Dictionary<string!, object?>? parameters, System.Globalization.CultureInfo? culture) -> System.Threading.Tasks.Task<Stil.Blazor.Emails.StilEmailMessage!>!
+Stil.Blazor.Emails.StilEmailRenderer.RenderAsync<TEmail>(System.Collections.Generic.Dictionary<string!, object?>? parameters = null, System.Globalization.CultureInfo? culture = null) -> System.Threading.Tasks.Task<Stil.Blazor.Emails.StilEmailMessage!>!
+Stil.Blazor.Emails.StilEmailRenderer.StilEmailRenderer(System.IServiceProvider! services) -> void
+Stil.Blazor.Emails.StilEmailRow
+Stil.Blazor.Emails.StilEmailRow.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Stil.Blazor.Emails.StilEmailRow.ChildContent.set -> void
+Stil.Blazor.Emails.StilEmailRow.Detail.get -> string?
+Stil.Blazor.Emails.StilEmailRow.Detail.set -> void
+Stil.Blazor.Emails.StilEmailRow.StilEmailRow() -> void
+Stil.Blazor.Emails.StilEmailRow.Strong.get -> bool
+Stil.Blazor.Emails.StilEmailRow.Strong.set -> void
+Stil.Blazor.Emails.StilEmailRow.Value.get -> string?
+Stil.Blazor.Emails.StilEmailRow.Value.set -> void
+Stil.Blazor.Emails.StilEmailTable
+Stil.Blazor.Emails.StilEmailTable.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Stil.Blazor.Emails.StilEmailTable.ChildContent.set -> void
+Stil.Blazor.Emails.StilEmailTable.Label.get -> string?
+Stil.Blazor.Emails.StilEmailTable.Label.set -> void
+Stil.Blazor.Emails.StilEmailTable.StilEmailTable() -> void
+Stil.Blazor.Emails.StilEmailText
+Stil.Blazor.Emails.StilEmailText.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Stil.Blazor.Emails.StilEmailText.ChildContent.set -> void
+Stil.Blazor.Emails.StilEmailText.Muted.get -> bool
+Stil.Blazor.Emails.StilEmailText.Muted.set -> void
+Stil.Blazor.Emails.StilEmailText.StilEmailText() -> void
+override Stil.Blazor.Emails.StilEmail.OnParametersSet() -> void
+override Stil.Blazor.Emails.StilEmailButton.OnParametersSet() -> void
+override Stil.Blazor.Emails.StilEmailMessage.Equals(object? obj) -> bool
+override Stil.Blazor.Emails.StilEmailMessage.GetHashCode() -> int
+override Stil.Blazor.Emails.StilEmailMessage.ToString() -> string!
+static Stil.Blazor.Emails.StilEmailMessage.operator !=(Stil.Blazor.Emails.StilEmailMessage? left, Stil.Blazor.Emails.StilEmailMessage? right) -> bool
+static Stil.Blazor.Emails.StilEmailMessage.operator ==(Stil.Blazor.Emails.StilEmailMessage? left, Stil.Blazor.Emails.StilEmailMessage? right) -> bool
+~override Stil.Blazor.Emails.StilEmail.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Stil.Blazor.Emails.StilEmailBox.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Stil.Blazor.Emails.StilEmailButton.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Stil.Blazor.Emails.StilEmailCode.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Stil.Blazor.Emails.StilEmailDivider.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Stil.Blazor.Emails.StilEmailHeading.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Stil.Blazor.Emails.StilEmailImage.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Stil.Blazor.Emails.StilEmailLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Stil.Blazor.Emails.StilEmailRow.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Stil.Blazor.Emails.StilEmailTable.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Stil.Blazor.Emails.StilEmailText.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

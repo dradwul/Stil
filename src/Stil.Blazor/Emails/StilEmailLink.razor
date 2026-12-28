@@ -1,0 +1,17 @@
+@inherits StilEmailPart
+
+<a href="@StilEmailUrl.Link(Href)" class="stil-email-link" style="color:@Palette.Accent;text-decoration:underline;">@if (ChildContent is null) { @Address } else { @ChildContent }</a>
+
+@code {
+    /// <summary>The whole address: http, https, mailto or tel. Any other is refused.</summary>
+    [Parameter, EditorRequired]
+    public string? Href { get; set; }
+
+    /// <summary>The text of the link. Without it, the link shows its address.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private string? Address => Href?.Trim() is { } href && (href.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase) || href.StartsWith("tel:", StringComparison.OrdinalIgnoreCase))
+        ? href[(href.IndexOf(':') + 1)..].Split('?')[0]
+        : Href?.Trim();
+}

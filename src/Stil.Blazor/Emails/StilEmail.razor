@@ -1,0 +1,159 @@
+@using System.Globalization
+@inject IServiceProvider Services
+
+@* The frame of an e-mail: a whole HTML document, for StilEmailRenderer. Tables and inline styles,
+   since classic Outlook draws it with Word. The style element is only for the apps that read it. *@
+<!DOCTYPE html>
+<html lang="@_language" dir="@Direction" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<meta name="supported-color-schemes" content="light dark" />
+<meta name="x-apple-disable-message-reformatting" />
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no" />
+<title>@Subject</title>
+@((MarkupString)Styles)
+</head>
+<body class="stil-email-page" style="margin:0;padding:0;background-color:@Palette.Page;">
+@if (!string.IsNullOrWhiteSpace(Preview))
+{
+    <div data-stil-text="skip" style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">@Preview@((MarkupString)Filler)</div>
+}
+<div role="article" aria-roledescription="email" aria-label="@Subject" lang="@_language" dir="@Direction">
+<table role="presentation" class="stil-email-page" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="@Palette.Page" style="background-color:@Palette.Page;">
+<tr><td align="center" style="padding:32px 12px;">
+@((MarkupString)$"<!--[if mso]><table role=\"presentation\" width=\"{Width}\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td><![endif]-->")
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:@(Width)px;">
+@if (Logo is not null)
+{
+    <tr><td align="@Start" class="stil-email-side" style="padding:0 @(Padding)px 20px;">
+    <img src="@StilEmailUrl.Image(Logo)" alt="@Name" width="@LogoWidth" class="stil-email-text" style="display:block;width:@(LogoWidth)px;max-width:100%;height:auto;border:0;@TextStyle(18, 24, Palette.Text)font-weight:bold;" />
+    </td></tr>
+}
+else if (!string.IsNullOrWhiteSpace(Name))
+{
+    <tr><td align="@Start" class="stil-email-side stil-email-text" style="padding:0 @(Padding)px 20px;@TextStyle(18, 24, Palette.Text)font-weight:bold;">@Name</td></tr>
+}
+<tr><td align="@Start" class="stil-email-side stil-email-card stil-email-text" bgcolor="@Palette.Surface" style="padding:@(Padding)px @(Padding)px @(Padding / 2)px;background-color:@Palette.Surface;border:1px solid @Palette.Border;border-radius:@(Palette.Radius * 2)px;text-align:@Start;@TextStyle(16, 24, Palette.Text)">
+<CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+</td></tr>
+@if (Footer is not null)
+{
+    <tr><td align="@Start" class="stil-email-side stil-email-muted" style="padding:20px @(Padding)px 0;text-align:@Start;@TextStyle(13, 20, Palette.Muted)">
+    <CascadingValue Value="this" IsFixed="true">@Footer</CascadingValue>
+    </td></tr>
+}
+</table>
+@((MarkupString)"<!--[if mso]></td></tr></table><![endif]-->")
+</td></tr>
+</table>
+</div>
+</body>
+</html>
+
+@code {
+    internal const int Padding = 32;
+
+    // No quotes: these names need none, and Word stops reading at a font it does not know.
+    internal const string SystemFonts = "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif";
+
+    // Keeps the app from filling the line in the inbox with the start of the e-mail itself.
+    private static readonly string Filler = string.Concat(Enumerable.Repeat("&#847;&zwnj;&nbsp;", 80));
+
+    private string _language = "en";
+
+    /// <summary>The subject, on one line. It is also the title of the document.</summary>
+    [Parameter, EditorRequired]
+    public string? Subject { get; set; }
+
+    /// <summary>
+    /// The line that the inbox shows after the subject, hidden in the e-mail. Without it, the inbox
+    /// shows the start of the e-mail. A sign-in code here can be read without opening it, also on a locked phone.
+    /// </summary>
+    [Parameter]
+    public string? Preview { get; set; }
+
+    /// <summary>The name of the app or the company, shown above the card, or as the text alternative of the logo.</summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// The address of a logo to show instead of the name: a PNG or JPEG at a public address, since Gmail
+    /// and Outlook show no SVG. Choose one that can be seen on both light and dark.
+    /// </summary>
+    [Parameter]
+    public string? Logo { get; set; }
+
+    /// <summary>How wide the logo is, in pixels. The default is 140; make the file twice as wide for sharp screens.</summary>
+    [Parameter]
+    public int LogoWidth { get; set; } = 140;
+
+    /// <summary>What the e-mail says, with the other StilEmail components.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Small text under the card, such as who sent it and why.</summary>
+    [Parameter]
+    public RenderFragment? Footer { get; set; }
+
+    /// <summary>The most pixels the e-mail is wide. The default is 600, which fits the reading pane of every app.</summary>
+    [Parameter]
+    public int Width { get; set; } = 600;
+
+    /// <summary>The language of the e-mail, such as <c>sv</c>, for screen readers. The default is the culture it is rendered with.</summary>
+    [Parameter]
+    public string? Language { get; set; }
+
+    /// <summary>Colors and corners for this e-mail, before those in <c>AddStil()</c>. They are written out as hex.</summary>
+    [Parameter]
+    public StilTheme? Theme { get; set; }
+
+    /// <summary>
+    /// The fonts, as in CSS. The default is the reader's own system font: most e-mail apps do not load web fonts, so
+    /// the font in the theme is not used. Outlook on Windows always shows Segoe UI or Arial.
+    /// </summary>
+    [Parameter]
+    public string FontFamily { get; set; } = SystemFonts;
+
+    internal StilEmailPalette Palette { get; private set; } = default!;
+
+    internal bool RightToLeft { get; private set; }
+
+    private string Direction => RightToLeft ? "rtl" : "ltr";
+
+    private string Start => RightToLeft ? "right" : "left";
+
+    protected override void OnParametersSet()
+    {
+        if (FontFamily.IndexOfAny([';', '{', '}', '<', '>', '"']) >= 0)
+        {
+            throw new InvalidOperationException($"FontFamily has an invalid value '{FontFamily}'.");
+        }
+
+        var culture = string.IsNullOrWhiteSpace(Language) ? CultureInfo.CurrentUICulture : null;
+        _language = culture is null ? Language!.Trim() : culture.Name.Length == 0 ? "en" : culture.Name;
+        RightToLeft = StilCulture.IsRightToLeft(_language);
+        Palette = new StilEmailPalette(Theme, (Services.GetService(typeof(StilOptions)) as StilOptions)?.Theme);
+    }
+
+    private string TextStyle(int size, int line, StilEmailColor color) =>
+        $"font-family:{FontFamily};font-size:{size}px;line-height:{line}px;color:{color};";
+
+    // Dark mode for the apps that follow it, such as Apple Mail; less padding on a phone; and for
+    // Outlook on Windows a font it has, and pixels that are pixels on a large screen.
+    private string Styles => $$$"""
+        <!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><style>td,th,p,a,div,h1,h2,h3{font-family:'Segoe UI',Arial,sans-serif !important}.stil-email-code{font-family:Consolas,monospace !important}</style><![endif]-->
+        <style>
+        @media (max-width:480px){.stil-email-side{padding-left:20px !important;padding-right:20px !important}}
+        @media (prefers-color-scheme:dark){
+        .stil-email-page,.stil-email-box{background-color:{{{Palette.DarkPage}}} !important}
+        .stil-email-card{background-color:{{{Palette.DarkSurface}}} !important;border-color:{{{Palette.DarkBorder}}} !important}
+        .stil-email-text{color:{{{Palette.DarkText}}} !important}
+        .stil-email-muted{color:{{{Palette.DarkMuted}}} !important}
+        .stil-email-link{color:{{{Palette.DarkAccent}}} !important}
+        .stil-email-line{border-color:{{{Palette.DarkBorder}}} !important}
+        }
+        </style>
+        """;
+}

@@ -1,0 +1,27 @@
+@inherits StilEmailPart
+
+@switch (Level)
+{
+    case 1:
+        <h1 class="stil-email-text" style="@Style(24, 32)">@ChildContent</h1>
+        break;
+    case 2:
+        <h2 class="stil-email-text" style="@Style(20, 28)">@ChildContent</h2>
+        break;
+    default:
+        <h3 class="stil-email-text" style="@Style(16, 24)">@ChildContent</h3>
+        break;
+}
+
+@code {
+    /// <summary>The heading.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The level of the heading, 1 to 3. The default is 1, once in each e-mail.</summary>
+    [Parameter]
+    public int Level { get; set; } = 1;
+
+    private string Style(int size, int line) =>
+        $"margin:0 0 12px;{Font}font-size:{size}px;line-height:{line}px;font-weight:bold;color:{Palette.Text};";
+}

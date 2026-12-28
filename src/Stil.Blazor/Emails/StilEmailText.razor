@@ -1,0 +1,13 @@
+@inherits StilEmailPart
+
+<p class="@(Muted ? "stil-email-muted" : "stil-email-text")" style="margin:0 0 16px;@(Font)font-size:@(Muted ? "14px;line-height:21px" : "16px;line-height:24px");color:@(Muted ? Palette.Muted : Palette.Text);">@ChildContent</p>
+
+@code {
+    /// <summary>A paragraph: text, <c>&lt;strong&gt;</c>, <c>&lt;br /&gt;</c> and <see cref="StilEmailLink"/>.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Smaller and softer, for what fewer need to read, such as the line for whoever did not expect the e-mail.</summary>
+    [Parameter]
+    public bool Muted { get; set; }
+}

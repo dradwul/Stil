@@ -848,6 +848,54 @@ replaces `PageTitle` and `HeadContent` (a page shows only one
 Map the builders to endpoints in `Program.cs`, such as
 `app.MapGet("/sitemap.xml", () => Results.Text(sitemap.ToXml(), "application/xml"))`.
 
+### E-mails
+
+The e-mails an app sends are components too, in `Stil.Blazor.Emails`. They
+use tables and inline styles, since e-mail apps know neither Stil's stylesheet
+nor its tokens; the theme's colors are written out as hex.
+
+```razor
+@using Stil.Blazor.Emails
+
+<StilEmail Subject="Your sign-in code" Preview="It works for 10 minutes." Name="Harbor">
+    <StilEmailHeading>Sign in to Harbor</StilEmailHeading>
+    <StilEmailText>Write this code on the page where you started.</StilEmailText>
+    <StilEmailCode Value="@Code" Label="Your code" />
+    <StilEmailText Muted>Did you not try to sign in? Then you can ignore this e-mail.</StilEmailText>
+</StilEmail>
+
+@code {
+    [Parameter, EditorRequired] public string? Code { get; set; }
+}
+```
+
+`StilEmailRenderer`, which `AddStil()` registers, makes the message, on the
+server or in a background service. The app sends it:
+
+```csharp
+var message = await emails.RenderAsync<SignInCode>(
+    new() { [nameof(SignInCode.Code)] = code }, culture: CultureInfo.GetCultureInfo("sv"));
+// message.Subject, message.Html, message.Text
+```
+
+| Component | Parameters |
+| --- | --- |
+| `StilEmail` | `Subject` (required), `Preview` (the line the inbox shows after it), `Name`, `Logo` (a PNG or JPEG at a public address) and `LogoWidth` (140), `Footer`, `Width` (600), `Language` (that of the culture), `Theme` (before the one in `AddStil()`), `FontFamily`. |
+| `StilEmailHeading` | `Level`, 1 to 3. |
+| `StilEmailText` | `Muted`. |
+| `StilEmailLink` | `Href`; without content it shows its address. |
+| `StilEmailCode` | `Value`, `Label`. A double click takes the whole code, and a screen reader reads it digit by digit. |
+| `StilEmailButton` | `Href`, `Variant`. The text version has the address on a line of its own. |
+| `StilEmailBox` | `Variant`, for a colored edge. |
+| `StilEmailTable`, `StilEmailRow` | `Label`; `Value`, `Detail` and `Strong` for each row, such as those of a receipt. |
+| `StilEmailImage` | `Src` (http, https or `cid:`), `Alt`, `Width`. |
+| `StilEmailDivider` | |
+
+Links and images need whole addresses. A link that is not http, https, mailto
+or tel is refused, also in an `<a>` of your own; all other text is encoded. A
+theme color can be hex, `rgb()`, `hsl()`, `oklch()` or a name; with `var()` or
+`color-mix()`, give the e-mail a `Theme` of its own.
+
 ## Stil CSS and the matching components
 
 | Stil CSS | Blazor component |

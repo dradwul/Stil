@@ -36,6 +36,9 @@ public sealed partial class StilTheme
     [JsonObjectCreationHandling(JsonObjectCreationHandling.Populate)]
     public IDictionary<string, string> Tokens { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
 
+    /// <summary>The value of a token, or null when the theme does not set it. One in <see cref="Tokens"/> wins, as it is written last.</summary>
+    internal string? Find(string token) => GetDeclarations().Where(declaration => declaration.Name == token).Select(declaration => declaration.Value).LastOrDefault();
+
     /// <summary>True when the theme overrides at least one token.</summary>
     [JsonIgnore]
     public bool HasOverrides => GetDeclarations().Any();

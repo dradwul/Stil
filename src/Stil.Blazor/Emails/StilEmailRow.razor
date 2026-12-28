@@ -1,0 +1,26 @@
+@inherits StilEmailPart
+
+<tr>
+<th scope="row" align="@Start" valign="top" class="stil-email-text stil-email-line" style="padding:10px 0;@Style;text-align:@Start;">@ChildContent@if (!string.IsNullOrWhiteSpace(Detail)) {<br /><span class="stil-email-muted" style="font-size:14px;font-weight:normal;color:@Palette.Muted;">@Detail</span>}</th>
+<td align="@End" valign="top" class="stil-email-text stil-email-line" style="padding:10px 0;padding-@Start:16px;@Style;text-align:@End;white-space:nowrap;">@Value</td>
+</tr>
+
+@code {
+    /// <summary>What the row is about, such as an article or "Total".</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The value, at the end of the row, already written for the reader: <c>price.ToString("C")</c>.</summary>
+    [Parameter]
+    public string? Value { get; set; }
+
+    /// <summary>A smaller line under it, such as "2 × 129 kr".</summary>
+    [Parameter]
+    public string? Detail { get; set; }
+
+    /// <summary>Bold, for a total.</summary>
+    [Parameter]
+    public bool Strong { get; set; }
+
+    private string Style => $"{Font}font-size:16px;line-height:24px;font-weight:{(Strong ? "bold" : "normal")};color:{Palette.Text};border-bottom:1px solid {Palette.Border}";
+}

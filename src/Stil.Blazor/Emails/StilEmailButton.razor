@@ -1,0 +1,31 @@
+@inherits StilEmailPart
+
+@* Word gives a link no padding, so for Outlook on Windows the space is wide characters inside the
+   link: the whole button can be clicked there too. *@
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding:4px 0 20px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="@_fill" style="background-color:@_fill;border-radius:@(Palette.Radius)px;">
+<a href="@StilEmailUrl.Link(Href)" data-stil-text="button" style="display:inline-block;padding:12px 24px;@(Font)font-size:16px;line-height:24px;font-weight:bold;color:@_text;background-color:@_fill;border-radius:@(Palette.Radius)px;text-decoration:none;mso-padding-alt:0;">@((MarkupString)Before)@ChildContent@((MarkupString)After)</a>
+</td></tr></table>
+</td></tr></table>
+
+@code {
+    private const string Before = "<!--[if mso]><i style=\"mso-font-width:200%;mso-text-raise:18pt\" hidden>&emsp;</i><span style=\"mso-text-raise:9pt\"><![endif]-->";
+    private const string After = "<!--[if mso]></span><i style=\"mso-font-width:200%\" hidden>&emsp;&#8203;</i><![endif]-->";
+
+    private StilEmailColor _fill;
+    private StilEmailColor _text;
+
+    /// <summary>The whole address: http, https, mailto or tel. Any other is refused. The text version shows it on a line of its own.</summary>
+    [Parameter, EditorRequired]
+    public string? Href { get; set; }
+
+    /// <summary>What the button does, such as "Accept the invitation".</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The color of the button. The default is the primary color. The text on it is white or dark, whichever can be read.</summary>
+    [Parameter]
+    public StilVariant Variant { get; set; }
+
+    protected override void OnParametersSet() => (_fill, _text) = Palette.Fill(Variant);
+}
