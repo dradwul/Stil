@@ -1,0 +1,23 @@
+@* Every change is in the answers at once, so a draft can be saved as the user goes. *@
+<StilJsonForm Form="_survey" @bind-Answers="_answers" SubmitText="Send" HeadingLevel="3" />
+<p class="stil-mt-4">The answers so far: <code>@StilFormJson.SerializeAnswers(_answers)</code></p>
+
+@code {
+    private StilFormAnswers _answers = new StilFormAnswers().Set("days", new[] { "Tue", "Thu" });
+
+    private readonly StilFormData _survey = new StilFormData { Title = "Lunch at the office" }
+        .Add(new StilFormSection()
+            .Add(new() { Key = "score", Type = StilFormFieldType.Rating, Label = "How is the food?", Required = true })
+            .Add(new()
+            {
+                Key = "why", Type = StilFormFieldType.LongText, Label = "What should be better?", Max = "500",
+                ShowWhen = new() { Rules = [new() { Field = "score", Operator = StilFilterOperator.Between, Value = "1", Value2 = "3" }] },
+            })
+            .Add(new()
+            {
+                Key = "days", Type = StilFormFieldType.Choices, Label = "Which days do you eat here?",
+                Options = [new("Mon", "Monday"), new("Tue", "Tuesday"), new("Wed", "Wednesday"), new("Thu", "Thursday"), new("Fri", "Friday")],
+            })
+            .Add(new() { Key = "time", Type = StilFormFieldType.Time, Label = "When do you eat?", Min = "11:00", Max = "14:00" })
+            .Add(new() { Key = "diet", Type = StilFormFieldType.Choice, Label = "Diet", Options = [new("Vegetarian"), new("Vegan"), new("Halal"), new("Gluten free")] }));
+}

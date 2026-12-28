@@ -1,0 +1,61 @@
+@* The form is only data: it could come from a file, a database or an API. *@
+@if (_sent is null)
+{
+    <StilJsonForm Form="_form" OnSubmit="SendAsync" SubmitText="Send the report" HeadingLevel="3" />
+}
+else
+{
+    <StilAlert Variant="StilVariant.Success">Thank you. This is what the server would store:</StilAlert>
+    <pre class="stil-mt-4"><code>@_sent</code></pre>
+    <StilButton Appearance="StilButtonAppearance.Outline" OnClick="() => _sent = null">Fill in another</StilButton>
+}
+
+@code {
+    private readonly StilFormData _form = StilFormJson.Deserialize("""
+        {
+          "version": 1,
+          "title": "Report damage",
+          "sections": [
+            {
+              "step": "The damage",
+              "fields": [
+                { "key": "title", "type": "text", "label": "What is damaged?", "required": true, "max": 60 },
+                { "key": "kind", "type": "choice", "label": "Kind of damage", "required": true,
+                  "options": ["Scratch", "Dent", { "value": "other", "text": "Something else" }] },
+                { "key": "otherKind", "type": "text", "label": "What kind?", "required": true,
+                  "showWhen": { "rules": [{ "field": "kind", "operator": "is", "value": "other" }] } },
+                { "key": "places", "type": "choices", "label": "Where on the van?", "options": ["Front", "Left side", "Right side", "Back"] },
+                { "key": "day", "type": "date", "label": "Day", "required": true, "min": "2026-01-01" },
+                { "key": "cost", "type": "number", "label": "Estimated cost", "help": "In euros, when you know it.", "min": 0, "max": 50000, "decimals": 2 }
+              ]
+            },
+            {
+              "step": "Photos",
+              "fields": [
+                { "key": "photos", "type": "file", "label": "Photos", "help": "Up to three, 5 MB each.", "accept": "image/*", "max": 3, "maxFileSize": 5242880 },
+                { "key": "insurance", "type": "checkbox", "label": "Send it to the insurance company" }
+              ]
+            },
+            {
+              "step": "Insurance",
+              "description": "The insurance company needs to know who reports the damage.",
+              "showWhen": { "rules": [{ "field": "insurance", "operator": "is", "value": true }] },
+              "fields": [
+                { "key": "email", "type": "email", "label": "Your e-mail", "required": true },
+                { "key": "plate", "type": "text", "label": "Registration number", "placeholder": "ABC123", "required": true,
+                  "pattern": "[A-Z]{3}[0-9]{3}", "patternText": "Three capital letters and three digits, such as ABC123." },
+                { "key": "signature", "type": "signature", "label": "Signature", "required": true }
+              ]
+            }
+          ]
+        }
+        """);
+
+    private string? _sent;
+
+    private Task SendAsync(StilFormSubmission submission)
+    {
+        _sent = StilFormJson.SerializeAnswers(submission.Answers, indented: true);
+        return Task.CompletedTask;
+    }
+}

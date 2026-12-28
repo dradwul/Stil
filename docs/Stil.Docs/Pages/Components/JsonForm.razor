@@ -1,0 +1,93 @@
+@page "/components/json-form"
+@using Stil.Docs.Examples.JsonForm
+
+<DocsHeader Title="Forms from JSON" Eyebrow="Data"
+            Description="A form described as data: fields, rules, steps and conditions. Change a survey or a settings page without a new version of the app, and check the answers on the server with the same rules." />
+
+<p>
+    A <code>StilFormData</code> has sections of fields, each with a key, a type, a label and its rules.
+    <code>StilJsonForm</code> shows it with Stil's inputs, and <code>StilFormValidator</code> checks the answers where
+    they are received. The component needs an interactive render mode.
+</p>
+
+<h2 id="report">A form in steps</h2>
+<DocExample Type="typeof(DamageReport)">
+    <p>
+        A section with a <code>step</code> starts a new step. "Something else" shows one more field, and the box about the
+        insurance company adds a whole step. Next checks the fields of the step and moves the focus to the first one with
+        an error. A field that does not show is not required, and its answer is not kept.
+    </p>
+</DocExample>
+
+<h2 id="answers">The answers</h2>
+<DocExample Type="typeof(Survey)">
+    <p>
+        <code>@@bind-Answers</code> gives the answers to start from, such as a saved draft, and follows each change. They
+        are not checked until the user submits. A form can also be built in C#.
+    </p>
+</DocExample>
+
+<h2 id="types">Field types</h2>
+<div class="stil-table-responsive" tabindex="0" role="region" aria-label="Field types">
+    <table class="stil-table">
+        <thead><tr><th scope="col">Type</th><th scope="col">Answer</th><th scope="col">Rules besides <code>required</code></th></tr></thead>
+        <tbody>
+            <tr><th scope="row"><code>text</code>, <code>longText</code>, <code>email</code></th><td>A text</td><td><code>min</code> and <code>max</code> characters, <code>pattern</code> with <code>patternText</code></td></tr>
+            <tr><th scope="row"><code>number</code></th><td>A number</td><td><code>min</code>, <code>max</code>, <code>decimals</code></td></tr>
+            <tr><th scope="row"><code>date</code>, <code>time</code></th><td><code>"2026-12-28"</code>, <code>"14:30"</code></td><td><code>min</code>, <code>max</code> in the same form</td></tr>
+            <tr><th scope="row"><code>choice</code></th><td>The option's value</td><td><code>options</code></td></tr>
+            <tr><th scope="row"><code>choices</code></th><td>A list of values</td><td><code>options</code>, <code>min</code> and <code>max</code> of them</td></tr>
+            <tr><th scope="row"><code>checkbox</code></th><td><code>true</code> or <code>false</code></td><td>Required means that it must be checked</td></tr>
+            <tr><th scope="row"><code>rating</code></th><td>A number from 1</td><td><code>max</code>, 5 when it is not set</td></tr>
+            <tr><th scope="row"><code>file</code></th><td>A list of names, sizes and types</td><td><code>accept</code>, <code>maxFileSize</code> in bytes, <code>min</code> and <code>max</code> files (one when it is not set)</td></tr>
+            <tr><th scope="row"><code>signature</code></th><td>The strokes or the typed name</td><td></td></tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    <code>showWhen</code>, on a field or a section, is a <a href="components/filter-builder">StilFilter</a> on the answers of
+    fields before it. A name that is not part of the format is refused when the form is read, so a misspelled rule is
+    not skipped in silence, and <code>StilFormValidator.ValidateForm</code> lists what is wrong when you save a form.
+</p>
+
+<h2 id="server">Check the answers on the server</h2>
+<p>
+    Anyone can send anything to an API, so check the answers there too. Save the answers the result has, not those that
+    came in: it leaves out answers to fields that do not show or are not in the form. About a file it can only check what
+    the browser says, so check the file you receive as well.
+</p>
+<CodeBlock Code="@Server" Language="csharp" />
+<p>
+    When the server finds an error that the form did not, such as an e-mail that is already in use, show it at its field
+    with <code>ShowErrorsAsync</code>.
+</p>
+
+<h2 id="api">API</h2>
+<ApiTable Type="typeof(StilJsonForm)" />
+
+@code {
+    private const string Server = """
+        app.MapPost("/reports", async (HttpRequest request, IStilLocalizer texts, ReportStore reports) =>
+        {
+            StilFormAnswers answers;
+            try
+            {
+                answers = StilFormJson.DeserializeAnswers(await new StreamReader(request.Body).ReadToEndAsync());
+            }
+            catch (JsonException)
+            {
+                return Results.BadRequest();
+            }
+
+            // The form the server has, never one that the client sends.
+            var result = StilFormValidator.Validate(reports.Form, answers, texts);
+            if (!result.IsValid)
+            {
+                return Results.UnprocessableEntity(result.Errors);
+            }
+
+            await reports.SaveAsync(StilFormJson.SerializeAnswers(result.Answers));
+            return Results.NoContent();
+        });
+        """;
+}

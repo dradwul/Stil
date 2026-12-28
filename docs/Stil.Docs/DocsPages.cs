@@ -62,6 +62,7 @@ public static class DocsPages
         new("Data", StilIcons.Folder,
         [
             new("Data grid", "components/data-grid", Audience: DocsAudience.BlazorOnly, Keywords: "table grid sort sorting filter paging pagination edit export csv group virtualization columns"),
+            new("Forms from JSON", "components/json-form", Audience: DocsAudience.BlazorOnly, Keywords: "form json data survey questionnaire settings dynamic schema conditions show when steps wizard validation server rules answers"),
             new("Filter and sort builder", "components/filter-builder", Audience: DocsAudience.BlazorOnly, Keywords: "filter sort query search conditions rules and or builder saved views json link url share bookmark"),
             new("Tree grid", "components/tree-grid", Audience: DocsAudience.BlazorOnly, Keywords: "hierarchy nested rows table"),
             new("Tree view", "components/tree-view", Audience: DocsAudience.BlazorOnly, Keywords: "tree hierarchy folders nested"),
