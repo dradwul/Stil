@@ -3044,10 +3044,16 @@ version.
   shows errors from the server. A first docs page is there; a form is sent
   only when the page is interactive.
 
-### Phase 26.3: The editor
+### Phase 26.3: The editor ✅ Done
 
-- [ ] An editor, generated like `StilBlockEditor`: add, move and edit
+- [x] An editor, generated like `StilBlockEditor`: add, move and edit
   fields, with a live preview.
+  `StilFormEditor` works on a copy and raises a new form after each change,
+  like `StilFilterBuilder`, which it uses for the conditions. Each section and
+  field is a row that opens its settings. A field moves between sections with
+  the same buttons, and what is removed can be put back. A new field gets its
+  key from its label. While something is wrong, the preview keeps the last
+  form that worked. The form's language is kept but not edited.
 
 ### Phase 26.4: Docs and release
 

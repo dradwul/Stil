@@ -24,6 +24,10 @@ version could contain breaking changes; they are marked **Breaking**.
   fields and steps by the answers, moves the focus to the first error, and
   gives the answers and the chosen files on submit. `ShowErrorsAsync` puts
   errors from the server at their fields.
+- **Stil for Blazor**: `StilFormEditor` builds such a form: sections and
+  fields to add, move, change and remove (with undo), the conditions with
+  `StilFilterBuilder`, and the form beside it to try. What is wrong is listed
+  and leads to its field. `FieldTypes` limits the types on offer.
 - **Stil for Blazor**: `StilFormValidator` checks a form, and the answers to
   it (`StilFormAnswers`), without a browser, so an API runs the same rules as
   the page. It returns only the answers that belong to the form: those of
@@ -36,6 +40,12 @@ version could contain breaking changes; they are marked **Breaking**.
 - **Stil for Blazor**: the form fields and `StilFileUpload` use the language
   of the `StilPage` or `StilJsonForm` around them for their built-in texts,
   as the other components do.
+
+### Fixed
+
+- **Stil for Blazor**: in `StilFilterBuilder`, a rule whose saved value is no
+  longer an option showed the first option as if it were chosen. It now shows
+  "Choose…".
 
 ## [1.7.0] - 2026-12-22
 
