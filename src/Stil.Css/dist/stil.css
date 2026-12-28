@@ -5048,6 +5048,64 @@
     margin: 0;
   }
 
+  .stil-form-editor {
+    gap: var(--stil-space-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    align-items: start;
+    display: grid;
+  }
+
+  .stil-form-editor-preview {
+    top: var(--stil-form-editor-top, var(--stil-space-4));
+    min-width: 0;
+    position: sticky;
+  }
+
+  :is(.stil-form-editor-section, .stil-form-editor-field) {
+    border: 1px solid var(--stil-color-border);
+    border-radius: var(--stil-radius-md);
+  }
+
+  .stil-form-editor-section {
+    padding: var(--stil-space-2);
+  }
+
+  .stil-form-editor-row {
+    display: flex;
+  }
+
+  .stil-form-editor-toggle {
+    flex: 1;
+    justify-content: start;
+    min-width: 0;
+  }
+
+  .stil-form-editor-section > .stil-form-editor-row > .stil-form-editor-toggle {
+    font-weight: var(--stil-font-weight-bold);
+  }
+
+  .stil-form-editor-panel {
+    padding: var(--stil-space-2) var(--stil-space-3) var(--stil-space-3);
+  }
+
+  .stil-form-editor-pair {
+    gap: var(--stil-space-3);
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    display: grid;
+  }
+
+  .stil-form-editor-problem {
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    padding: 0;
+    text-decoration: underline;
+  }
+
   .stil-event, .stil-calendar-dot {
     --_bg: var(--stil-event-color, var(--stil-color-primary));
   }

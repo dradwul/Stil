@@ -1811,6 +1811,12 @@ export function focusInvalid(form) {
     form?.querySelector(':is([aria-invalid="true"], [data-stil-invalid] :is(input, button)):not([hidden] *)')?.focus();
 }
 
+// Focuses an element, with its text selected when it has any: a new name to type over (StilFormEditor).
+export function focusAndSelect(element) {
+    element?.focus();
+    element?.select?.();
+}
+
 // Focuses the first field of the row or cell being edited in a data grid (StilDataGrid EditMode).
 export function focusEditor(table) {
     table?.querySelector('[data-stil-editor] :is(input, select, textarea)')?.focus();

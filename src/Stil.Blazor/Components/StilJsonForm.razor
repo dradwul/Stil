@@ -40,7 +40,7 @@
                                     }
                                     @foreach (var section in step.Sections.Where(Shows))
                                     {
-                                        @Section(section, HasSteps ? TopLevel + 1 : TopLevel)
+                                        @Section(section, step.Title, HasSteps ? TopLevel + 1 : TopLevel)
                                     }
                                 </div>
                             </div>
@@ -100,6 +100,7 @@
     private IJSObjectReference? _module;
     private ElementReference _root;
     private ElementReference _panel;
+    private StilFormPreview? _previewed;
     private bool _submitting;
 
     // Before that, the browser itself would post the form and leave the page.
@@ -138,6 +139,9 @@
     /// <summary>The fields cannot be changed and the form cannot be submitted. The user can still go between steps.</summary>
     [Parameter]
     public bool Disabled { get; set; }
+
+    [CascadingParameter]
+    private StilFormPreview? Preview { get; set; }
 
     protected override CultureInfo TextCulture => _culture ?? base.TextCulture;
 
@@ -194,6 +198,7 @@
         ArgumentNullException.ThrowIfNull(Form);
         if (ReferenceEquals(Form, _form) && (Answers is null || ReferenceEquals(Answers, _answers)))
         {
+            ShowPreviewed();
             return;
         }
 
@@ -224,6 +229,26 @@
         if (_current is not null)
         {
             _visited.Add(_current);
+        }
+
+        _previewed = null;
+        ShowPreviewed();
+    }
+
+    // In StilFormEditor's preview, the step of what is being edited shows.
+    private void ShowPreviewed()
+    {
+        if (ReferenceEquals(Preview, _previewed))
+        {
+            return;
+        }
+
+        _previewed = Preview;
+        if (Preview is not null && Preview.Section < Form.Sections.Count
+            && _steps.FirstOrDefault(step => step.Sections.Contains(Form.Sections[Preview.Section])) is { } step && Shows(step))
+        {
+            _current = step;
+            _visited.Add(step);
         }
     }
 
@@ -429,10 +454,12 @@
 
     // ---- Fields
 
-    private RenderFragment Section(StilFormSection section, int level)
+    private RenderFragment Section(StilFormSection section, string stepTitle, int level)
     {
         var titleId = $"{_id}-section-{Form.Sections.IndexOf(section)}";
-        var titled = !string.IsNullOrWhiteSpace(section.Title);
+
+        // Not twice, when the section is named as its step.
+        var titled = !string.IsNullOrWhiteSpace(section.Title) && section.Title != stepTitle;
         return @<section @key="section" class="stil-stack stil-gap-4" aria-labelledby="@(titled ? titleId : null)">
             @if (titled)
             {

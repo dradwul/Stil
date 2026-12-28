@@ -186,8 +186,9 @@
                 <option value="false">@Localize(null, "FilterBuilder.No")</option>
             </select>,
         StilFilterType.Choice =>
-            @<select class="stil-select stil-select-sm" aria-label="@label" value="@(value ?? "")" @onchange="args => SetValueAsync(set, args)">
-                @if (value is null)
+            @<select class="stil-select stil-select-sm" aria-label="@label" value="@(OptionOf(field, value)?.Value ?? "")" @onchange="args => SetValueAsync(set, args)">
+                @* Also for a saved value that is no longer an option; the first option would look chosen. *@
+                @if (OptionOf(field, value) is null)
                 {
                     <option value="">@Localize(null, "FilterBuilder.Choose")</option>
                 }
@@ -197,9 +198,12 @@
                 }
             </select>,
         _ =>
-            @<input type="@InputType(field.Type)" step="@(field.Type == StilFilterType.Number ? "any" : null)"
+            @<input type="@(field.IsTime ? "time" : InputType(field.Type))" step="@(field.Type == StilFilterType.Number ? "any" : null)"
                     class="stil-input stil-input-sm" aria-label="@label" value="@value" @onchange="args => SetValueAsync(set, args)" />,
     };
+
+    private static StilFilterOption? OptionOf(StilFilterField<TItem> field, string? value) =>
+        field.Options?.FirstOrDefault(option => string.Equals(option.Value, value, field.ValueType.IsEnum ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal));
 
     private static string InputType(StilFilterType type) => type switch
     {
@@ -270,11 +274,13 @@
         rule.Values.Remove(value);
         if (args.Value is true)
         {
-            // In the options' order, so the summary and the saved filter read the same way each time.
             rule.Values.Add(value);
-            var order = FieldOf(rule)?.Options?.Select(option => option.Value).ToList() ?? [];
-            rule.Values = [.. rule.Values.OrderBy(item => order.IndexOf(item))];
         }
+
+        // In the options' order, so the summary and the saved filter read the same way each time.
+        // A value that is no longer an option has no box to clear, so it goes with the first change.
+        var order = FieldOf(rule)?.Options?.Select(option => option.Value).ToList() ?? [];
+        rule.Values = [.. rule.Values.Where(order.Contains).OrderBy(order.IndexOf)];
 
         return RaiseAsync();
     }
@@ -325,7 +331,8 @@
     // ----- Words -----------------------------------------------------------------------------------------
 
     private string OperatorText(StilFilterField<TItem> field, StilFilterOperator op) =>
-        field.Type == StilFilterType.Date && op is StilFilterOperator.GreaterThan or StilFilterOperator.AtLeast or StilFilterOperator.LessThan or StilFilterOperator.AtMost
+        (field.Type == StilFilterType.Date && op is StilFilterOperator.GreaterThan or StilFilterOperator.AtLeast or StilFilterOperator.LessThan or StilFilterOperator.AtMost)
+            || (field.IsTime && op is StilFilterOperator.GreaterThan or StilFilterOperator.LessThan)
             ? Localize(null, $"FilterBuilder.Date{op}")
             : Localize(null, $"FilterBuilder.{op}");
 
@@ -366,10 +373,9 @@
 
         return field.Type switch
         {
-            StilFilterType.Text => Format("FilterBuilder.QuoteFormat", value),
+            StilFilterType.Text when !field.IsTime => Format("FilterBuilder.QuoteFormat", value),
             StilFilterType.Boolean => Localize(null, parsed is true ? "FilterBuilder.Yes" : "FilterBuilder.No"),
-            StilFilterType.Choice => field.Options!.First(option => string.Equals(option.Value, value,
-                field.ValueType.IsEnum ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)).Text,
+            StilFilterType.Choice => OptionOf(field, value)!.Text,
             StilFilterType.Date => ((DateOnly)parsed!).ToString("d", TextCulture),
             _ => parsed is IFormattable number ? number.ToString(null, TextCulture) : value,
         };

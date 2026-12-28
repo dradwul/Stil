@@ -116,6 +116,14 @@ public sealed class StilFormField
     /// answer of a field that does not show is not required, not checked and not kept.
     /// </summary>
     public StilFilter? ShowWhen { get; set; }
+
+    internal StilFormField Clone()
+    {
+        var copy = (StilFormField)MemberwiseClone();
+        copy.Options = [.. Options];
+        copy.ShowWhen = ShowWhen?.Clone();
+        return copy;
+    }
 }
 
 /// <summary>A group of fields under a heading. A section with a <see cref="Step"/> starts a new step.</summary>
@@ -143,6 +151,14 @@ public sealed class StilFormSection
     {
         Fields.Add(field);
         return this;
+    }
+
+    internal StilFormSection Clone()
+    {
+        var copy = (StilFormSection)MemberwiseClone();
+        copy.ShowWhen = ShowWhen?.Clone();
+        copy.Fields = [.. Fields.Select(field => field.Clone())];
+        return copy;
     }
 }
 
@@ -176,6 +192,14 @@ public sealed class StilFormData
         return this;
     }
 
+    /// <summary>A copy that shares nothing with this form.</summary>
+    public StilFormData Clone()
+    {
+        var copy = (StilFormData)MemberwiseClone();
+        copy.Sections = [.. Sections.Select(section => section.Clone())];
+        return copy;
+    }
+
     /// <summary>Every field of the form, in order.</summary>
     public IEnumerable<StilFormField> GetFields() => Sections.SelectMany(section => section.Fields);
 
@@ -202,4 +226,10 @@ public sealed class StilFormData
     }
 
     internal static bool StartsStep(StilFormSection section) => !string.IsNullOrWhiteSpace(section.Step);
+}
+
+/// <summary>The section that StilFormEditor's preview should show, by its place in the form. A new object each time it should go there.</summary>
+internal sealed class StilFormPreview(int section)
+{
+    public int Section { get; } = section;
 }

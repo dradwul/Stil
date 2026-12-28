@@ -1,0 +1,852 @@
+@using System.Globalization
+@using System.Text
+@inherits StilComponentBase
+@inject IJSRuntime JS
+
+@* Builds a StilFormData: an outline of its sections and fields, where each one opens its settings
+   in place, and a StilJsonForm beside it that follows. The form is a copy that the editor raises in
+   FormChanged after every change. It needs an interactive render mode, and must not be inside a
+   form, since the preview is one. *@
+<div @attributes="AdditionalAttributes" class="@Classes("stil-form-editor")">
+    <div class="stil-stack stil-gap-4">
+        @TextInput(_form, "title", "FormEditor.Title", _form.Title, value => _form.Title = value)
+        @TextInput(_form, "description", "FormEditor.Description", _form.Description, value => _form.Description = value, lines: 2)
+        @for (var i = 0; i <= _form.Sections.Count; i++)
+        {
+            @if (_removed is { Section: null } removed && removed.Index == i)
+            {
+                @RemovedNotice(removed)
+            }
+            @if (i < _form.Sections.Count)
+            {
+                @SectionItem(_form.Sections[i], i)
+            }
+        }
+        <div>
+            <button type="button" class="@AddClass" @onclick="AddSectionAsync">
+                <StilIcon Name="@StilIcons.Plus" />@Localize(null, "FormEditor.AddSection")
+            </button>
+        </div>
+        @if (!ShowPreview)
+        {
+            @Problems
+        }
+        <div class="stil-visually-hidden" role="status">@_status</div>
+    </div>
+    @if (ShowPreview)
+    {
+        <section class="stil-form-editor-preview stil-stack stil-gap-4" aria-labelledby="@($"{_id}-preview")">
+            <StilHeading Level="HeadingLevel" id="@($"{_id}-preview")">@Localize(null, "FormEditor.Preview")</StilHeading>
+            @Problems
+            @if (_preview is null || !_preview.GetFields().Any())
+            {
+                <p class="stil-text-muted">@Localize(null, "FormEditor.PreviewEmpty")</p>
+            }
+            else
+            {
+                @if (_issues.Count > 0)
+                {
+                    <p class="stil-text-muted">@Localize(null, "FormEditor.PreviewOld")</p>
+                }
+                <CascadingValue Value="_previewed">
+                    <StilJsonForm Form="_preview" Answers="_answers" HeadingLevel="@(HeadingLevel + 1)" OnSubmit="() => _accepted = true" />
+                </CascadingValue>
+                @if (_accepted)
+                {
+                    <StilAlert Variant="StilVariant.Success" Subtle>@Localize(null, "FormEditor.PreviewAccepted")</StilAlert>
+                }
+            }
+        </section>
+    }
+</div>
+
+@code {
+    private static readonly string AddClass = StilCssClasses.Button(StilVariant.Primary, StilButtonAppearance.Outline, StilSize.Small);
+    private static readonly string QuietClass = StilCssClasses.Button(StilVariant.Secondary, StilButtonAppearance.Ghost, StilSize.Small);
+    private static readonly StilFormFieldType[] AllTypes = Enum.GetValues<StilFormFieldType>();
+
+    private readonly string _id = StilIds.Next("form-editor");
+    private readonly Dictionary<object, ItemState> _states = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<string, ElementReference> _inputs = new(StringComparer.Ordinal);
+    private readonly StilFormAnswers _answers = new();
+    private StilFormData _form = NewForm();
+    private StilFormData? _received;
+    private StilFormData? _last;
+    private StilFormData? _preview;
+    private StilFormPreview? _previewed;
+    private IReadOnlyList<(StilFormIssue Issue, object Item)> _issues = [];
+    private Removed? _removed;
+    private ElementReference _undo;
+    private Func<ElementReference>? _focus;
+    private IJSObjectReference? _module;
+    private string? _status;
+    private bool _started;
+    private bool _accepted;
+    private int _ids;
+
+    /// <summary>The form to edit. The editor works on a copy and raises FormChanged with a new one. Leave it out to start an empty form.</summary>
+    [Parameter]
+    public StilFormData? Form { get; set; }
+
+    /// <summary>
+    /// Raised after each change with a copy of the form. Set by @bind-Form. A form on its way can have
+    /// problems, such as a choice without options: check it with StilFormValidator.ValidateForm before
+    /// it is used.
+    /// </summary>
+    [Parameter]
+    public EventCallback<StilFormData> FormChanged { get; set; }
+
+    /// <summary>Shows the form as it will look, beside the editor or under it (true). Its answers can be filled in to try the conditions, and are not sent.</summary>
+    [Parameter]
+    public bool ShowPreview { get; set; } = true;
+
+    /// <summary>The field types to offer, such as all but File in an app that stores no files. The default is all.</summary>
+    [Parameter]
+    public IReadOnlyList<StilFormFieldType>? FieldTypes { get; set; }
+
+    /// <summary>The heading level of "Preview". The form in it comes under it. The default is 2.</summary>
+    [Parameter]
+    public int HeadingLevel { get; set; } = 2;
+
+    private static StilFormData NewForm() => new StilFormData().Add(new StilFormSection());
+
+    protected override void OnParametersSet()
+    {
+        // The form that was raised comes back with @bind-Form, and without it the same one comes again.
+        var same = _started && (ReferenceEquals(Form, _last) || ReferenceEquals(Form, _received));
+        _last = Form;
+        if (same)
+        {
+            return;
+        }
+
+        _started = true;
+        _form = Form?.Clone() ?? NewForm();
+        _states.Clear();
+        _inputs.Clear();
+        _removed = null;
+        _preview = null;
+        _previewed = null;
+        Check();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focus is { } focus)
+        {
+            _focus = null;
+            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Stil/stil.js");
+            await _module.InvokeVoidAsync("focusAndSelect", focus());
+        }
+    }
+
+    // ---- The outline
+
+    private RenderFragment SectionItem(StilFormSection section, int index) =>
+        @<div @key="section" class="stil-form-editor-section stil-stack stil-gap-2">
+            @Row(section, null, index == 0, index == _form.Sections.Count - 1, step => MoveSectionAsync(section, step), () => RemoveSectionAsync(section))
+            @if (StateOf(section).Open)
+            {
+                <div id="@InputId(section, "panel")" class="stil-stack stil-gap-3">
+                    @TextInput(section, "title", "FormEditor.Title", section.Title, value => section.Title = value)
+                    @TextInput(section, "description", "FormEditor.Description", section.Description, value => section.Description = value, lines: 2)
+                    @Switch(section, "starts-step", "FormEditor.StartsStep", section.Step is not null, on => StartStep(section, on))
+                    @if (section.Step is not null)
+                    {
+                        @TextInput(section, "step", "FormEditor.StepTitle", section.Step, value => section.Step = value ?? "",
+                            error: string.IsNullOrWhiteSpace(section.Step) ? Localize(null, "Form.Required") : null)
+                    }
+                    @Condition(section, section.ShowWhen, FieldsBefore(section), filter => section.ShowWhen = filter)
+                    @IssuesOf(section)
+                </div>
+            }
+            <ul class="stil-list-unstyled stil-stack stil-gap-2">
+                @for (var i = 0; i <= section.Fields.Count; i++)
+                {
+                    @if (_removed is { } removed && ReferenceEquals(removed.Section, section) && removed.Index == i)
+                    {
+                        <li>@RemovedNotice(removed)</li>
+                    }
+                    @if (i < section.Fields.Count)
+                    {
+                        var field = section.Fields[i];
+                        <li @key="field" class="stil-form-editor-field">
+                            @Row(field, TypeName(field.Type), index == 0 && i == 0, index == _form.Sections.Count - 1 && i == section.Fields.Count - 1,
+                                step => MoveFieldAsync(field, step), () => RemoveFieldAsync(field))
+                            @if (StateOf(field).Open)
+                            {
+                                <div id="@InputId(field, "panel")" class="stil-form-editor-panel stil-stack stil-gap-3">
+                                    @FieldSettings(field)
+                                </div>
+                            }
+                        </li>
+                    }
+                }
+            </ul>
+            <div class="stil-cluster">
+                <select class="stil-select stil-select-sm" aria-label="@Localize(null, "FormEditor.Type")" value="@StateOf(section).NewType"
+                        @onchange="args => StateOf(section).NewType = TypeOf(args)">
+                    @foreach (var type in FieldTypes ?? AllTypes)
+                    {
+                        <option value="@type">@TypeName(type)</option>
+                    }
+                </select>
+                <button type="button" class="@AddClass" @onclick="() => AddFieldAsync(section)">
+                    <StilIcon Name="@StilIcons.Plus" />@Localize(null, "FormEditor.AddField")
+                </button>
+            </div>
+        </div>;
+
+    // A section or a field: a button that opens its settings, and buttons to move and remove it.
+    private RenderFragment Row(object item, string? note, bool first, bool last, Func<int, Task> move, Func<Task> remove)
+    {
+        var state = StateOf(item);
+        var name = NameOf(item);
+        return @<div class="stil-form-editor-row">
+            <button @ref="state.Toggle" type="button" class="@($"{QuietClass} stil-form-editor-toggle")" aria-expanded="@(state.Open ? "true" : "false")"
+                    aria-controls="@(state.Open ? InputId(item, "panel") : null)" @onclick="() => Toggle(item)">
+                <StilIcon Name="@(state.Open ? StilIcons.ChevronDown : StilIcons.ChevronRight)" />
+                <span class="stil-text-truncate">@name</span>
+                @if (note is not null)
+                {
+                    <small class="stil-text-muted">@note</small>
+                }
+                @if (_issues.Any(issue => ReferenceEquals(issue.Item, item)))
+                {
+                    <StilIcon Name="@StilIcons.Warning" Label="@Localize(null, "FormEditor.HasProblem")" />
+                }
+            </button>
+            <button @ref="state.Up" type="button" class="@($"{QuietClass} stil-btn-icon")" disabled="@first" @onclick="() => move(-1)"
+                    aria-label="@Format("SortBuilder.MoveUpFormat", name)">
+                <StilIcon Name="@StilIcons.ChevronUp" />
+            </button>
+            <button @ref="state.Down" type="button" class="@($"{QuietClass} stil-btn-icon")" disabled="@last" @onclick="() => move(1)"
+                    aria-label="@Format("SortBuilder.MoveDownFormat", name)">
+                <StilIcon Name="@StilIcons.ChevronDown" />
+            </button>
+            <button type="button" class="@($"{QuietClass} stil-btn-icon")" @onclick="remove"
+                    aria-label="@Format("FileUpload.RemoveFormat", name)">
+                <StilIcon Name="@StilIcons.Close" />
+            </button>
+        </div>;
+    }
+
+    private RenderFragment RemovedNotice(Removed removed) =>
+        @<div class="stil-cluster">
+            <span class="stil-text-muted">@Format("BlockEditor.RemovedFormat", removed.Name)</span>
+            <button @ref="_undo" type="button" class="@QuietClass" @onclick="UndoAsync">@Localize(null, "Drawing.Undo")</button>
+        </div>;
+
+    private RenderFragment Problems =>
+        @<text>
+            @if (_issues.Count > 0)
+            {
+                @* Not an alert: it changes while the user types, and each problem is also at its field. *@
+                <StilAlert Variant="StilVariant.Warning" Subtle Role="group" Title="@Localize(null, "FormEditor.Problems")" aria-label="@Localize(null, "FormEditor.Problems")">
+                    <ul class="stil-list-unstyled">
+                        @foreach (var (issue, item) in _issues)
+                        {
+                            <li>
+                                <button type="button" class="stil-form-editor-problem" @onclick="() => GoTo(item)">
+                                    @(item is StilFormData ? "" : $"{NameOf(item)}: ")@IssueText(issue)
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                </StilAlert>
+            }
+        </text>;
+
+    // ---- The settings of a field
+
+    private RenderFragment FieldSettings(StilFormField field)
+    {
+        var type = field.Type;
+        return @<text>
+            @TextInput(field, "label", "FormEditor.Label", field.Label, value => SetLabel(field, value ?? ""))
+            <StilField Label="@Localize(null, "FormEditor.Type")" InputId="@InputId(field, "type")">
+                <select id="@InputId(field, "type")" class="stil-select" value="@type" @onchange="args => SetTypeAsync(field, TypeOf(args))">
+                    @foreach (var other in AllTypes.Where(other => other == type || FieldTypes?.Contains(other) != false))
+                    {
+                        <option value="@other">@TypeName(other)</option>
+                    }
+                </select>
+            </StilField>
+            @Switch(field, "required", "FormEditor.Required", field.Required, on => field.Required = on)
+            @if (StilFormValidator.IsChoice(type))
+            {
+                @TextInput(field, "options", "FormEditor.Options", OptionsText(field), value => SetOptions(field, value), Localize(null, "FormEditor.OptionsHint"), lines: 5, whileTyping: false)
+            }
+            @TextInput(field, "help", "FormEditor.Help", field.Help, value => field.Help = value)
+            @if (HasPlaceholder(type))
+            {
+                @TextInput(field, "placeholder", "FormEditor.Placeholder", field.Placeholder, value => field.Placeholder = value)
+            }
+            @if (LimitTexts(type) is var (min, max))
+            {
+                <div class="stil-form-editor-pair">
+                    @if (min is not null)
+                    {
+                        @LimitInput(field, "min", min, field.Min, value => field.Min = value)
+                    }
+                    @LimitInput(field, "max", max, field.Max, value => field.Max = value)
+                </div>
+            }
+            @switch (type)
+            {
+                case StilFormFieldType.Number:
+                    @NumberInput(field, "decimals", "FormEditor.Decimals", field.Decimals?.ToString(CultureInfo.InvariantCulture),
+                        value => field.Decimals = int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var count) ? count : null, "1", Localize(null, "FormEditor.DecimalsHint"))
+                    break;
+                case StilFormFieldType.File:
+                    @TextInput(field, "accept", "FormEditor.Accept", field.Accept, value => field.Accept = value, Localize(null, "FormEditor.AcceptHint"), whileTyping: false)
+                    @NumberInput(field, "max-size", "FormEditor.MaxFileSize", Megabytes(field.MaxFileSize), value => field.MaxFileSize = BytesOf(value), "any")
+                    break;
+            }
+            @if (StilFormValidator.IsText(type))
+            {
+                @TextInput(field, "pattern", "FormEditor.Pattern", field.Pattern, value => field.Pattern = value, Localize(null, "FormEditor.PatternHint"), whileTyping: false)
+                @if (field.Pattern is not null || field.PatternText is not null)
+                {
+                    @TextInput(field, "pattern-text", "FormEditor.PatternText", field.PatternText, value => field.PatternText = value)
+                }
+            }
+            @Condition(field, field.ShowWhen, FieldsBefore(field), filter => field.ShowWhen = filter)
+            @TextInput(field, "key", "FormEditor.Key", field.Key, value => SetKey(field, value ?? ""), Localize(null, "FormEditor.KeyHint"), whileTyping: false)
+            @IssuesOf(field)
+        </text>;
+    }
+
+    private RenderFragment IssuesOf(object item)
+    {
+        var messages = _issues.Where(issue => ReferenceEquals(issue.Item, item)).Select(issue => IssueText(issue.Issue)).Distinct().ToList();
+        return messages.Count == 0 ? _ => { } : @<div class="stil-field-error">
+            @foreach (var message in messages)
+            {
+                <div>@message</div>
+            }
+        </div>;
+    }
+
+    private RenderFragment Condition(object item, StilFilter? showWhen, List<StilFormField> before, Action<StilFilter?> set)
+    {
+        var hint = before.Count == 0 ? Localize(null, "FormEditor.ConditionHint") : null;
+        return @<text>
+            @Switch(item, "condition", "FormEditor.Condition", showWhen is not null,
+                on => set(on ? new StilFilter { Rules = [new StilFilterRule()] } : null), hint, disabled: before.Count == 0 && showWhen is null)
+            @if (showWhen is not null)
+            {
+                <StilFilterBuilder TItem="StilFormAnswers" Fields="[.. before.Select(ConditionField)]" Filter="showWhen" MaxDepth="2" ShowSummary="false"
+                                   Label="@Localize(null, "FormEditor.ShowWhen")" FilterChanged="filter => SetAsync(item, () => set(filter))" />
+            }
+        </text>;
+    }
+
+    // An earlier field, as the filter builder offers it: with the operators a condition can use on it.
+    private StilFilterField<StilFormAnswers> ConditionField(StilFormField field) => StilFilterField<StilFormAnswers>.Create(
+        field.Key,
+        NameOf(field),
+        field.Type switch
+        {
+            StilFormFieldType.Number or StilFormFieldType.Rating => StilFilterType.Number,
+            StilFormFieldType.Date => StilFilterType.Date,
+            StilFormFieldType.Checkbox => StilFilterType.Boolean,
+            StilFormFieldType.Choice or StilFormFieldType.Choices => StilFilterType.Choice,
+            _ => StilFilterType.Text,
+        },
+        StilFormCondition.OperatorsFor(field.Type),
+        StilFormValidator.IsChoice(field.Type) ? [.. field.Options.Select(option => new StilFilterOption(option.Value, option.DisplayText))] : null,
+        isTime: field.Type == StilFormFieldType.Time);
+
+    // ---- Inputs
+
+    private RenderFragment TextInput(object item, string name, string label, string? value, Action<string?> set,
+        string? hint = null, int lines = 1, bool whileTyping = true, string? error = null)
+    {
+        var id = InputId(item, name);
+        var describedBy = DescribedBy(id, hint, error);
+        Task Typed(ChangeEventArgs args) => whileTyping ? SetAsync(item, () => set(TextOf(args))) : Task.CompletedTask;
+        Task Changed(ChangeEventArgs args) => whileTyping ? Task.CompletedTask : SetAsync(item, () => set(TextOf(args)));
+        return @<StilField Label="@Localize(null, label)" Hint="@hint" InputId="@id" Messages="@(error is null ? null : [error])">
+            @if (lines > 1)
+            {
+                <textarea id="@id" class="stil-input" rows="@lines" value="@value" aria-describedby="@describedBy" @oninput="Typed" @onchange="Changed"></textarea>
+            }
+            else
+            {
+                <input @ref="_inputs[id]" id="@id" class="stil-input" type="text" value="@value" aria-describedby="@describedBy"
+                       aria-invalid="@(error is null ? null : "true")" autocomplete="off" @oninput="Typed" @onchange="Changed" />
+            }
+        </StilField>;
+    }
+
+    private RenderFragment NumberInput(object item, string name, string label, string? value, Action<string?> set, string step, string? hint = null, string type = "number", string? min = "0")
+    {
+        var id = InputId(item, name);
+        return @<StilField Label="@Localize(null, label)" Hint="@hint" InputId="@id">
+            <input id="@id" class="stil-input" type="@type" step="@step" min="@min" value="@value" aria-describedby="@DescribedBy(id, hint, null)"
+                   @onchange="args => SetAsync(item, () => set(TextOf(args)))" />
+        </StilField>;
+    }
+
+    private RenderFragment LimitInput(StilFormField field, string name, string label, string? value, Action<string?> set) => field.Type switch
+    {
+        StilFormFieldType.Number => NumberInput(field, name, label, value, set, "any", min: null),
+        StilFormFieldType.Date => NumberInput(field, name, label, value, set, "1", type: "date", min: null),
+        StilFormFieldType.Time => NumberInput(field, name, label, value, set, "60", type: "time", min: null),
+        _ => NumberInput(field, name, label, value, set, "1", min: field.Type == StilFormFieldType.Rating ? "1" : "0"),
+    };
+
+    private RenderFragment Switch(object item, string name, string label, bool value, Action<bool> set, string? hint = null, bool disabled = false)
+    {
+        var id = InputId(item, name);
+        return @<StilField Hint="@hint" InputId="@id">
+            <label class="stil-check">
+                <input id="@id" type="checkbox" role="switch" class="stil-switch" checked="@value" disabled="@disabled"
+                       aria-describedby="@DescribedBy(id, hint, null)" @onchange="args => SetAsync(item, () => set(args.Value is true))" />
+                @Localize(null, label)
+            </label>
+        </StilField>;
+    }
+
+    private static string? DescribedBy(string id, string? hint, string? error) => (hint, error) switch
+    {
+        (null, null) => null,
+        (not null, null) => $"{id}-hint",
+        (null, not null) => $"{id}-error",
+        _ => $"{id}-hint {id}-error",
+    };
+
+    private static string? TextOf(ChangeEventArgs args) => args.Value?.ToString() is { Length: > 0 } text ? text : null;
+
+    private static StilFormFieldType TypeOf(ChangeEventArgs args) =>
+        Enum.TryParse<StilFormFieldType>(args.Value?.ToString(), out var type) ? type : StilFormFieldType.Text;
+
+    // ---- Words
+
+    private string TypeName(StilFormFieldType type) => Localize(null, $"FormEditor.Type{type}");
+
+    private string IssueText(StilFormIssue issue) => Localize(null, $"FormEditor.Issue{issue.Kind}");
+
+    private string Format(string key, params object[] values) => string.Format(TextCulture, Localize(null, key), values);
+
+    private string NameOf(object item) => item switch
+    {
+        StilFormField field => string.IsNullOrWhiteSpace(field.Label) ? Localize(null, "FormEditor.Unnamed") : field.Label,
+        StilFormSection { Title: { } title } when !string.IsNullOrWhiteSpace(title) => title,
+        StilFormSection { Step: { } step } when !string.IsNullOrWhiteSpace(step) => step,
+        StilFormSection section => Format("FormEditor.SectionFormat", Math.Max(0, _form.Sections.IndexOf(section)) + 1),
+        _ => _form.Title ?? "",
+    };
+
+    private static bool HasPlaceholder(StilFormFieldType type) =>
+        StilFormValidator.IsText(type) || type is StilFormFieldType.Number or StilFormFieldType.Signature;
+
+    // The names of the lowest and highest value, for the types that have them. A rating only has a highest.
+    private static (string? Min, string Max)? LimitTexts(StilFormFieldType type) => type switch
+    {
+        StilFormFieldType.Text or StilFormFieldType.LongText or StilFormFieldType.Email => ("FormEditor.MinCharacters", "FormEditor.MaxCharacters"),
+        StilFormFieldType.Number => ("FormEditor.Lowest", "FormEditor.Highest"),
+        StilFormFieldType.Date or StilFormFieldType.Time => ("FormEditor.Earliest", "FormEditor.Latest"),
+        StilFormFieldType.Choices => ("FormEditor.MinOptions", "FormEditor.MaxOptions"),
+        StilFormFieldType.File => ("FormEditor.MinFiles", "FormEditor.MaxFiles"),
+        StilFormFieldType.Rating => (null, "FormEditor.HighestScore"),
+        _ => null,
+    };
+
+    // ---- Options, sizes and keys as text
+
+    // An option is a line: its text, or "value = text" when it stores something else than it shows.
+    private static string LineOf(StilFormOption option) =>
+        option.DisplayText == option.Value ? option.Value : $"{option.Value} = {option.DisplayText}";
+
+    private static string OptionsText(StilFormField field) => string.Join('\n', field.Options.Select(LineOf));
+
+    private static void SetOptions(StilFormField field, string? text)
+    {
+        // A line that has not been changed is the option it was, also when its value has a "=" in it.
+        var before = field.Options.GroupBy(LineOf, StringComparer.Ordinal).ToDictionary(same => same.Key, same => same.First(), StringComparer.Ordinal);
+        field.Options =
+        [
+            .. (text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(line =>
+                before.TryGetValue(line, out var option) ? option
+                : line.Split(" = ", 2, StringSplitOptions.TrimEntries) is [{ Length: > 0 } value, { Length: > 0 } shown] ? new StilFormOption(value, shown)
+                : new StilFormOption(line)),
+        ];
+    }
+
+    private const decimal Megabyte = 1024 * 1024;
+
+    private static string? Megabytes(long? bytes) => bytes is { } size ? (size / Megabyte).ToString("0.##", CultureInfo.InvariantCulture) : null;
+
+    private static long? BytesOf(string? megabytes) =>
+        decimal.TryParse(megabytes, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var size) && size is > 0 and < 1_000_000
+            ? Math.Max(1, (long)(size * Megabyte))
+            : null;
+
+    /// <summary>A key from a label: "What is damaged?" is whatIsDamaged. Letters keep their base form, so å is a.</summary>
+    internal static string KeyOf(string label)
+    {
+        var key = new StringBuilder();
+        var newWord = false;
+        foreach (var c in label.Replace("ø", "o").Replace("Ø", "O").Replace("æ", "ae").Replace("Æ", "Ae").Normalize(NormalizationForm.FormD))
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark)
+            {
+                continue;
+            }
+
+            if (!char.IsLetterOrDigit(c))
+            {
+                newWord = key.Length > 0;
+                continue;
+            }
+
+            if (newWord && key.Length >= 30)
+            {
+                break;
+            }
+
+            key.Append(newWord ? char.ToUpperInvariant(c) : char.ToLowerInvariant(c));
+            newWord = false;
+        }
+
+        return key.Length == 0 ? "field" : key.ToString();
+    }
+
+    // ---- Changes
+
+    private async Task SetAsync(object item, Action set)
+    {
+        set();
+        ShowInPreview(item);
+        await RaiseAsync();
+    }
+
+    private Task RaiseAsync()
+    {
+        Check();
+        _received = _form.Clone();
+        return FormChanged.InvokeAsync(_received);
+    }
+
+    // The preview shows the last form without problems, so it does not go away while something is half done.
+    private void Check()
+    {
+        _issues = StilFormValidator.FindIssues(_form);
+        _accepted = false;
+        if (_issues.Count == 0)
+        {
+            _preview = _form.Clone();
+        }
+    }
+
+    private void ShowInPreview(object item)
+    {
+        var index = _form.Sections.FindIndex(section => ReferenceEquals(section, item) || (item is StilFormField field && section.Fields.Contains(field)));
+        if (index >= 0)
+        {
+            _previewed = new StilFormPreview(index);
+        }
+    }
+
+    private void SetLabel(StilFormField field, string label)
+    {
+        field.Label = label;
+        if (StateOf(field).KeyFollowsLabel && !string.IsNullOrWhiteSpace(label))
+        {
+            Rename(field, FreeKey(KeyOf(label), field));
+        }
+    }
+
+    private void SetKey(StilFormField field, string key)
+    {
+        StateOf(field).KeyFollowsLabel = false;
+        Rename(field, key.Trim());
+    }
+
+    private string FreeKey(string key, StilFormField field)
+    {
+        var taken = _form.GetFields().Where(other => !ReferenceEquals(other, field)).Select(other => other.Key).ToHashSet(StringComparer.Ordinal);
+        return taken.Contains(key) ? Enumerable.Range(2, taken.Count + 1).Select(number => $"{key}{number}").First(free => !taken.Contains(free)) : key;
+    }
+
+    // The conditions that look at the field follow it to its new key, and so does what is filled in in the preview.
+    private void Rename(StilFormField field, string key)
+    {
+        var old = field.Key;
+        field.Key = key;
+        if (old == key || old.Length == 0 || _form.GetFields().Any(other => other.Key == old))
+        {
+            return;
+        }
+
+        foreach (var filter in _form.Sections.Select(section => section.ShowWhen).Concat(_form.GetFields().Select(other => other.ShowWhen)))
+        {
+            RenameIn(filter);
+        }
+
+        if (key.Length > 0 && _answers.Values[old]?.DeepClone() is { } answer)
+        {
+            _answers.Values.Remove(old);
+            _answers.Values[key] = answer;
+        }
+
+        void RenameIn(StilFilter? filter)
+        {
+            foreach (var rule in (filter?.Rules ?? []).Where(rule => rule.Field == old))
+            {
+                rule.Field = key;
+            }
+
+            foreach (var group in filter?.Groups ?? [])
+            {
+                RenameIn(group);
+            }
+        }
+    }
+
+    // The rules that the new type does not have go away; those it shares with the old one stay.
+    private Task SetTypeAsync(StilFormField field, StilFormFieldType type) => SetAsync(field, () =>
+    {
+        if (!StilFormValidator.IsText(type) || !StilFormValidator.IsText(field.Type))
+        {
+            field.Min = field.Max = field.Pattern = field.PatternText = null;
+        }
+
+        field.Type = type;
+        field.Decimals = null;
+        field.Accept = null;
+        field.MaxFileSize = null;
+        field.Placeholder = HasPlaceholder(type) ? field.Placeholder : null;
+        if (!StilFormValidator.IsChoice(type))
+        {
+            field.Options = [];
+        }
+        else if (field.Options.Count == 0)
+        {
+            field.Options = NewOptions();
+        }
+
+        _answers.Values.Remove(field.Key);
+    });
+
+    private List<StilFormOption> NewOptions() => [new(Format("FormEditor.OptionFormat", 1)), new(Format("FormEditor.OptionFormat", 2))];
+
+    // Steps start at the first section, so it starts one too.
+    private void StartStep(StilFormSection section, bool on)
+    {
+        section.Step = on ? section.Title ?? StepName(_form.Sections.IndexOf(section)) : null;
+        if (on && _form.Sections[0].Step is null)
+        {
+            _form.Sections[0].Step = _form.Sections[0].Title ?? StepName(0);
+        }
+    }
+
+    private string StepName(int index) =>
+        Format("FormEditor.StepFormat", _form.Sections.Take(index).Count(StilFormData.StartsStep) + (index > 0 && _form.Sections[0].Step is null ? 2 : 1));
+
+    private List<StilFormField> FieldsBefore(object item)
+    {
+        var before = new List<StilFormField>();
+        foreach (var section in _form.Sections)
+        {
+            if (ReferenceEquals(section, item))
+            {
+                break;
+            }
+
+            var index = item is StilFormField field ? section.Fields.IndexOf(field) : -1;
+            before.AddRange(index < 0 ? section.Fields : section.Fields.Take(index));
+            if (index >= 0)
+            {
+                break;
+            }
+        }
+
+        return [.. before.Where(other => !string.IsNullOrWhiteSpace(other.Key))];
+    }
+
+    // ---- Add, remove and move
+
+    private Task AddSectionAsync()
+    {
+        var section = new StilFormSection();
+        _form.Sections.Add(section);
+        return AddedAsync(section, "title");
+    }
+
+    private Task AddFieldAsync(StilFormSection section)
+    {
+        var offered = FieldTypes ?? AllTypes;
+        var type = StateOf(section).NewType;
+        var field = new StilFormField { Type = offered.Contains(type) || offered.Count == 0 ? type : offered[0] };
+        field.Label = TypeName(field.Type);
+        field.Options = StilFormValidator.IsChoice(field.Type) ? NewOptions() : [];
+        section.Fields.Add(field);
+        field.Key = FreeKey(KeyOf(field.Label), field);
+        StateOf(field).KeyFollowsLabel = true;
+        return AddedAsync(field, "label");
+    }
+
+    private Task AddedAsync(object item, string input)
+    {
+        _removed = null;
+        StateOf(item).Open = true;
+        _status = Format("BlockEditor.AddedFormat", NameOf(item));
+        _focus = () => _inputs[InputId(item, input)];
+        ShowInPreview(item);
+        return RaiseAsync();
+    }
+
+    private Task RemoveSectionAsync(StilFormSection section) =>
+        RemoveAsync(new Removed(section, null, _form.Sections.IndexOf(section), NameOf(section)), () => _form.Sections.Remove(section));
+
+    private Task RemoveFieldAsync(StilFormField field)
+    {
+        var section = SectionOf(field);
+        return RemoveAsync(new Removed(field, section, section.Fields.IndexOf(field), NameOf(field)), () => section.Fields.Remove(field));
+    }
+
+    // What was removed can be put back until something else is added, moved or removed.
+    private Task RemoveAsync(Removed removed, Action remove)
+    {
+        remove();
+        _removed = removed;
+        _status = Format("BlockEditor.RemovedFormat", removed.Name);
+        _focus = () => _undo;
+        return RaiseAsync();
+    }
+
+    private Task UndoAsync()
+    {
+        if (_removed is not { } removed)
+        {
+            return Task.CompletedTask;
+        }
+
+        if (removed.Item is StilFormField field)
+        {
+            removed.Section!.Fields.Insert(removed.Index, field);
+        }
+        else
+        {
+            _form.Sections.Insert(removed.Index, (StilFormSection)removed.Item);
+        }
+
+        _removed = null;
+        _status = Format("BlockEditor.AddedFormat", removed.Name);
+        _focus = () => StateOf(removed.Item).Toggle;
+        return RaiseAsync();
+    }
+
+    private Task MoveSectionAsync(StilFormSection section, int step)
+    {
+        var index = _form.Sections.IndexOf(section);
+        var target = index + step;
+        if (target < 0 || target >= _form.Sections.Count)
+        {
+            return Task.CompletedTask;
+        }
+
+        // The name first: "Section 2" is another section after the move.
+        var name = NameOf(section);
+        _form.Sections.RemoveAt(index);
+        _form.Sections.Insert(target, section);
+        return MovedAsync(section, step, target == 0, target == _form.Sections.Count - 1, Format(step < 0 ? "BlockEditor.MovedUpFormat" : "BlockEditor.MovedDownFormat", name));
+    }
+
+    // One step, and from the edge of a section into the one beside it.
+    private Task MoveFieldAsync(StilFormField field, int step)
+    {
+        var section = SectionOf(field);
+        var from = _form.Sections.IndexOf(section);
+        var index = section.Fields.IndexOf(field);
+        var target = index + step;
+        var status = Format(step < 0 ? "BlockEditor.MovedUpFormat" : "BlockEditor.MovedDownFormat", NameOf(field));
+        if (target >= 0 && target < section.Fields.Count)
+        {
+            section.Fields.RemoveAt(index);
+            section.Fields.Insert(target, field);
+        }
+        else if (from + step >= 0 && from + step < _form.Sections.Count)
+        {
+            section.Fields.RemoveAt(index);
+            section = _form.Sections[from + step];
+            section.Fields.Insert(step < 0 ? section.Fields.Count : 0, field);
+            status = Format("FormEditor.MovedToFormat", NameOf(field), NameOf(section));
+        }
+        else
+        {
+            return Task.CompletedTask;
+        }
+
+        var first = ReferenceEquals(section, _form.Sections[0]) && ReferenceEquals(section.Fields[0], field);
+        var last = ReferenceEquals(section, _form.Sections[^1]) && ReferenceEquals(section.Fields[^1], field);
+        return MovedAsync(field, step, first, last, status);
+    }
+
+    // The focus follows what moved, to the other button when it reaches an end.
+    private Task MovedAsync(object item, int step, bool first, bool last, string status)
+    {
+        _removed = null;
+        _status = status;
+        _focus = () => (step < 0 && !first) || last ? StateOf(item).Up : StateOf(item).Down;
+        ShowInPreview(item);
+        return RaiseAsync();
+    }
+
+    private void Toggle(object item)
+    {
+        var state = StateOf(item);
+        state.Open = !state.Open;
+        if (state.Open)
+        {
+            ShowInPreview(item);
+        }
+    }
+
+    private void GoTo(object item)
+    {
+        if (item is not (StilFormField or StilFormSection))
+        {
+            item = _form.Sections[0];
+        }
+
+        StateOf(item).Open = true;
+        ShowInPreview(item);
+        _focus = () => _inputs[InputId(item, item is StilFormField ? "label" : "title")];
+    }
+
+    private StilFormSection SectionOf(StilFormField field) => _form.Sections.First(section => section.Fields.Contains(field));
+
+    private string InputId(object item, string name) => $"{StateOf(item).Id}-{name}";
+
+    private ItemState StateOf(object item)
+    {
+        if (!_states.TryGetValue(item, out var state))
+        {
+            _states[item] = state = new ItemState($"{_id}-{++_ids}") { NewType = (FieldTypes ?? AllTypes).FirstOrDefault() };
+        }
+
+        return state;
+    }
+
+    private sealed record Removed(object Item, StilFormSection? Section, int Index, string Name);
+
+    private sealed class ItemState(string id)
+    {
+        public string Id { get; } = id;
+        public bool Open { get; set; }
+
+        /// <summary>The type of the next field to add, for a section.</summary>
+        public StilFormFieldType NewType { get; set; }
+
+        /// <summary>A field added here gets its key from its label. One that came with the form may have saved answers.</summary>
+        public bool KeyFollowsLabel { get; set; }
+
+        public ElementReference Toggle;
+        public ElementReference Up;
+        public ElementReference Down;
+    }
+}

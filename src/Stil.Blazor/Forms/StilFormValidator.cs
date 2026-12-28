@@ -109,47 +109,53 @@ public static class StilFormValidator
     public static IReadOnlyList<StilFormIssue> ValidateForm(StilFormData form)
     {
         ArgumentNullException.ThrowIfNull(form);
-        var issues = new List<StilFormIssue>();
+        return [.. FindIssues(form).Select(found => found.Issue)];
+    }
+
+    /// <summary>What is wrong with the form, each with the field or section it is about, or the form.</summary>
+    internal static IReadOnlyList<(StilFormIssue Issue, object Item)> FindIssues(StilFormData form)
+    {
+        var issues = new List<(StilFormIssue Issue, object Item)>();
         var all = form.GetFields().Select(field => field.Key).ToHashSet(StringComparer.Ordinal);
         var earlier = new Dictionary<string, StilFormField>(StringComparer.Ordinal);
 
         if (form.Sections.Count > 0 && !StilFormData.StartsStep(form.Sections[0]) && form.Sections.Any(StilFormData.StartsStep))
         {
-            issues.Add(new(StilFormIssueKind.MissingStep, null, "The form has steps, so its first section must start one."));
+            issues.Add((new(StilFormIssueKind.MissingStep, null, "The form has steps, so its first section must start one."), form.Sections[0]));
         }
 
         foreach (var section in form.Sections)
         {
-            AddCondition(section.ShowWhen, null);
+            AddCondition(section.ShowWhen, null, section);
             foreach (var field in section.Fields)
             {
                 if (string.IsNullOrWhiteSpace(field.Key))
                 {
-                    issues.Add(new(StilFormIssueKind.MissingKey, null, $"The field '{field.Label}' has no key."));
+                    issues.Add((new(StilFormIssueKind.MissingKey, null, $"The field '{field.Label}' has no key."), field));
                 }
 
                 if (string.IsNullOrWhiteSpace(field.Label))
                 {
-                    issues.Add(new(StilFormIssueKind.MissingLabel, field.Key, $"The field '{field.Key}' has no label."));
+                    issues.Add((new(StilFormIssueKind.MissingLabel, field.Key, $"The field '{field.Key}' has no label."), field));
                 }
 
-                issues.AddRange(RulesOf(field));
-                AddCondition(field.ShowWhen, field.Key);
+                issues.AddRange(RulesOf(field).Select(issue => (issue, (object)field)));
+                AddCondition(field.ShowWhen, field.Key, field);
                 if (!string.IsNullOrWhiteSpace(field.Key) && !earlier.TryAdd(field.Key, field))
                 {
-                    issues.Add(new(StilFormIssueKind.DuplicateKey, field.Key, $"Two fields have the key '{field.Key}'."));
+                    issues.Add((new(StilFormIssueKind.DuplicateKey, field.Key, $"Two fields have the key '{field.Key}'."), field));
                 }
             }
         }
 
         return issues;
 
-        void AddCondition(StilFilter? condition, string? field)
+        void AddCondition(StilFilter? condition, string? field, object item)
         {
             if (condition is not null)
             {
                 issues.AddRange(StilFormCondition.Validate(condition, earlier, all.Contains)
-                    .Select(message => new StilFormIssue(StilFormIssueKind.InvalidCondition, field, message)));
+                    .Select(message => (new StilFormIssue(StilFormIssueKind.InvalidCondition, field, message), item)));
             }
         }
     }
@@ -251,10 +257,10 @@ public static class StilFormValidator
         _ => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var count) ? (decimal)count : null,
     };
 
-    private static bool IsText(StilFormFieldType type) =>
+    internal static bool IsText(StilFormFieldType type) =>
         type is StilFormFieldType.Text or StilFormFieldType.LongText or StilFormFieldType.Email;
 
-    private static bool IsChoice(StilFormFieldType type) => type is StilFormFieldType.Choice or StilFormFieldType.Choices;
+    internal static bool IsChoice(StilFormFieldType type) => type is StilFormFieldType.Choice or StilFormFieldType.Choices;
 
     private static IEnumerable<StilFormIssue> RulesOf(StilFormField field)
     {

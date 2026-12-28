@@ -224,6 +224,15 @@ public class StilJsonFormTests : BunitContext
     }
 
     [Fact]
+    public void ASectionNamedAsItsStepHasNoHeadingOfItsOwn()
+    {
+        var form = Steps();
+        form.Sections[0].Title = "Damage";
+
+        Assert.Equal(["Report", "Damage"], Show(form).FindAll("h2, h3, h4").Select(heading => heading.TextContent));
+    }
+
+    [Fact]
     public void ChosenFilesStayWhileAnotherStepShows()
     {
         var cut = Show(Steps(), new StilFormAnswers().Set("title", "Door").Set("kind", "Dent").Set("insured", true));

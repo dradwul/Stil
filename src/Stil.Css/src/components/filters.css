@@ -25,3 +25,56 @@
     color: var(--stil-color-text-muted);
     font-size: var(--stil-font-size-sm);
 }
+
+/* Form editor (StilFormEditor): an outline of sections and fields, where a row opens its panel, and
+   the preview beside it, or under it when there is no room. */
+.stil-form-editor {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--stil-space-6);
+    align-items: start;
+}
+
+/* It stays in view beside a long outline. --stil-form-editor-top is the room for a bar at the top of the page. */
+.stil-form-editor-preview {
+    position: sticky;
+    top: var(--stil-form-editor-top, var(--stil-space-4));
+    min-width: 0;
+}
+
+:is(.stil-form-editor-section, .stil-form-editor-field) {
+    border: 1px solid var(--stil-color-border);
+    border-radius: var(--stil-radius-md);
+}
+
+.stil-form-editor-section { padding: var(--stil-space-2); }
+
+.stil-form-editor-row { display: flex; }
+
+.stil-form-editor-toggle {
+    flex: 1;
+    justify-content: start;
+    min-width: 0;
+}
+
+.stil-form-editor-section > .stil-form-editor-row > .stil-form-editor-toggle { font-weight: var(--stil-font-weight-bold); }
+
+.stil-form-editor-panel { padding: var(--stil-space-2) var(--stil-space-3) var(--stil-space-3); }
+
+.stil-form-editor-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--stil-space-3);
+    align-items: end;
+}
+
+.stil-form-editor-problem {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: underline;
+    cursor: pointer;
+}

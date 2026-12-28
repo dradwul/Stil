@@ -328,6 +328,7 @@ rules. It needs an interactive render mode.
 | Component | Parameters |
 | --- | --- |
 | `StilJsonForm` | `Form`, `@bind-Answers` (saved answers to start from, and each change), `OnSubmit` (a `StilFormSubmission`: the checked `Answers`, and `Files` by field key), `SubmitText`, `HeadingLevel` (2), `Disabled`. `ShowErrorsAsync` shows errors from the server at their fields. |
+| `StilFormEditor` | `@bind-Form` (a new form after each change; check it with `StilFormValidator.ValidateForm` before it is used), `ShowPreview` (true), `FieldTypes` (the types to offer), `HeadingLevel` (2). Do not put it inside a form. `--stil-form-editor-top` is the room its preview leaves for a bar at the top of the page. |
 
 The field types are `text`, `longText`, `email`, `number`, `date`, `time`,
 `choice`, `choices`, `checkbox`, `rating`, `file` and `signature`. In an API,

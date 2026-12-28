@@ -85,6 +85,24 @@ public sealed class StilFilterField<TItem>
         return new StilFilterField<TItem>(key, label, property, valueType, allowsEmpty, type, options);
     }
 
+    /// <summary>A field for StilFilterBuilder alone, where what it offers does not follow from a property. It cannot be read from an item.</summary>
+    internal static StilFilterField<TItem> Create(string key, string label, StilFilterType type,
+        IReadOnlyList<StilFilterOperator> operators, IReadOnlyList<StilFilterOption>? options, bool isTime)
+    {
+        var valueType = type switch
+        {
+            StilFilterType.Number => typeof(decimal),
+            StilFilterType.Date => typeof(DateOnly),
+            StilFilterType.Boolean => typeof(bool),
+            _ => typeof(string),
+        };
+        Expression<Func<TItem, object?>> nothing = _ => null;
+        return new StilFilterField<TItem>(key, label, nothing, valueType, true, type, options) { Operators = operators, IsTime = isTime };
+    }
+
+    /// <summary>A text that is a time of day, <c>14:30</c>.</summary>
+    internal bool IsTime { get; private init; }
+
     // True for the types For accepts without options: text, a number, a date, a bool or an enum.
     internal static bool CanCompare(Type type)
     {
@@ -114,7 +132,7 @@ public sealed class StilFilterField<TItem>
     public IReadOnlyList<StilFilterOption>? Options { get; }
 
     /// <summary>The operators the field offers, in the order to show them.</summary>
-    public IReadOnlyList<StilFilterOperator> Operators { get; }
+    public IReadOnlyList<StilFilterOperator> Operators { get; private init; }
 
     private static IReadOnlyList<StilFilterOperator> OperatorsFor(StilFilterType type, bool allowsEmpty)
     {
