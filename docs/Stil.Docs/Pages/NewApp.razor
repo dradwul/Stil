@@ -1,7 +1,5 @@
 @page "/new-app"
 @inject NavigationManager Navigation
-@inject IJSRuntime JS
-@inject IStilToastService Toasts
 
 <DocsHeader Title="New app" Eyebrow="Get started"
             Description="Choose a starter, the features you need and a theme, and get the dotnet new command that makes the app. The command line gives the same app; this page only fills in the options.">
@@ -18,7 +16,11 @@
     </Head>
 </DocsHeader>
 
-<StilWizard @bind-Step="_step" OnFinish="CopyCommandsAsync" FinishText="Copy the commands">
+<StilWizard @bind-Step="_step">
+    <FinishContent>
+        <StilCopyButton Value="@Commands" Text="Copy the commands" Variant="StilVariant.Primary" Appearance="StilButtonAppearance.Solid" />
+    </FinishContent>
+    <ChildContent>
     <StilWizardStep Title="Starter" Description="What the app starts as">
         <fieldset class="docs-choices">
             <legend class="stil-visually-hidden">Starter</legend>
@@ -144,8 +146,9 @@
         <h3 class="stil-fs-md stil-mt-4">The commands</h3>
         <p>Install the templates once, then make the app and run it:</p>
         <CodeBlock Language="shell" Code="@Commands" />
-        <StilButton Size="StilSize.Small" Appearance="StilButtonAppearance.Outline" OnClick="CopyLinkAsync">Copy a link to these choices</StilButton>
+        <StilCopyButton Value="@Navigation.GetUriWithQueryParameters(_setup.ToQuery())" Text="Copy a link to these choices" Size="StilSize.Small" />
     </StilWizardStep>
+    </ChildContent>
 </StilWizard>
 
 @code {
@@ -251,22 +254,5 @@
     {
         value = value?.Trim() ?? "";
         _setup.Primary = value.Length == 6 && !value.StartsWith('#') ? "#" + value : value;
-    }
-
-    private Task CopyCommandsAsync() => CopyAsync(Commands, "The commands are copied.");
-
-    private Task CopyLinkAsync() => CopyAsync(Navigation.GetUriWithQueryParameters(_setup.ToQuery()), "A link to these choices is copied.");
-
-    private async Task CopyAsync(string text, string message)
-    {
-        try
-        {
-            await JS.InvokeVoidAsync("navigator.clipboard.writeText", text);
-            Toasts.Success(message);
-        }
-        catch (JSException)
-        {
-            Toasts.Error("Could not copy. Select the text and copy it instead.");
-        }
     }
 }

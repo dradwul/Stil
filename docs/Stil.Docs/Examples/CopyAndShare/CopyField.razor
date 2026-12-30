@@ -1,0 +1,11 @@
+<div class="stil-field">
+    <label class="stil-label" for="invite-link">Invitation link</label>
+    <div class="stil-input-group">
+        <input class="stil-input" id="invite-link" value="@Link" readonly />
+        <StilCopyButton Value="@Link" Label="Copy the invitation link" />
+    </div>
+</div>
+
+@code {
+    private const string Link = "https://harbor.example/invite/7Q2K";
+}

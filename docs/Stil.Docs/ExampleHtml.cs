@@ -267,6 +267,6 @@ public static partial class ExampleHtml
     private static partial Regex Token();
 
     // What stil.js acts on (see the stil-css README); data-stil-tooltip and data-stil-theme are CSS only.
-    [GeneratedRegex(@"data-stil-(?:dismiss|dialog|toggle|inline|placement|editable|send|mask|autoplay|culture|richtext)|stil-dropdown|stil-popover|popovertarget|stil-combobox|stil-splitter|stil-carousel|role=""(?:tab|treeitem)""|<dialog")]
+    [GeneratedRegex(@"data-stil-(?:copy|dismiss|dialog|toggle|inline|placement|editable|send|mask|autoplay|culture|richtext)|stil-dropdown|stil-popover|popovertarget|stil-combobox|stil-splitter|stil-carousel|role=""(?:tab|treeitem)""|<dialog")]
     private static partial Regex ScriptMarker();
 }

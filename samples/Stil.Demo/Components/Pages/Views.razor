@@ -50,7 +50,7 @@
         <StilDataGrid TItem="Order" Items="_orders" FilterFields="Fields" ShowFilterBuilder Filter="_filter" FilterChanged="FilterChanged"
                       Sorts="_sorts" SortsChanged="SortsChanged" PageSize="10" Caption="@(_current?.Name ?? "Orders in this view")">
             <Toolbar>
-                <StilButton Size="StilSize.Small" Appearance="StilButtonAppearance.Outline" OnClick="CopyLinkAsync">Copy link</StilButton>
+                <StilCopyButton Value="@Link" Text="Copy link" Label="Copy link to this view" Size="StilSize.Small" />
             </Toolbar>
             <Columns>
                 <StilDataGridColumn Property="o => o.Id" Key="id" Title="Order" Width="7rem">
@@ -281,19 +281,6 @@
     {
         var values = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(query);
         return values.GetValueOrDefault("filter").ToString() + "|" + values.GetValueOrDefault("sort").ToString();
-    }
-
-    private async Task CopyLinkAsync()
-    {
-        try
-        {
-            await JS.InvokeVoidAsync("navigator.clipboard.writeText", Link);
-            Toasts.Success("Copied the link to this view.");
-        }
-        catch (JSException)
-        {
-            Toasts.Warning("The link could not be copied. Copy it from the address bar.");
-        }
     }
 
     private static bool Same(View view, StilFilter filter, IReadOnlyList<StilSort> sorts) =>

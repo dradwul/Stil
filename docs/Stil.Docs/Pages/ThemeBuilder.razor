@@ -3,8 +3,6 @@
 @using System.Text
 @using System.Text.RegularExpressions
 @inject NavigationManager Navigation
-@inject IJSRuntime JS
-@inject IStilToastService Toasts
 
 <DocsHeader Title="Theme builder" Eyebrow="Get started"
             Description="Pick your colors, font and corners, see them on real components in light and dark mode, then copy the CSS or C#.">
@@ -42,7 +40,7 @@
         <StilRadioGroup TValue="StilThemeMode" @bind-Value="_previewMode" Items="PreviewModes" Label="Preview" Inline />
 
         <div class="stil-cluster stil-gap-2">
-            <StilButton Size="StilSize.Small" Appearance="StilButtonAppearance.Outline" OnClick="CopyLinkAsync">Copy link</StilButton>
+            <StilCopyButton Value="@Link" Text="Copy link" Size="StilSize.Small" />
             <StilButton Size="StilSize.Small" Appearance="StilButtonAppearance.Ghost" Variant="StilVariant.Secondary" OnClick="() => ApplyPresetAsync(DefaultPreset)">Reset</StilButton>
         </div>
     </div>
@@ -357,23 +355,11 @@
         }
     }
 
-    private async Task CopyLinkAsync()
+    // A link that opens the builder with this theme.
+    private string Link => Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>
     {
-        var query = new Dictionary<string, object?>
-        {
-            ["colors"] = string.Join(',', _colors.Select(c => c.Value.TrimStart('#'))),
-            ["font"] = _font == Fonts.Keys.First() ? null : _font,
-            ["radius"] = RadiusChanged ? _radius.ToString(CultureInfo.InvariantCulture) : null,
-        };
-        var link = Navigation.GetUriWithQueryParameters(query);
-        try
-        {
-            await JS.InvokeVoidAsync("navigator.clipboard.writeText", link);
-            Toasts.Success("Link to this theme copied.");
-        }
-        catch (JSException)
-        {
-            Toasts.Error("Could not copy the link.");
-        }
-    }
+        ["colors"] = string.Join(',', _colors.Select(c => c.Value.TrimStart('#'))),
+        ["font"] = _font == Fonts.Keys.First() ? null : _font,
+        ["radius"] = RadiusChanged ? _radius.ToString(CultureInfo.InvariantCulture) : null,
+    });
 }

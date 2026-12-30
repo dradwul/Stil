@@ -4,7 +4,7 @@
             Description="Stil works without JavaScript. The optional stil.js adds the behaviours that need a script, from attributes in your HTML." />
 
 <p>
-    <code>stil.js</code> is a module of about 23 kB gzipped with no dependencies. Load it once; it acts on the
+    <code>stil.js</code> is a module of about 24 kB gzipped with no dependencies. Load it once; it acts on the
     attributes and classes below. Stil for Blazor loads it by itself.
 </p>
 <CodeBlock Language="html" Code="@Script" />
@@ -15,6 +15,7 @@
     <li><strong>Menus and combobox lists</strong> that are open move to the top layer, next to their toggle or field, so a parent with <code>overflow</code> never cuts them off.</li>
     <li><strong>Dialogs:</strong> <code>data-stil-dialog-open="id"</code> opens that <code>&lt;dialog&gt;</code> (a dialog or drawer) as a modal, and <code>data-stil-dialog-close</code> closes the dialog it is in.</li>
     <li><strong>Dismiss:</strong> <code>data-stil-dismiss</code> on a button removes the closest alert or toast, or the element that matches its value (a CSS selector).</li>
+    <li><strong>Copy:</strong> <code>data-stil-copy="text"</code> on a button copies the text. In a <code>stil-copy</code> (see <a href="components/copy-and-share">Copy and share</a>) it also shows and announces "Copied", and shows the text, selected, where the browser refuses.</li>
     <li><strong>Toggle:</strong> <code>data-stil-toggle</code> on a button flips its <code>aria-expanded</code>, for example to open a collapsed navbar. Escape collapses it again.</li>
     <li><strong>Popovers</strong> (<code>.stil-popover</code> with <code>popover</code>) are placed next to their <code>popovertarget</code> button, below it or above it (<code>data-stil-placement="top"</code>), and follow it on scroll and resize.</li>
 </ul>

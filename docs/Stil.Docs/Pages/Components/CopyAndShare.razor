@@ -1,0 +1,42 @@
+@page "/components/copy-and-share"
+@using Stil.Docs.Examples.CopyAndShare
+
+<DocsHeader Title="Copy and share" Eyebrow="Components"
+            Description="A button that copies a text, such as a link, a code or an order number, and says that it did." />
+
+<h2 id="copy-button">Copy button</h2>
+<DocExample Type="typeof(CopyButtons)">
+    <p>
+        <code>StilCopyButton</code> copies its <code>Value</code> and shows "Copied" for a few seconds, also to screen readers.
+        It keeps its width meanwhile, so nothing around it moves. An <code>IconOnly</code> button is named "Copy";
+        with <code>Label</code> it says what it copies, which helps when there are several on a page.
+    </p>
+</DocExample>
+
+<h2 id="copy-field">In an input group</h2>
+<DocExample Type="typeof(CopyField)">
+    <p>Next to a read-only field, the user sees what is copied.</p>
+</DocExample>
+
+<h2 id="refused">When the browser refuses</h2>
+<p>
+    A browser can refuse to copy, for example in a frame without permission. The button then opens a small panel with the
+    text in a field, already selected, so the user can copy it by hand. The browser's clipboard needs https (or
+    localhost); on a page without it, such as an internal site, the button uses the older copy command, and the panel
+    if that is refused too.
+</p>
+
+<h2 id="render-modes">Render modes</h2>
+<p>
+    It works in every render mode, also static server rendering. The copy happens in the browser, in the click itself, and
+    never by way of .NET: a copy that comes later, after an answer from the server, is refused by Safari, among others.
+</p>
+
+<h2 id="html">Without Blazor</h2>
+<p>
+    With Stil CSS and <a href="css/javascript">stil.js</a>, put <code>data-stil-copy="text"</code> on any button to copy that
+    text. For "Copied" and the panel, put the button in a <code>stil-copy</code>, as in the HTML of the examples.
+</p>
+
+<h2 id="api">API</h2>
+<ApiTable Type="typeof(StilCopyButton)" />
