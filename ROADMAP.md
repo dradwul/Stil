@@ -44,6 +44,7 @@ something usable.
 | 32 | A live demo: the demo app as WebAssembly on GitHub Pages | Planned |
 | 33 | More languages: Icelandic, German, French, Spanish, Dutch, Polish and Estonian | Planned |
 | 34 | E-mail templates: the e-mails an app sends as Razor components, with a text version | Built; the owner tries them in the e-mail apps before the release |
+| 35 | Copy and share: a copy button, and a share button with the device's own menu or Stil's | Planned |
 
 A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
@@ -3393,6 +3394,68 @@ Released as a minor version.
 - [ ] Owner: send the examples to yourself and look at them in Outlook
   (classic and new), Gmail and Apple Mail, also in dark mode.
 - [ ] What that finds, "Where we are" and a release.
+
+---
+
+## Phase 35: Copy and share
+
+Goal: a button that copies a text, and one that shares a link: with the
+device's own menu on a phone, and with a small menu of Stil's on a computer.
+
+The docs and the demo copy text in four places today, all through .NET. In the
+demo the click goes by the server first, and Safari, among others, can then
+refuse to copy.
+
+The rules:
+- Copying and sharing happen in the browser, in the click itself, never through
+  .NET. The code is in `stil.js`, turned on by `data-stil-*` attributes, so it
+  works on static pages and with Stil CSS alone.
+- Without `stil.js`, the share menu still opens (it is a popover), and e-mail and
+  the QR code work. Copying and the device's own menu need the script and https.
+- Built on `StilPopover` and `StilQrCode`. No new package, and no script from
+  another site.
+- The built-in texts are in the five languages. Both buttons can be only an
+  icon, with a name for screen readers.
+- `stil.js` is at 23.0 of its 24 KiB and `stil.min.css` at 24.7 of 25, so both
+  parts stay small and reuse the button's and the popover's styles.
+
+**Done when (all parts):** both work in Blazor Server, WebAssembly, static SSR
+and plain HTML, with the keyboard and a screen reader; the four places above
+use the copy button; the owner has tried them on an iPhone and an Android
+phone; and bUnit and the docs cover it. Released as a minor version.
+
+### Phase 35.1: The copy button
+
+- [ ] `StilCopyButton`: `Value` is what it copies (`Text` is the button's own
+  text, as elsewhere in Stil). It shows "Copied" for a few seconds, and says so
+  to screen readers.
+- [ ] When the browser refuses, a small box shows the text in a field, already
+  selected, to copy by hand. The text is often not on the page, so there is
+  nothing else to select.
+- [ ] A copy icon. The docs (code blocks, New app, Theme builder) and the demo's
+  "Order views" use the button instead of their own code.
+
+### Phase 35.2: The share button
+
+- [ ] `StilShare` with `Url`, `Title` and `Text`, and a share icon. On a phone or
+  a tablet it opens the device's own menu (`navigator.share`). To close that
+  menu is a choice, not an error, so nothing more happens.
+- [ ] On a computer it opens Stil's menu: copy link, e-mail and a QR code, and
+  "More ways to share…" where the browser has a menu of its own. Edge and Chrome
+  on Windows and Safari on a Mac have one too, so without this rule few would
+  see the QR code there.
+- [ ] The QR code can be turned off, since it is drawn in advance: in a list
+  with many share buttons it adds up.
+- [ ] A place in the menu for the app's own links. WhatsApp, LinkedIn and
+  Facebook are an example in the docs, as plain links, and not built in: their
+  addresses can change, their logos are trademarks, and LinkedIn and Facebook
+  in practice use only the address.
+
+### Phase 35.3: Docs and release
+
+- [ ] A docs page, also with the plain HTML, README, CHANGELOG, "Where we are"
+  and a release. It can be the same release as phase 34, if that one still
+  waits for the e-mail apps.
 
 ---
 
