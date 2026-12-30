@@ -225,6 +225,13 @@
     "Copied": "Kopioitu",
     "ByHand": "Selain ei kopioinut tekstiä. Se on valittuna tässä, joten voit kopioida sen itse."
   },
+  "Share": {
+    "Share": "Jaa",
+    "CopyLink": "Kopioi linkki",
+    "Email": "Sähköposti",
+    "More": "Lisää jakotapoja…",
+    "QrCode": "Linkin QR-koodi"
+  },
   "DataGrid": {
     "Empty": "Ei rivejä",
     "Filter": "Suodata",

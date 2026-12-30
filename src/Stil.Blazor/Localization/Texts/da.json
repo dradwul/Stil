@@ -225,6 +225,13 @@
     "Copied": "Kopieret",
     "ByHand": "Browseren kopierede ikke teksten. Den er markeret her, så du kan kopiere den selv."
   },
+  "Share": {
+    "Share": "Del",
+    "CopyLink": "Kopiér link",
+    "Email": "E-mail",
+    "More": "Flere måder at dele på…",
+    "QrCode": "QR-kode til linket"
+  },
   "DataGrid": {
     "Empty": "Ingen rækker",
     "Filter": "Filtrer",

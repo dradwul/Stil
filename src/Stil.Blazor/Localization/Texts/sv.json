@@ -225,6 +225,13 @@
     "Copied": "Kopierad",
     "ByHand": "Webbläsaren kopierade inte texten. Den är markerad här, så att du kan kopiera den själv."
   },
+  "Share": {
+    "Share": "Dela",
+    "CopyLink": "Kopiera länk",
+    "Email": "E-post",
+    "More": "Fler sätt att dela…",
+    "QrCode": "QR-kod för länken"
+  },
   "DataGrid": {
     "Empty": "Inga rader",
     "Filter": "Filtrera",

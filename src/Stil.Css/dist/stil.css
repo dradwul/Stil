@@ -721,8 +721,11 @@
     display: inline-grid;
   }
 
+  .stil-copy-label, .stil-copy-label > * {
+    justify-content: inherit;
+  }
+
   .stil-copy-label > * {
-    justify-content: center;
     align-items: center;
     gap: var(--stil-space-2);
     grid-area: 1 / 1;
@@ -6535,6 +6538,10 @@
 
   .stil-icon-search {
     --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M20 20l-4.4-4.4'/%3E%3C/svg%3E");
+  }
+
+  .stil-icon-share {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='17.5' cy='5.5' r='2.5'/%3E%3Ccircle cx='6.5' cy='12' r='2.5'/%3E%3Ccircle cx='17.5' cy='18.5' r='2.5'/%3E%3Cpath d='M8.7 10.7l6.6-3.9M8.7 13.3l6.6 3.9'/%3E%3C/svg%3E");
   }
 
   .stil-icon-star {

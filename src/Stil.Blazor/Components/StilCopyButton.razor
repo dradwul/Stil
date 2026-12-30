@@ -2,7 +2,7 @@
 
 @* A button that copies a text. stil.js (loaded automatically) copies it in the click itself, never by
    way of .NET: Safari, among others, refuses a copy that comes later. So it works in static SSR too. *@
-<span class="stil-copy">
+<span class="@(Share is null ? "stil-copy" : "stil-copy stil-d-flex")">
     <button type="button" disabled="@Disabled" aria-label="@AccessibleName" @attributes="AdditionalAttributes" class="@CssClass" data-stil-copy="@Value">
         <span class="stil-copy-label">
             <span><StilIcon Name="@StilIcons.Copy" />@(IconOnly ? null : ButtonText)</span>
@@ -19,6 +19,10 @@
 
 @code {
     private readonly string _id = StilIds.Next("copy");
+
+    // In the menu of a StilShare the button looks like the menu's other choices.
+    [CascadingParameter]
+    private StilShare? Share { get; set; }
 
     /// <summary>The text that is copied, such as a link, a code or an order number.</summary>
     [Parameter, EditorRequired]
@@ -63,5 +67,5 @@
 
     private string? AccessibleName => Label ?? (IconOnly ? ButtonText : null);
 
-    private string CssClass => Classes(StilCssClasses.Button(Variant, Appearance, Size, IconOnly));
+    private string CssClass => Classes(Share is null ? StilCssClasses.Button(Variant, Appearance, Size, IconOnly) : "stil-dropdown-item");
 }

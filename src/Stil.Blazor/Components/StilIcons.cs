@@ -41,6 +41,7 @@ public static class StilIcons
     public const string Phone = "phone";
     public const string Plus = "plus";
     public const string Search = "search";
+    public const string Share = "share";
     public const string Star = "star";
     public const string Success = "success";
     public const string Sun = "sun";

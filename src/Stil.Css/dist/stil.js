@@ -29,6 +29,9 @@
 //     between cards; a card with data-stil-grabbed is moved by the page instead.
 //   - data-stil-copy="text" on a button copies the text in the click itself. In a .stil-copy it also
 //     shows and announces that it did, and where the browser refuses, shows the text selected.
+//   - data-stil-share="url" (with data-stil-title and data-stil-text) on a button opens the device's
+//     own share menu. A button that also has a popovertarget does so only on a phone or a tablet;
+//     elsewhere its popover opens, where [data-stil-share-more] shows if the browser can share.
 //   - data-stil-drag="value" on a draggable element gives the drag that value as text/plain, so
 //     it also starts in Firefox, which drags only an element whose drag has data.
 //   - bindCommandKey calls the .NET method OpenFromKey on Ctrl+K or Cmd+K; readStorage and
@@ -97,6 +100,7 @@ export function init(root = document) {
     root.addEventListener('pointercancel', onColumnPointerUp);
     root.addEventListener('dragstart', onDragStart);
     root.addEventListener('click', onCopyClick);
+    root.addEventListener('click', onShareClick);
     root.addEventListener('click', onCarouselClick);
     root.addEventListener('click', onMarkdownClick);
     root.addEventListener('click', onRichTextClick);
@@ -230,6 +234,21 @@ function copyFromField(box, text) {
     if (!document.execCommand?.('copy')) return false;
     panel.hidePopover();
     return true;
+}
+
+// Share buttons. Computers can have a share menu too, but a poorer one than the button's own panel,
+// so there the panel opens (by popovertarget, which preventDefault stops on a phone).
+function onShareClick(event) {
+    const button = event.target instanceof Element ? event.target.closest('[data-stil-share]') : null;
+    if (!button || !navigator.share) return;
+    const panel = button.popoverTargetElement;
+    if (panel && !matchMedia('(pointer: coarse)').matches) return;
+    event.preventDefault();
+    const { stilShare: url, stilTitle: title, stilText: text } = button.dataset;
+    navigator.share({ url, title, text }).catch(error => {
+        // To close the menu is a choice; only when it could not open does the panel take its place.
+        if (!['AbortError', 'InvalidStateError'].includes(error.name)) panel?.togglePopover(true);
+    });
 }
 
 // Language links (data-stil-culture="sv", as StilLanguageSelector renders them): store the choice
@@ -904,6 +923,7 @@ function onPopoverToggle(event) {
     const popover = event.target;
     if (event.newState === 'open') {
         openPopovers.add(popover);
+        popover.querySelector('[data-stil-share-more]')?.toggleAttribute('hidden', !navigator.share);
         placePopover(popover);
     } else {
         openPopovers.delete(popover);

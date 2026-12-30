@@ -665,6 +665,18 @@
                 </span>
             </div>
 
+            <h2>Share button</h2>
+            <div class="example">
+                <button class="stil-btn stil-btn-outline stil-btn-secondary" type="button" popovertarget="share-trip"
+                        data-stil-share="https://harbor.example/trips/7" data-stil-title="Sailing to Ven"><span class="stil-icon stil-icon-share" aria-hidden="true"></span>Share</button>
+                <div class="stil-popover stil-p-1" id="share-trip" popover role="dialog" aria-label="Share">
+                    <a class="stil-dropdown-item" href="mailto:?subject=Sailing%20to%20Ven&amp;body=https%3A%2F%2Fharbor.example%2Ftrips%2F7"><span class="stil-icon stil-icon-mail" aria-hidden="true"></span>E-mail</a>
+                    <div hidden data-stil-share-more>
+                        <button class="stil-dropdown-item" type="button" data-stil-share="https://harbor.example/trips/7" data-stil-title="Sailing to Ven"><span class="stil-icon stil-icon-more" aria-hidden="true"></span>More ways to share…</button>
+                    </div>
+                </div>
+            </div>
+
             <h2>Stepper</h2>
             <div class="example">
                 <nav aria-label="Progress">

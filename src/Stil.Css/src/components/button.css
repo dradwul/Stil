@@ -155,12 +155,12 @@
 
 .stil-copy > .stil-btn { border-radius: inherit; }
 .stil-copy-label { display: inline-grid; }
+.stil-copy-label, .stil-copy-label > * { justify-content: inherit; }
 
 .stil-copy-label > * {
     display: inline-flex;
     grid-area: 1 / 1;
     align-items: center;
-    justify-content: center;
     gap: var(--stil-space-2);
 }
 

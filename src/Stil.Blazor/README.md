@@ -147,6 +147,7 @@ for plain HTML, come with `<StilHead Weather />`.
 | `StilButtonGroup` | `Label`. Joins its buttons into one control (`role="group"`). |
 | `StilCloseButton` | `Label` (default "Close"), `OnClick` |
 | `StilCopyButton` | `Value` (the text it copies), `Text` (default "Copy"), `Label`, `IconOnly`, `Variant`, `Appearance`, `Size`, `Disabled`. Shows and announces "Copied"; where the browser refuses, it shows the text, selected. Copies in the browser, so it works in static SSR too. |
+| `StilShare` | `Url` (default: the page it is on), `Title`, `Text` (a message with the link), `ShowQrCode` (default true), `Links` (your own `StilDropdownItem`s; the context is the whole address), `ButtonText` (default "Share"), `Label`, `IconOnly`, `Variant`, `Appearance`, `Size`, `Disabled`. Opens the device's own menu on a phone or a tablet, and elsewhere a menu with copy link, e-mail and a QR code. |
 
 ### Lists
 

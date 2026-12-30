@@ -1,0 +1,118 @@
+@using Microsoft.AspNetCore.Components.Routing
+@inherits StilComponentBase
+@implements IDisposable
+@inject NavigationManager Navigation
+
+@* A button that shares a link. On a phone or a tablet stil.js (loaded automatically) opens the device's
+   own menu, in the click itself. Elsewhere, and without JavaScript, the button opens the panel, which
+   is a popover. The choice "More ways to share" is hidden until stil.js knows that the browser can. *@
+<span class="stil-popover-anchor">
+    <button type="button" disabled="@Disabled" aria-label="@AccessibleName" @attributes="AdditionalAttributes" class="@CssClass"
+            popovertarget="@_id" data-stil-share="@Address" data-stil-title="@Title" data-stil-text="@Text">
+        <StilIcon Name="@StilIcons.Share" />@(IconOnly ? null : ShareText)
+    </button>
+    <div class="stil-popover stil-p-1" id="@_id" popover="auto" role="dialog" aria-label="@(Label ?? ShareText)">
+        <CascadingValue Value="this" IsFixed="true">
+            <StilCopyButton Value="@Address" Text="@Localize(null, "Share.CopyLink")" />
+            <StilDropdownItem Href="@MailAddress"><StilIcon Name="@StilIcons.Mail" />@Localize(null, "Share.Email")</StilDropdownItem>
+            @Links?.Invoke(Address)
+            <div hidden data-stil-share-more>
+                <button type="button" class="stil-dropdown-item" data-stil-share="@Address" data-stil-title="@Title" data-stil-text="@Text">
+                    <StilIcon Name="@StilIcons.More" />@Localize(null, "Share.More")
+                </button>
+            </div>
+            @if (ShowQrCode)
+            {
+                <div class="stil-p-2 stil-text-center"><StilQrCode Value="@Address" Label="@Localize(null, "Share.QrCode")" /></div>
+            }
+        </CascadingValue>
+    </div>
+</span>
+
+@code {
+    private readonly string _id = StilIds.Next("share");
+
+    /// <summary>
+    /// The link to share. An address within the app, such as "/orders/5", is made whole. The default is
+    /// the page the button is on.
+    /// </summary>
+    [Parameter]
+    public string? Url { get; set; }
+
+    /// <summary>What the link is about: the subject of an e-mail, and a title for the apps that use one.</summary>
+    [Parameter]
+    public string? Title { get; set; }
+
+    /// <summary>A message to send with the link. It is not the button's text (see ButtonText).</summary>
+    [Parameter]
+    public string? Text { get; set; }
+
+    /// <summary>The button's text. The default is the localized "Share".</summary>
+    [Parameter]
+    public string? ButtonText { get; set; }
+
+    /// <summary>The accessible name of the button and its menu, when the text does not say what is shared, for example "Share the order".</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    /// <summary>Shows only the icon, in a square button.</summary>
+    [Parameter]
+    public bool IconOnly { get; set; }
+
+    /// <summary>
+    /// Shows a QR code for the link in the menu. It is drawn in advance, so turn it off in a list with
+    /// many share buttons.
+    /// </summary>
+    [Parameter]
+    public bool ShowQrCode { get; set; } = true;
+
+    /// <summary>More choices in the menu, such as StilDropdownItem links to other services. The context is the whole address of the link.</summary>
+    [Parameter]
+    public RenderFragment<string>? Links { get; set; }
+
+    /// <summary>The button's color. The default is Secondary.</summary>
+    [Parameter]
+    public StilVariant Variant { get; set; } = StilVariant.Secondary;
+
+    /// <summary>The button's look. The default is Outline.</summary>
+    [Parameter]
+    public StilButtonAppearance Appearance { get; set; } = StilButtonAppearance.Outline;
+
+    /// <summary>The button's size.</summary>
+    [Parameter]
+    public StilSize Size { get; set; }
+
+    /// <summary>The button cannot be used.</summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    private string Address => Url is null ? Navigation.Uri : Navigation.ToAbsoluteUri(Url).AbsoluteUri;
+
+    private string ShareText => Localize(ButtonText, "Share.Share");
+
+    private string? AccessibleName => Label ?? (IconOnly ? ShareText : null);
+
+    private string CssClass => Classes(StilCssClasses.Button(Variant, Appearance, Size, IconOnly));
+
+    private string MailAddress
+    {
+        get
+        {
+            var body = Uri.EscapeDataString(string.IsNullOrWhiteSpace(Text) ? Address : $"{Text}\r\n\r\n{Address}");
+            return string.IsNullOrWhiteSpace(Title) ? $"mailto:?body={body}" : $"mailto:?subject={Uri.EscapeDataString(Title)}&body={body}";
+        }
+    }
+
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    // In a layout the button stays when the page changes, so the link to "this page" has to follow.
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        if (Url is null)
+        {
+            _ = InvokeAsync(StateHasChanged);
+        }
+    }
+
+    void IDisposable.Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

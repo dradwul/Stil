@@ -225,6 +225,13 @@
     "Copied": "Kopiert",
     "ByHand": "Nettleseren kopierte ikke teksten. Den er markert her, så du kan kopiere den selv."
   },
+  "Share": {
+    "Share": "Del",
+    "CopyLink": "Kopier lenke",
+    "Email": "E-post",
+    "More": "Flere måter å dele på…",
+    "QrCode": "QR-kode for lenken"
+  },
   "DataGrid": {
     "Empty": "Ingen rader",
     "Filter": "Filtrer",
