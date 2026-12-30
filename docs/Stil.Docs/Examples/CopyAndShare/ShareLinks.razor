@@ -1,0 +1,7 @@
+<StilShare Url="https://harbor.example/trips/7" Title="Sailing to Ven" ShowQrCode="false">
+    <Links Context="url">
+        <StilDropdownItem Href="@($"https://wa.me/?text={Uri.EscapeDataString(url)}")" target="_blank" rel="noopener">WhatsApp</StilDropdownItem>
+        <StilDropdownItem Href="@($"https://www.linkedin.com/sharing/share-offsite/?url={Uri.EscapeDataString(url)}")" target="_blank" rel="noopener">LinkedIn</StilDropdownItem>
+        <StilDropdownItem Href="@($"https://www.facebook.com/sharer/sharer.php?u={Uri.EscapeDataString(url)}")" target="_blank" rel="noopener">Facebook</StilDropdownItem>
+    </Links>
+</StilShare>

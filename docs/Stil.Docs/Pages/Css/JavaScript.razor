@@ -16,6 +16,7 @@
     <li><strong>Dialogs:</strong> <code>data-stil-dialog-open="id"</code> opens that <code>&lt;dialog&gt;</code> (a dialog or drawer) as a modal, and <code>data-stil-dialog-close</code> closes the dialog it is in.</li>
     <li><strong>Dismiss:</strong> <code>data-stil-dismiss</code> on a button removes the closest alert or toast, or the element that matches its value (a CSS selector).</li>
     <li><strong>Copy:</strong> <code>data-stil-copy="text"</code> on a button copies the text. In a <code>stil-copy</code> (see <a href="components/copy-and-share">Copy and share</a>) it also shows and announces "Copied", and shows the text, selected, where the browser refuses.</li>
+    <li><strong>Share:</strong> <code>data-stil-share="url"</code> on a button, with <code>data-stil-title</code> and <code>data-stil-text</code>, opens the device's own share menu. With a <code>popovertarget</code> too, it does so only on a phone or a tablet, and the popover opens elsewhere. A <code>hidden</code> element with <code>data-stil-share-more</code> in the popover shows when the browser can share.</li>
     <li><strong>Toggle:</strong> <code>data-stil-toggle</code> on a button flips its <code>aria-expanded</code>, for example to open a collapsed navbar. Escape collapses it again.</li>
     <li><strong>Popovers</strong> (<code>.stil-popover</code> with <code>popover</code>) are placed next to their <code>popovertarget</code> button, below it or above it (<code>data-stil-placement="top"</code>), and follow it on scroll and resize.</li>
 </ul>

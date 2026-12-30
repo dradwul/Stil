@@ -45,7 +45,7 @@ public static class DocsPages
         new("Components", StilIcons.Menu,
         [
             new("Buttons and badges", "components/buttons", Audience: DocsAudience.CssAndBlazor, Keywords: "button badge pill chip link"),
-            new("Copy and share", "components/copy-and-share", Audience: DocsAudience.CssAndBlazor, Keywords: "copy clipboard button link share copied"),
+            new("Copy and share", "components/copy-and-share", Audience: DocsAudience.CssAndBlazor, Keywords: "copy clipboard button link share copied social whatsapp linkedin facebook qr e-mail"),
             new("Icons", "components/icons", Audience: DocsAudience.CssAndBlazor, Keywords: "svg icon"),
             new("Layout", "components/layout", Audience: DocsAudience.CssAndBlazor, Keywords: "grid columns container stack cluster row responsive breakpoints"),
             new("Cards and alerts", "components/cards", Audience: DocsAudience.CssAndBlazor, Keywords: "card alert callout notice message panel"),

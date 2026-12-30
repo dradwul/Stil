@@ -2,7 +2,7 @@
 @using Stil.Docs.Examples.CopyAndShare
 
 <DocsHeader Title="Copy and share" Eyebrow="Components"
-            Description="A button that copies a text, such as a link, a code or an order number, and says that it did." />
+            Description="A button that copies a text, such as a link or an order number, and one that shares a link, with the device's own menu on a phone." />
 
 <h2 id="copy-button">Copy button</h2>
 <DocExample Type="typeof(CopyButtons)">
@@ -26,17 +26,49 @@
     if that is refused too.
 </p>
 
+<h2 id="share-button">Share button</h2>
+<DocExample Type="typeof(ShareButtons)">
+    <p>
+        On a phone or a tablet, <code>StilShare</code> opens the device's own share menu. On a computer it opens a small menu
+        with copy link, e-mail and a QR code, and "More ways to share…" where the browser has a share menu too.
+        <code>Title</code> is the subject of the e-mail, and <code>Text</code> a message before the link. Without
+        <code>Url</code> it shares the page it is on.
+    </p>
+    <p>
+        The QR code is drawn in advance. In a list with many share buttons, turn it off with <code>ShowQrCode="false"</code>.
+    </p>
+</DocExample>
+
+<h2 id="share-links">Links to other services</h2>
+<DocExample Type="typeof(ShareLinks)">
+    <p>
+        Put your own choices in <code>Links</code>; its context is the whole address. These are plain links: nothing is
+        loaded from the services, and they learn nothing until someone clicks. They are not built in, since the services
+        can change their addresses. LinkedIn and Facebook use only the link, and take its title and picture from the page's own
+        <code>og:</code> tags. On a phone the device's menu opens instead, with the apps the user has.
+    </p>
+</DocExample>
+
 <h2 id="render-modes">Render modes</h2>
 <p>
-    It works in every render mode, also static server rendering. The copy happens in the browser, in the click itself, and
-    never by way of .NET: a copy that comes later, after an answer from the server, is refused by Safari, among others.
+    Both work in every render mode, also static server rendering. Copying and sharing happen in the browser, in the click
+    itself, and never by way of .NET: a copy that comes later, after an answer from the server, is refused by Safari, among
+    others. The share menu, its e-mail link and the QR code also work before the script has loaded. The device's own menu
+    needs https (or localhost).
+</p>
+<p>
+    Without <code>Url</code>, the address is the one the server sees. Behind a proxy, set up forwarded headers in ASP.NET Core,
+    or the link gets the server's internal name.
 </p>
 
 <h2 id="html">Without Blazor</h2>
 <p>
     With Stil CSS and <a href="css/javascript">stil.js</a>, put <code>data-stil-copy="text"</code> on any button to copy that
     text. For "Copied" and the panel, put the button in a <code>stil-copy</code>, as in the HTML of the examples.
+    <code>data-stil-share="url"</code>, with <code>data-stil-title</code> and <code>data-stil-text</code>, opens the device's
+    share menu; give the button a <code>popovertarget</code> too, for the menu on a computer.
 </p>
 
 <h2 id="api">API</h2>
 <ApiTable Type="typeof(StilCopyButton)" />
+<ApiTable Type="typeof(StilShare)" />
