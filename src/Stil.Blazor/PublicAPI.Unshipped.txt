@@ -17,6 +17,29 @@ Stil.Blazor.Components.StilCopyButton.Value.get -> string?
 Stil.Blazor.Components.StilCopyButton.Value.set -> void
 Stil.Blazor.Components.StilCopyButton.Variant.get -> Stil.Blazor.Components.StilVariant
 Stil.Blazor.Components.StilCopyButton.Variant.set -> void
+Stil.Blazor.Components.StilDiff
+Stil.Blazor.Components.StilDiff.After.get -> string?
+Stil.Blazor.Components.StilDiff.After.set -> void
+Stil.Blazor.Components.StilDiff.AfterLabel.get -> string?
+Stil.Blazor.Components.StilDiff.AfterLabel.set -> void
+Stil.Blazor.Components.StilDiff.Before.get -> string?
+Stil.Blazor.Components.StilDiff.Before.set -> void
+Stil.Blazor.Components.StilDiff.BeforeLabel.get -> string?
+Stil.Blazor.Components.StilDiff.BeforeLabel.set -> void
+Stil.Blazor.Components.StilDiff.ContextLines.get -> int?
+Stil.Blazor.Components.StilDiff.ContextLines.set -> void
+Stil.Blazor.Components.StilDiff.EmptyText.get -> string?
+Stil.Blazor.Components.StilDiff.EmptyText.set -> void
+Stil.Blazor.Components.StilDiff.Label.get -> string?
+Stil.Blazor.Components.StilDiff.Label.set -> void
+Stil.Blazor.Components.StilDiff.ShowLineNumbers.get -> bool
+Stil.Blazor.Components.StilDiff.ShowLineNumbers.set -> void
+Stil.Blazor.Components.StilDiff.StilDiff() -> void
+Stil.Blazor.Components.StilDiff.View.get -> Stil.Blazor.Components.StilDiffView
+Stil.Blazor.Components.StilDiff.View.set -> void
+Stil.Blazor.Components.StilDiffView
+Stil.Blazor.Components.StilDiffView.Inline = 1 -> Stil.Blazor.Components.StilDiffView
+Stil.Blazor.Components.StilDiffView.SideBySide = 0 -> Stil.Blazor.Components.StilDiffView
 Stil.Blazor.Components.StilShare
 Stil.Blazor.Components.StilShare.Appearance.get -> Stil.Blazor.Components.StilButtonAppearance
 Stil.Blazor.Components.StilShare.Appearance.set -> void
@@ -152,6 +175,7 @@ Stil.Blazor.Emails.StilEmailText.Muted.set -> void
 Stil.Blazor.Emails.StilEmailText.StilEmailText() -> void
 const Stil.Blazor.Components.StilIcons.Copy = "copy" -> string!
 const Stil.Blazor.Components.StilIcons.Share = "share" -> string!
+override Stil.Blazor.Components.StilDiff.OnParametersSet() -> void
 override Stil.Blazor.Components.StilShare.OnInitialized() -> void
 override Stil.Blazor.Emails.StilEmail.OnParametersSet() -> void
 override Stil.Blazor.Emails.StilEmailButton.OnParametersSet() -> void
@@ -161,6 +185,7 @@ override Stil.Blazor.Emails.StilEmailMessage.ToString() -> string!
 static Stil.Blazor.Emails.StilEmailMessage.operator !=(Stil.Blazor.Emails.StilEmailMessage? left, Stil.Blazor.Emails.StilEmailMessage? right) -> bool
 static Stil.Blazor.Emails.StilEmailMessage.operator ==(Stil.Blazor.Emails.StilEmailMessage? left, Stil.Blazor.Emails.StilEmailMessage? right) -> bool
 ~override Stil.Blazor.Components.StilCopyButton.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Stil.Blazor.Components.StilDiff.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Components.StilShare.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Emails.StilEmail.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Emails.StilEmailBox.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

@@ -803,3 +803,102 @@ th[data-stil-drop="after"]:dir(rtl) { box-shadow: inset 3px 0 0 var(--_accent); 
     font-size: var(--stil-font-size-sm);
     text-align: center;
 }
+
+/* Diff: what changed between two versions of a text.
+   <div class="stil-diff stil-diff-split"><table>
+     <thead><tr><th colspan="2">Before</th><th colspan="2">After</th></tr></thead>
+     <tbody class="stil-diff-fold"><tr><td colspan="4"><details><summary>12 unchanged lines</summary></details></td></tr></tbody>
+     <tbody class="stil-diff-folded">…</tbody>
+     <tbody><tr>
+       <td class="stil-diff-number stil-diff-removed">3</td>
+       <td class="stil-diff-text stil-diff-removed">On <del>Monday</del></td>
+       <td class="stil-diff-number stil-diff-added">3</td>
+       <td class="stil-diff-text stil-diff-added">On <ins>Tuesday</ins></td></tr></tbody></table></div>
+   The place beside a line that has no other side is stil-diff-blank. In an unchanged row, the cells to
+   the left are stil-diff-twin: the split view hides them where it is too narrow for two columns. */
+.stil-diff {
+    container-type: inline-size;
+    border: 1px solid var(--stil-color-border);
+    border-radius: var(--stil-radius-lg);
+    overflow: clip;
+    font-size: var(--stil-font-size-sm);
+}
+
+.stil-diff > table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+}
+
+.stil-diff th {
+    padding: var(--stil-space-2) var(--stil-space-3);
+    background-color: var(--stil-color-surface-muted);
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+.stil-diff td {
+    padding: 0.1rem var(--stil-space-2);
+    vertical-align: top;
+}
+
+.stil-diff-number {
+    width: 1%;
+    color: var(--stil-color-text-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    user-select: none;
+}
+
+.stil-diff td.stil-diff-text {
+    position: relative;
+    padding-inline-start: 1.5rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.stil-diff-split .stil-diff-text { width: 50%; }
+.stil-diff-removed { --_diff: var(--stil-color-danger); }
+.stil-diff-added { --_diff: var(--stil-color-success); }
+
+:is(.stil-diff-removed, .stil-diff-added) {
+    background-color: color-mix(in srgb, var(--_diff) 12%, transparent);
+    color: var(--stil-color-text);
+}
+
+.stil-diff-text::before {
+    position: absolute;
+    inset-inline-start: var(--stil-space-2);
+}
+
+/* The second content, where it is supported, keeps the sign from being read as part of the text. */
+.stil-diff-text.stil-diff-removed::before { content: "−"; content: "−" / ""; }
+.stil-diff-text.stil-diff-added::before { content: "+"; content: "+" / ""; }
+
+.stil-diff-text > :is(del, ins) {
+    border-radius: var(--stil-radius-sm);
+    background-color: color-mix(in srgb, var(--_diff) 30%, transparent);
+    text-decoration: none;
+}
+
+:is(.stil-diff-blank, .stil-diff-fold) { background-color: var(--stil-color-surface-muted); }
+.stil-diff-fold summary { color: var(--stil-color-text-muted); cursor: pointer; }
+.stil-diff-fold:not(:has([open])) + .stil-diff-folded { display: none; }
+
+.stil-diff-empty {
+    margin: 0;
+    padding: var(--stil-space-3);
+    color: var(--stil-color-text-muted);
+}
+
+@container (width < 40rem) {
+    .stil-diff-split tr {
+        display: grid;
+        grid-template-columns: auto 1fr;
+    }
+
+    .stil-diff-split :is(.stil-diff-twin, .stil-diff-blank) { display: none; }
+    .stil-diff-split .stil-diff-number { width: 3.5rem; }
+    .stil-diff-split .stil-diff-text { grid-column: 2; width: auto; }
+    .stil-diff-split :is(th, .stil-diff-fold td) { grid-column: 1 / -1; }
+}

@@ -11,7 +11,7 @@
 
 Stil CSS is a themeable, framework-independent CSS class library. It is a
 Bootstrap replacement with dark mode and WCAG AA colors built in. It is a
-single stylesheet, about 25 kB minified and gzipped, with no JavaScript. It
+single stylesheet, about 26 kB minified and gzipped, with no JavaScript. It
 works with plain HTML, Razor, React, Vue, or any other front end.
 
 The [docs site](https://dradwul.github.io/Stil/get-started/css) has live
@@ -141,6 +141,7 @@ classes: `aria-current="page"`, `aria-selected="true"`,
 | PDF | `stil-pdf` > `stil-pdf-toolbar` (`stil-pdf-title`) + `stil-pdf-frame` (an iframe, `--stil-pdf-height`) or `stil-pdf-fallback` |
 | Date range | `<fieldset class="stil-date-range">` with a legend and `stil-date-range-inputs` around two fields |
 | File upload | `stil-dropzone` (`data-dragover="true"` while dragging) > `stil-dropzone-input` (the file input, laid over the zone), `stil-dropzone-icon`, `stil-dropzone-text`, `stil-dropzone-button`; `stil-file-list` > `stil-file-list-item` with `stil-file-list-name` and `stil-file-list-size` |
+| Compare versions | `stil-diff` (`-split` for two columns) > a `<table>`. Cells: `stil-diff-number` and `stil-diff-text`, with `stil-diff-removed`, `stil-diff-added`, `stil-diff-blank` (nothing beside the line) or `stil-diff-twin` (the left cells of an unchanged row, hidden where there is room for one column only). Changed words are `<del>` and `<ins>`. A `<tbody class="stil-diff-fold">` with a `<details>` shows and hides the `<tbody class="stil-diff-folded">` after it, without JavaScript. |
 | Stat card | `stil-card stil-stat` with `stil-stat-header` (`stil-stat-label`, `stil-stat-icon`), `stil-stat-value`, and `stil-stat-footer` with a `stil-stat-trend` badge (`data-trend="up"` or `"down"`) and `stil-stat-description` |
 | Tree | `<ul class="stil-tree" role="tree">` > `stil-tree-item` (`role="treeitem"`, `aria-expanded`, `aria-selected`) > `stil-tree-row` (`stil-tree-toggle`, `stil-tree-label`) + `<ul class="stil-tree-group">`. Keyboard navigation needs a script. |
 | Nav | `stil-nav` > `stil-nav-link`, with `stil-nav-vertical` and `stil-nav-pills`. In a vertical nav, `<details class="stil-nav-group">` > `<summary class="stil-nav-group-header">` (`stil-nav-group-title`, `stil-nav-group-chevron`) + `stil-nav-group-body` groups links. |

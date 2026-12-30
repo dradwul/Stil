@@ -1,0 +1,194 @@
+@using Stil.Blazor.Diff
+@inherits StilComponentBase
+
+@* What changed between two versions of a text. The comparison is made on the server and the HTML is a
+   plain table, so it works in static SSR. Unchanged lines are folded with a <details> and CSS, without
+   JavaScript. The roles keep the table a table for screen readers when the CSS stacks it. *@
+<div @attributes="AdditionalAttributes" class="@Classes("stil-diff", View == StilDiffView.SideBySide ? "stil-diff-split" : null)">
+    @if (!_changed)
+    {
+        <p class="stil-diff-empty">@Localize(EmptyText, "Diff.Empty")</p>
+    }
+    else
+    {
+        <table role="table" aria-label="@Localize(Label, "Diff.Changes")">
+            <thead role="rowgroup">
+                <tr role="row">
+                    @if (View == StilDiffView.SideBySide)
+                    {
+                        <th role="columnheader" scope="colgroup" colspan="@(ShowLineNumbers ? 2 : 1)">@BeforeText</th>
+                        <th role="columnheader" scope="colgroup" colspan="@(ShowLineNumbers ? 2 : 1)">@AfterText</th>
+                    }
+                    else
+                    {
+                        <th role="columnheader" scope="colgroup" colspan="@Columns">@BeforeText → @AfterText</th>
+                    }
+                </tr>
+            </thead>
+            @foreach (var section in _sections)
+            {
+                @if (section.Folded)
+                {
+                    <tbody role="rowgroup" class="stil-diff-fold"><tr role="row"><td role="cell" colspan="@Columns"><details><summary>@Unchanged(section.Rows.Count)</summary></details></td></tr></tbody>
+                }
+                <tbody role="rowgroup" class="@(section.Folded ? "stil-diff-folded" : null)">
+                    @if (View == StilDiffView.SideBySide)
+                    {
+                        @foreach (var row in section.Rows)
+                        {
+                            var same = row.Kind == StilDiffKind.Same;
+                            <tr role="row">@Side(row.Before, same ? "stil-diff-twin" : "stil-diff-removed")@Side(row.After, same ? null : "stil-diff-added")</tr>
+                        }
+                    }
+                    else
+                    {
+                        @foreach (var (line, before, after, kind) in InOneColumn(section.Rows))
+                        {
+                            <tr role="row">@Number(before, kind)@Number(after, kind)@Text(line, kind)</tr>
+                        }
+                    }
+                </tbody>
+            }
+        </table>
+    }
+</div>
+
+@code {
+    private IReadOnlyList<StilDiffSection> _sections = [];
+    private bool _changed;
+    private (string? Before, string? After, int? Context)? _compared;
+
+    /// <summary>The old version of the text.</summary>
+    [Parameter, EditorRequired]
+    public string? Before { get; set; }
+
+    /// <summary>The new version of the text.</summary>
+    [Parameter, EditorRequired]
+    public string? After { get; set; }
+
+    /// <summary>SideBySide (the default) or Inline, in one column.</summary>
+    [Parameter]
+    public StilDiffView View { get; set; }
+
+    /// <summary>The heading of the old version, for example "Version 3, 12 May". The default is the localized "Before".</summary>
+    [Parameter]
+    public string? BeforeLabel { get; set; }
+
+    /// <summary>The heading of the new version. The default is the localized "After".</summary>
+    [Parameter]
+    public string? AfterLabel { get; set; }
+
+    /// <summary>Shows the number of each line. Turn it off for prose.</summary>
+    [Parameter]
+    public bool ShowLineNumbers { get; set; } = true;
+
+    /// <summary>How many unchanged lines to show around a change. The rest are folded, and the user can unfold them. Null shows every line.</summary>
+    [Parameter]
+    public int? ContextLines { get; set; } = 3;
+
+    /// <summary>The accessible name of the comparison. The default is the localized "Changes".</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    /// <summary>Shown when the versions are the same. The default is the localized "Nothing has changed."</summary>
+    [Parameter]
+    public string? EmptyText { get; set; }
+
+    private string BeforeText => Localize(BeforeLabel, "Diff.Before");
+
+    private string AfterText => Localize(AfterLabel, "Diff.After");
+
+    private int Columns => (View == StilDiffView.SideBySide ? 2 : 1) + (ShowLineNumbers ? 2 : 0);
+
+    private string Unchanged(int count) =>
+        string.Format(System.Globalization.CultureInfo.CurrentCulture, Localize(null, "Diff.UnchangedFormat"), count);
+
+    protected override void OnParametersSet()
+    {
+        // A render for another reason, such as a parent's, does not compare again.
+        if (_compared == (Before, After, ContextLines))
+        {
+            return;
+        }
+
+        _compared = (Before, After, ContextLines);
+        var rows = StilTextDiff.Compare(Before, After);
+        _changed = rows.Any(r => r.Kind == StilDiffKind.Changed);
+        _sections = StilTextDiff.Fold(rows, ContextLines);
+    }
+
+    // The removed lines of a change first, then the added ones.
+    private static IEnumerable<(StilDiffLine Line, int? Before, int? After, string? Kind)> InOneColumn(IReadOnlyList<StilDiffRow> rows)
+    {
+        for (var i = 0; i < rows.Count;)
+        {
+            if (rows[i].Kind == StilDiffKind.Same)
+            {
+                yield return (rows[i].After!, rows[i].Before!.Number, rows[i].After!.Number, null);
+                i++;
+                continue;
+            }
+
+            var change = rows.Skip(i).TakeWhile(r => r.Kind == StilDiffKind.Changed).ToList();
+            foreach (var line in change.Select(r => r.Before).OfType<StilDiffLine>())
+            {
+                yield return (line, line.Number, null, "stil-diff-removed");
+            }
+
+            foreach (var line in change.Select(r => r.After).OfType<StilDiffLine>())
+            {
+                yield return (line, null, line.Number, "stil-diff-added");
+            }
+
+            i += change.Count;
+        }
+    }
+
+    // One side of a row: its number and its text, or an empty place.
+    private RenderFragment Side(StilDiffLine? line, string? kind) => builder =>
+    {
+        kind = line is null ? "stil-diff-blank" : kind;
+        builder.AddContent(0, Number(line?.Number, kind));
+        builder.AddContent(1, Text(line, kind));
+    };
+
+    private RenderFragment Number(int? number, string? kind) => builder =>
+    {
+        if (ShowLineNumbers)
+        {
+            Cell(builder, "stil-diff-number", kind);
+            builder.AddContent(3, number);
+            builder.CloseElement();
+        }
+    };
+
+    // Built by hand, since a line break in Razor would show in the text: its white space is kept.
+    private static RenderFragment Text(StilDiffLine? line, string? kind) => builder =>
+    {
+        Cell(builder, "stil-diff-text", kind);
+        builder.OpenRegion(4);
+        foreach (var piece in line?.Pieces ?? [])
+        {
+            if (piece.Changed)
+            {
+                builder.OpenElement(0, kind == "stil-diff-removed" ? "del" : "ins");
+                builder.AddContent(1, piece.Text);
+                builder.CloseElement();
+            }
+            else
+            {
+                builder.AddContent(2, piece.Text);
+            }
+        }
+
+        builder.CloseRegion();
+        builder.CloseElement();
+    };
+
+    private static void Cell(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder, string name, string? kind)
+    {
+        builder.OpenElement(0, "td");
+        builder.AddAttribute(1, "role", "cell");
+        builder.AddAttribute(2, "class", kind is null ? name : $"{name} {kind}");
+    }
+}

@@ -63,6 +63,16 @@ public enum StilBreakpoint
     ExtraLarge
 }
 
+/// <summary>How StilDiff shows the two versions.</summary>
+public enum StilDiffView
+{
+    /// <summary>The old version to the left and the new one to the right; in a narrow place, a changed line's versions above each other.</summary>
+    SideBySide,
+
+    /// <summary>One column: the removed lines, then the ones that took their place.</summary>
+    Inline
+}
+
 /// <summary>How StilTabs draws the selected tab.</summary>
 public enum StilTabsAppearance
 {

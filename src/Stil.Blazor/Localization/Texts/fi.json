@@ -270,6 +270,13 @@
     "End": "Loppupäivä",
     "RangeError": "Loppupäivän on oltava sama tai myöhempi kuin alkupäivä."
   },
+  "Diff": {
+    "Changes": "Muutokset",
+    "Before": "Ennen",
+    "After": "Jälkeen",
+    "UnchangedFormat": "{0} muuttumatonta riviä",
+    "Empty": "Mikään ei ole muuttunut."
+  },
   "Dialog": {
     "Confirm": "OK",
     "Cancel": "Peruuta"

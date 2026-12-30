@@ -270,6 +270,13 @@
     "End": "Til",
     "RangeError": "Slutdatoen skal være samme dag som eller efter startdatoen."
   },
+  "Diff": {
+    "Changes": "Ændringer",
+    "Before": "Før",
+    "After": "Efter",
+    "UnchangedFormat": "{0} uændrede linjer",
+    "Empty": "Intet er ændret."
+  },
   "Dialog": {
     "Confirm": "OK",
     "Cancel": "Annuller"

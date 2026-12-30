@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const budgets = [
     // [file, budget in KiB, gzipped]
-    ['src/Stil.Css/dist/stil.min.css', 25],
+    ['src/Stil.Css/dist/stil.min.css', 26],
     ['src/Stil.Css/dist/stil.js', 24],
     // The drawing pad and the image annotator, loaded only where they are used.
     ['src/Stil.Blazor/wwwroot/stil-drawing.js', 6],

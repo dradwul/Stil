@@ -270,6 +270,13 @@
     "End": "To",
     "RangeError": "The end date must be on or after the start date."
   },
+  "Diff": {
+    "Changes": "Changes",
+    "Before": "Before",
+    "After": "After",
+    "UnchangedFormat": "{0} unchanged lines",
+    "Empty": "Nothing has changed."
+  },
   "Dialog": {
     "Confirm": "OK",
     "Cancel": "Cancel"

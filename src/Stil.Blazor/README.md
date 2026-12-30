@@ -575,6 +575,21 @@ docs' [Weather page](https://dradwul.github.io/Stil/components/weather#fetch)
 shows how to fetch and cache a forecast from SMHI or Open-Meteo, and their
 terms.
 
+### Compare versions
+
+```razor
+<StilDiff Before="@version3.Text" After="@version4.Text"
+          BeforeLabel="Version 3" AfterLabel="Version 4" />
+```
+
+| Component | Parameters |
+| --- | --- |
+| `StilDiff` | `Before`, `After` (required), `View` (`SideBySide`, the default, or `Inline`), `BeforeLabel`, `AfterLabel`, `ShowLineNumbers` (default true), `ContextLines` (3 unchanged lines around a change; the rest fold; null shows all), `Label`, `EmptyText` |
+
+It compares line by line, and the lines that changed word by word, in C#, so it
+works in static SSR. In a narrow place the two columns become one. Add the class
+`stil-font-mono` for code.
+
 ### Calendar and planner
 
 ```razor
@@ -922,6 +937,7 @@ theme color can be hex, `rgb()`, `hsl()`, `oklch()` or a name; with `var()` or
 | `stil-cropper`, `stil-camera`, `stil-pdf` | `StilImageCropper`, `StilCameraCapture`, `StilPdfViewer` |
 | `stil-dropzone`, `stil-file-list` | `StilFileUpload` |
 | `stil-stat` | `StilStatCard` |
+| `stil-diff` | `StilDiff` |
 | `stil-weather` (in `stil-weather.css`) | `StilWeather` |
 | `stil-forecast` (in `stil-weather.css`) | `StilWeatherForecast` |
 | `stil-tree` | `StilTreeView` |
