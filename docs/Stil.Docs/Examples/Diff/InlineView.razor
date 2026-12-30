@@ -1,0 +1,44 @@
+<StilDiff Before="@Before" After="@After" View="StilDiffView.Inline" ContextLines="2" class="stil-font-mono" />
+
+@code {
+    private const string Before = """
+        {
+          "name": "Harbor",
+          "language": "sv",
+          "timeZone": "Europe/Stockholm",
+          "booking": {
+            "daysAhead": 14,
+            "maxHours": 8
+          },
+          "colors": {
+            "primary": "#34dbbf",
+            "danger": "#db3434"
+          },
+          "email": {
+            "sender": "Harbor",
+            "reminders": false
+          }
+        }
+        """;
+
+    private const string After = """
+        {
+          "name": "Harbor",
+          "language": "sv",
+          "timeZone": "Europe/Stockholm",
+          "booking": {
+            "daysAhead": 30,
+            "maxHours": 8
+          },
+          "colors": {
+            "primary": "#34dbbf",
+            "danger": "#db3434"
+          },
+          "email": {
+            "sender": "Harbor boat club",
+            "replyTo": "office@harbor.example",
+            "reminders": true
+          }
+        }
+        """;
+}

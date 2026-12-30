@@ -69,6 +69,7 @@ public static class DocsPages
             new("Tree view", "components/tree-view", Audience: DocsAudience.BlazorOnly, Keywords: "tree hierarchy folders nested"),
             new("File manager", "components/file-manager", Audience: DocsAudience.BlazorOnly, Keywords: "files folders explorer upload"),
             new("Calendar and planner", "components/calendar", Audience: DocsAudience.BlazorOnly, Keywords: "calendar week planner agenda schedule scheduler events appointments recurring"),
+            new("Compare versions", "components/diff", Audience: DocsAudience.CssAndBlazor, Keywords: "diff compare changes versions history revisions audit approval before after text json track changes"),
             new("Stat cards", "components/stat-cards", Audience: DocsAudience.CssAndBlazor, Keywords: "kpi metrics dashboard statistics numbers"),
             new("Weather", "components/weather", Audience: DocsAudience.CssAndBlazor, Keywords: "weather forecast temperature celsius fahrenheit rain snow sun wind smhi hourly"),
             new("Charts", "components/charts", Audience: DocsAudience.BlazorOnly, Keywords: "chart graph bar line pie donut area scatter gauge heat map sparkline plot"),

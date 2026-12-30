@@ -1,0 +1,47 @@
+@page "/components/diff"
+@using Stil.Docs.Examples.Diff
+
+<DocsHeader Title="Compare versions" Eyebrow="Data"
+            Description="What changed between two versions of a text: line by line and word by word, side by side or in one column." />
+
+<h2 id="side-by-side">Side by side</h2>
+<DocExample Type="typeof(SideBySide)">
+    <p>
+        Give <code>StilDiff</code> the old text as <code>Before</code> and the new one as <code>After</code>. Lines that are
+        alike are placed beside each other, and the words that changed are marked. Where there is no room for two columns,
+        such as on a phone, the two versions of a changed line go above each other.
+    </p>
+</DocExample>
+
+<h2 id="inline">In one column</h2>
+<DocExample Type="typeof(InlineView)">
+    <p>
+        With <code>View="StilDiffView.Inline"</code> the removed lines come first, then the ones that took their place. Unchanged
+        lines far from a change are folded; <code>ContextLines</code> says how many to show around each change (3), and
+        <code>null</code> shows them all. For code and settings, add the class <code>stil-font-mono</code>.
+    </p>
+</DocExample>
+
+<h2 id="prose">Prose</h2>
+<DocExample Type="typeof(Prose)">
+    <p>
+        A paragraph is one line, however long it is, so the marked words are what matters. Turn off the line numbers with
+        <code>ShowLineNumbers="false"</code>.
+    </p>
+</DocExample>
+
+<h2 id="good-to-know">Good to know</h2>
+<ul>
+    <li>The texts are compared as they are, and shown as text: HTML in them is not drawn.</li>
+    <li>How lines end (Windows or Unix), and whether the last one ends, does not count as a change. Spaces do.</li>
+    <li>Lines with less than half in common are shown as one removed and one added, without marked words.</li>
+</ul>
+
+<h2 id="render-modes">Render modes</h2>
+<p>
+    It works in every render mode, also static server rendering. The comparison is made in C#, and the lines unfold with HTML
+    and CSS alone. All lines are in the page, also the folded ones, so show very long texts in parts.
+</p>
+
+<h2 id="api">API</h2>
+<ApiTable Type="typeof(StilDiff)" />

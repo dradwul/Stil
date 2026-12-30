@@ -1,0 +1,21 @@
+<StilDiff Before="@Before" After="@After" BeforeLabel="Version 3, 12 May" AfterLabel="Version 4, 20 May" />
+
+@code {
+    private const string Before = """
+        Booking rules
+
+        A boat can be booked up to 14 days ahead.
+        Return the key to the harbor office before 18.00.
+        The booking is personal.
+        Clean the boat before you leave it.
+        """;
+
+    private const string After = """
+        Booking rules
+
+        A boat can be booked up to 30 days ahead.
+        Return the key to the locker by the gate before 20.00.
+        Clean the boat before you leave it.
+        Report damage in the app the same day.
+        """;
+}
