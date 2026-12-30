@@ -44,7 +44,7 @@ something usable.
 | 32 | A live demo: the demo app as WebAssembly on GitHub Pages | Planned |
 | 33 | More languages: Icelandic, German, French, Spanish, Dutch, Polish and Estonian | Planned |
 | 34 | E-mail templates: the e-mails an app sends as Razor components, with a text version | Built; the owner tries them in the e-mail apps before the release |
-| 35 | Copy and share: a copy button, and a share button with the device's own menu or Stil's | Planned |
+| 35 | Copy and share: a copy button, and a share button with the device's own menu or Stil's | 35.1 done |
 
 A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
@@ -68,7 +68,7 @@ link to check each point, and when it may not be the right choice.
 
 - **Stil CSS:** an npm package (`stil-css`). It is built with Lightning CSS
   from partials into `dist/stil.css` and `stil.min.css` (about 25 kB
-  gzipped), plus the optional `stil.js` (23 kB gzipped) and the opt-in
+  gzipped), plus the optional `stil.js` (24 kB gzipped) and the opt-in
   `stil-blocks.css` for websites (4 kB gzipped) and `stil-weather.css` for
   the weather (1.3 kB gzipped). The default font is Geologica (free, from
   Google Fonts). It has:
@@ -3416,7 +3416,7 @@ The rules:
   another site.
 - The built-in texts are in the five languages. Both buttons can be only an
   icon, with a name for screen readers.
-- `stil.js` is at 23.0 of its 24 KiB and `stil.min.css` at 24.7 of 25, so both
+- `stil.js` is at 23.6 of its 24 KiB and `stil.min.css` at 24.9 of 25, so both
   parts stay small and reuse the button's and the popover's styles.
 
 **Done when (all parts):** both work in Blazor Server, WebAssembly, static SSR
@@ -3424,16 +3424,19 @@ and plain HTML, with the keyboard and a screen reader; the four places above
 use the copy button; the owner has tried them on an iPhone and an Android
 phone; and bUnit and the docs cover it. Released as a minor version.
 
-### Phase 35.1: The copy button
+### Phase 35.1: The copy button ✅ Done
 
-- [ ] `StilCopyButton`: `Value` is what it copies (`Text` is the button's own
+- [x] `StilCopyButton`: `Value` is what it copies (`Text` is the button's own
   text, as elsewhere in Stil). It shows "Copied" for a few seconds, and says so
-  to screen readers.
-- [ ] When the browser refuses, a small box shows the text in a field, already
+  to screen readers. Both texts take up room, so the button keeps its width.
+- [x] When the browser refuses, a small box shows the text in a field, already
   selected, to copy by hand. The text is often not on the page, so there is
-  nothing else to select.
-- [ ] A copy icon. The docs (code blocks, New app, Theme builder) and the demo's
-  "Order views" use the button instead of their own code.
+  nothing else to select. Before that it tries the older copy command, which
+  also works on a page without https, such as an internal site.
+- [x] A copy icon. The docs (code blocks, New app, Theme builder) and the demo's
+  "Order views" use the button instead of their own code. "New app" copied from
+  the wizard's finish button, so `StilWizard` got `FinishContent`. The docs page
+  of 35.3 was started, since every component needs its API table there.
 
 ### Phase 35.2: The share button
 

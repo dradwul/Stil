@@ -24,6 +24,16 @@ version could contain breaking changes; they are marked **Breaking**.
   a subject, HTML and a text version of such a component, in the reader's
   language, also in a background service. The app sends it. A link that is not
   http, https, mailto or tel is refused.
+- **Stil CSS** and **Stil for Blazor**: a copy button, `StilCopyButton`. It
+  copies a text in the browser, in the click itself, so it works on static
+  pages and in Safari, and shows and announces "Copied". Where the browser
+  refuses, it shows the text, selected, to copy by hand. In plain HTML it is
+  `data-stil-copy` with `stil.js`, and the `stil-copy` classes. A `copy` icon
+  comes with it.
+- **Stil for Blazor**: `StilWizard` has `FinishContent`, shown on the last
+  step instead of the finish button.
+- **Docs site**: a "Copy and share" page. The code blocks, the theme builder
+  and "New app" use the new button, so they copy before Blazor has started.
 - **Docs site**: an "E-mails" page, with a sign-in code, an invitation and a
   receipt, each with its text version and its HTML.
 
