@@ -220,6 +220,11 @@
     "Searching": "Søker…",
     "RemoveFormat": "Fjern {0}"
   },
+  "Copy": {
+    "Copy": "Kopier",
+    "Copied": "Kopiert",
+    "ByHand": "Nettleseren kopierte ikke teksten. Den er markert her, så du kan kopiere den selv."
+  },
   "DataGrid": {
     "Empty": "Ingen rader",
     "Filter": "Filtrer",

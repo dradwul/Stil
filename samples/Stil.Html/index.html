@@ -648,6 +648,23 @@
                 </div>
             </div>
 
+            <h2>Copy button</h2>
+            <div class="example">
+                <span class="stil-copy">
+                    <button class="stil-btn stil-btn-outline stil-btn-secondary" type="button" data-stil-copy="10428-SE">
+                        <span class="stil-copy-label">
+                            <span><span class="stil-icon stil-icon-copy" aria-hidden="true"></span>Copy order number</span>
+                            <span class="stil-copy-done"><span class="stil-icon stil-icon-check" aria-hidden="true"></span>Copied</span>
+                        </span>
+                    </button>
+                    <span class="stil-visually-hidden" role="status" data-stil-text="Copied"></span>
+                    <span class="stil-popover" id="copy-order" popover>
+                        <label class="stil-label" for="copy-order-text">The browser did not copy the text. It is selected here, so you can copy it yourself.</label>
+                        <textarea class="stil-input" id="copy-order-text" rows="3" cols="40" readonly></textarea>
+                    </span>
+                </span>
+            </div>
+
             <h2>Stepper</h2>
             <div class="example">
                 <nav aria-label="Progress">

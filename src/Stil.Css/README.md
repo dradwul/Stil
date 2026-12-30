@@ -113,6 +113,7 @@ classes: `aria-current="page"`, `aria-selected="true"`,
 | Component | Classes |
 | --- | --- |
 | Button | `stil-btn` + `stil-btn-{variant}`. Styles: `stil-btn-outline`, `stil-btn-ghost`, and `stil-btn-on-color` for a button on a colored surface (`stil-bg-{variant}`, a brand section), in its colors. Sizes: `stil-btn-sm`, `stil-btn-lg`, `stil-btn-icon`. `aria-busy="true"` shows a spinner, and `aria-pressed="true"` shows a toggle as on. Group buttons with `stil-btn-group`. Close button: `stil-close`. |
+| Copy button | `stil-copy` > a `stil-btn` with `data-stil-copy="text"`, and a `stil-visually-hidden` with `role="status"` and `data-stil-text="Copied"`. The button holds a `stil-copy-label` with the text and a `stil-copy-done`, which takes its place for a few seconds. Add a `stil-popover` with a read-only `<textarea>` for browsers that refuse. stil.js copies. |
 | Form | `stil-form` > `stil-field` > `stil-label` + control + `stil-field-hint` / `stil-field-error` |
 | Text input, select | `stil-input` (input, textarea), `stil-select`. Sizes: `stil-input-sm`, `stil-input-lg`, `stil-select-sm`, `stil-select-lg`. |
 | Checkbox, radio, switch | `<label class="stil-check"><input class="stil-check-input">`. For a switch, use `stil-switch` on a checkbox with `role="switch"`. |
@@ -150,7 +151,7 @@ classes: `aria-current="page"`, `aria-selected="true"`,
 | Drawer | `<dialog class="stil-drawer">` (`stil-drawer-end` to slide in from the end) with the dialog parts. Width: `--stil-drawer-width`. |
 | Dropdown | `<details class="stil-dropdown">` > `<summary class="stil-btn">` + `stil-dropdown-menu` (`-end`, `-up`) > `stil-dropdown-item`, `stil-dropdown-header`, `stil-dropdown-divider`. There is no arrow on a `stil-btn-icon` summary. |
 | Accordion | `stil-accordion` (`-flush`) > `<details class="stil-accordion-item">` > `<summary class="stil-accordion-header">` + `stil-accordion-body`. Items that share a `name` attribute open one at a time. |
-| Icons | `<span class="stil-icon stil-icon-{name}" aria-hidden="true"></span>`: about 30 built-in icons (chevrons, arrows, close, menu, check, plus, minus, search, more, info, success, warning, danger, external, filter, home, sun, moon, file, folder, upload, bell). They use the current text color and are 1em in size. The set is in [`src/icons.json`](src/icons.json). Weather icons are in their own stylesheet (see below). |
+| Icons | `<span class="stil-icon stil-icon-{name}" aria-hidden="true"></span>`: about 30 built-in icons (chevrons, arrows, close, menu, check, plus, minus, search, more, info, success, warning, danger, external, filter, home, sun, moon, file, folder, upload, bell, copy). They use the current text color and are 1em in size. The set is in [`src/icons.json`](src/icons.json). Weather icons are in their own stylesheet (see below). |
 | Tooltip | `data-stil-tooltip="Text"` on any element. Add `stil-tooltip-bottom` to show it below. |
 | Progress | `stil-progress` (`stil-progress-lg`, `stil-progress-striped`, `stil-progress-animated`: moving stripes, still with reduced motion) > `stil-progress-bar` with a width |
 | QR code, barcode | `stil-qr-code` and `stil-barcode` around an `<svg>` of the code (`role="img"` and `aria-label` on the wrapper). Dark on light in both modes: `--stil-barcode-color`, `--stil-barcode-bg`. `stil-code-invalid` for a value that does not fit. |
@@ -259,7 +260,7 @@ the `ul` instead. Name the source under it, as SMHI and MET Norway ask.
 
 ## Optional JavaScript
 
-Stil works without JavaScript. The optional `dist/stil.js` module (23 kB
+Stil works without JavaScript. The optional `dist/stil.js` module (24 kB
 gzipped, no dependencies) closes dropdowns, opens dialogs, dismisses alerts,
 formats masked inputs, runs carousels and splitters, and more, from
 `data-stil-*` attributes in your HTML. Stil for Blazor loads it

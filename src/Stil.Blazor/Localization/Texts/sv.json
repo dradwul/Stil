@@ -220,6 +220,11 @@
     "Searching": "Söker…",
     "RemoveFormat": "Ta bort {0}"
   },
+  "Copy": {
+    "Copy": "Kopiera",
+    "Copied": "Kopierad",
+    "ByHand": "Webbläsaren kopierade inte texten. Den är markerad här, så att du kan kopiera den själv."
+  },
   "DataGrid": {
     "Empty": "Inga rader",
     "Filter": "Filtrera",

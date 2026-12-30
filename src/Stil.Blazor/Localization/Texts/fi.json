@@ -220,6 +220,11 @@
     "Searching": "Haetaan…",
     "RemoveFormat": "Poista {0}"
   },
+  "Copy": {
+    "Copy": "Kopioi",
+    "Copied": "Kopioitu",
+    "ByHand": "Selain ei kopioinut tekstiä. Se on valittuna tässä, joten voit kopioida sen itse."
+  },
   "DataGrid": {
     "Empty": "Ei rivejä",
     "Filter": "Suodata",

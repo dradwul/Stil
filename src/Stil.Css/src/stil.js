@@ -26,6 +26,8 @@
 //     place or column ([data-stil-column]); on release a bubbling stilcardmove event fires
 //     (detail: item, column and index among the column's other cards). The arrow keys move focus
 //     between cards; a card with data-stil-grabbed is moved by the page instead.
+//   - data-stil-copy="text" on a button copies the text in the click itself. In a .stil-copy it also
+//     shows and announces that it did, and where the browser refuses, shows the text selected.
 //   - data-stil-drag="value" on a draggable element gives the drag that value as text/plain, so
 //     it also starts in Firefox, which drags only an element whose drag has data.
 //   - bindCommandKey calls the .NET method OpenFromKey on Ctrl+K or Cmd+K; readStorage and
@@ -93,6 +95,7 @@ export function init(root = document) {
     root.addEventListener('pointerup', onColumnPointerUp);
     root.addEventListener('pointercancel', onColumnPointerUp);
     root.addEventListener('dragstart', onDragStart);
+    root.addEventListener('click', onCopyClick);
     root.addEventListener('click', onCarouselClick);
     root.addEventListener('click', onMarkdownClick);
     root.addEventListener('click', onRichTextClick);
@@ -188,6 +191,44 @@ function onClick(event) {
     if (closer) {
         closer.closest('dialog')?.close();
     }
+}
+
+// Copy buttons. The browser is asked in the click itself: Safari, among others, refuses later.
+async function onCopyClick(event) {
+    const button = event.target instanceof Element ? event.target.closest('[data-stil-copy]') : null;
+    if (!button) return;
+    const box = button.closest('.stil-copy');
+    const text = button.getAttribute('data-stil-copy');
+    try {
+        await navigator.clipboard.writeText(text);
+    } catch {
+        // No permission, or no clipboard at all (a page without https).
+        if (!copyFromField(box, text)) return;
+    }
+    if (!box) return;
+    const status = box.querySelector('[role="status"]');
+    box.setAttribute('data-stil-copied', '');
+    if (status) status.textContent = status.dataset.stilText;
+    clearTimeout(box.stilCopied);
+    box.stilCopied = setTimeout(() => {
+        box.removeAttribute('data-stil-copied');
+        if (status) status.textContent = '';
+    }, 2500);
+}
+
+// Selects the text in the button's panel and tries the older copy command, which also works without
+// https. Where that is refused too, the panel stays open, so the user can copy the text.
+function copyFromField(box, text) {
+    const panel = box?.querySelector('.stil-popover');
+    const field = panel?.querySelector('textarea');
+    if (!field) return false;
+    field.value = text;
+    if (!panel.matches(':popover-open')) panel.showPopover();
+    field.focus({ preventScroll: true });
+    field.select();
+    if (!document.execCommand?.('copy')) return false;
+    panel.hidePopover();
+    return true;
 }
 
 // Language links (data-stil-culture="sv", as StilLanguageSelector renders them): store the choice
@@ -869,7 +910,8 @@ function onPopoverToggle(event) {
 }
 
 function placePopover(popover) {
-    const toggle = document.querySelector(`[popovertarget="${CSS.escape(popover.id)}"]`);
+    const toggle = document.querySelector(`[popovertarget="${CSS.escape(popover.id)}"]`)
+        ?? popover.parentElement?.querySelector(':scope > [data-stil-copy]');
     if (toggle) placeNextTo(popover, toggle, { gap: 6, top: popover.dataset.stilPlacement === 'top' });
 }
 

@@ -220,6 +220,11 @@
     "Searching": "Searching…",
     "RemoveFormat": "Remove {0}"
   },
+  "Copy": {
+    "Copy": "Copy",
+    "Copied": "Copied",
+    "ByHand": "The browser did not copy the text. It is selected here, so you can copy it yourself."
+  },
   "DataGrid": {
     "Empty": "No items",
     "Filter": "Filter",

@@ -1,4 +1,24 @@
 #nullable enable
+Stil.Blazor.Components.StilCopyButton
+Stil.Blazor.Components.StilCopyButton.Appearance.get -> Stil.Blazor.Components.StilButtonAppearance
+Stil.Blazor.Components.StilCopyButton.Appearance.set -> void
+Stil.Blazor.Components.StilCopyButton.Disabled.get -> bool
+Stil.Blazor.Components.StilCopyButton.Disabled.set -> void
+Stil.Blazor.Components.StilCopyButton.IconOnly.get -> bool
+Stil.Blazor.Components.StilCopyButton.IconOnly.set -> void
+Stil.Blazor.Components.StilCopyButton.Label.get -> string?
+Stil.Blazor.Components.StilCopyButton.Label.set -> void
+Stil.Blazor.Components.StilCopyButton.Size.get -> Stil.Blazor.Components.StilSize
+Stil.Blazor.Components.StilCopyButton.Size.set -> void
+Stil.Blazor.Components.StilCopyButton.StilCopyButton() -> void
+Stil.Blazor.Components.StilCopyButton.Text.get -> string?
+Stil.Blazor.Components.StilCopyButton.Text.set -> void
+Stil.Blazor.Components.StilCopyButton.Value.get -> string?
+Stil.Blazor.Components.StilCopyButton.Value.set -> void
+Stil.Blazor.Components.StilCopyButton.Variant.get -> Stil.Blazor.Components.StilVariant
+Stil.Blazor.Components.StilCopyButton.Variant.set -> void
+Stil.Blazor.Components.StilWizard.FinishContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Stil.Blazor.Components.StilWizard.FinishContent.set -> void
 Stil.Blazor.Emails.StilEmail
 Stil.Blazor.Emails.StilEmail.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Stil.Blazor.Emails.StilEmail.ChildContent.set -> void
@@ -104,6 +124,7 @@ Stil.Blazor.Emails.StilEmailText.ChildContent.set -> void
 Stil.Blazor.Emails.StilEmailText.Muted.get -> bool
 Stil.Blazor.Emails.StilEmailText.Muted.set -> void
 Stil.Blazor.Emails.StilEmailText.StilEmailText() -> void
+const Stil.Blazor.Components.StilIcons.Copy = "copy" -> string!
 override Stil.Blazor.Emails.StilEmail.OnParametersSet() -> void
 override Stil.Blazor.Emails.StilEmailButton.OnParametersSet() -> void
 override Stil.Blazor.Emails.StilEmailMessage.Equals(object? obj) -> bool
@@ -111,6 +132,7 @@ override Stil.Blazor.Emails.StilEmailMessage.GetHashCode() -> int
 override Stil.Blazor.Emails.StilEmailMessage.ToString() -> string!
 static Stil.Blazor.Emails.StilEmailMessage.operator !=(Stil.Blazor.Emails.StilEmailMessage? left, Stil.Blazor.Emails.StilEmailMessage? right) -> bool
 static Stil.Blazor.Emails.StilEmailMessage.operator ==(Stil.Blazor.Emails.StilEmailMessage? left, Stil.Blazor.Emails.StilEmailMessage? right) -> bool
+~override Stil.Blazor.Components.StilCopyButton.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Emails.StilEmail.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Emails.StilEmailBox.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Stil.Blazor.Emails.StilEmailButton.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

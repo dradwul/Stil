@@ -146,6 +146,7 @@ for plain HTML, come with `<StilHead Weather />`.
 | `StilBadge` | `Variant`, `Subtle` |
 | `StilButtonGroup` | `Label`. Joins its buttons into one control (`role="group"`). |
 | `StilCloseButton` | `Label` (default "Close"), `OnClick` |
+| `StilCopyButton` | `Value` (the text it copies), `Text` (default "Copy"), `Label`, `IconOnly`, `Variant`, `Appearance`, `Size`, `Disabled`. Shows and announces "Copied"; where the browser refuses, it shows the text, selected. Copies in the browser, so it works in static SSR too. |
 
 ### Lists
 
@@ -493,7 +494,7 @@ wrapper work as for the other fields.
 | `StilMaskedInput` | `string` | `Mask` (`0` digit, `A` letter, `*` any), `Placeholder`, `Size`. `StilMaskedInput.IsComplete(mask, text)` for validation. |
 | `StilPinInput` | `string` | `Length` (6), `Numeric`, `Secret`, `OnComplete`. One input drawn as cells (`autocomplete="one-time-code"`). |
 | `StilPopover` | | `Text` or `Toggle`, `Title`, `ChildContent`, `DropUp`, `Manual`, `Variant`, `Appearance`, `Size`, `IconOnly`, `Label`, `OnToggle`. The Popover API, so it works in static SSR. |
-| `StilWizard` / `StilWizardStep` | `@bind-Step` | `OnFinish`, `AllowStepClick`, `BackText`/`NextText`/`FinishText`; a step has `Title`, `Description`, `HeadingLevel` and `Validate`. Inside an `EditForm`, Next validates only the current step's fields. |
+| `StilWizard` / `StilWizardStep` | `@bind-Step` | `OnFinish`, `AllowStepClick`, `BackText`/`NextText`/`FinishText`, `FinishContent` (instead of the finish button); a step has `Title`, `Description`, `HeadingLevel` and `Validate`. Inside an `EditForm`, Next validates only the current step's fields. |
 | `StilStepper` | | `Steps` (`StilStepItem`: Title, Description, State), `Step`, `OnStepClick`, `Label`. |
 
 ### Layout and media
@@ -901,7 +902,7 @@ theme color can be hex, `rgb()`, `hsl()`, `oklch()` or a name; with `var()` or
 | Stil CSS | Blazor component |
 | --- | --- |
 | `stil-container`, `stil-grid`/`stil-col-*`, `stil-stack`, `stil-cluster`, `stil-with-sidebar` | `StilContainer`, `StilGrid`/`StilCol`, `StilStack`, `StilCluster`, `StilSidebarLayout` |
-| `stil-btn`, `stil-btn-group`, `stil-close` | `StilButton`, `StilButtonGroup`, `StilCloseButton` |
+| `stil-btn`, `stil-btn-group`, `stil-close`, `stil-copy` | `StilButton`, `StilButtonGroup`, `StilCloseButton`, `StilCopyButton` |
 | `stil-icon` | `StilIcon` |
 | `stil-form`, `stil-field`, `stil-input`, `stil-select`, `stil-check`, `stil-switch`, `stil-input-group` | An `EditForm` with `StilTextBox`, `StilTextArea`, `StilNumeric`, `StilDatePicker`, `StilSelect`, `StilCheckbox`, `StilSwitch`, `StilRadioGroup`, `StilField`, and `Prepend`/`Append` |
 | `stil-card` | `StilCard` |

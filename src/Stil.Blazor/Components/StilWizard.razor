@@ -23,6 +23,10 @@
         {
             <StilButton OnClick="NextAsync">@Localize(NextText, "Wizard.Next") <StilIcon Name="@StilIcons.ArrowRight" /></StilButton>
         }
+        else if (FinishContent is not null)
+        {
+            @FinishContent
+        }
         else
         {
             <StilButton Loading="_finishing" OnClick="FinishAsync">@Localize(FinishText, "Wizard.Finish")</StilButton>
@@ -71,6 +75,13 @@
     /// <summary>The finish button's text. The default is the localized "Finish".</summary>
     [Parameter]
     public string? FinishText { get; set; }
+
+    /// <summary>
+    /// What the last step has instead of the finish button, such as a link to what was made or a
+    /// StilCopyButton. OnFinish and the last step's validation are then not used.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? FinishContent { get; set; }
 
     private EventCallback<int> StepClick => AllowStepClick ? EventCallback.Factory.Create<int>(this, GoToAsync) : default;
 

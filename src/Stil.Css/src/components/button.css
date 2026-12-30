@@ -142,6 +142,31 @@
 }
 
 /* Buttons joined into one control. */
+/* Copy button: <span class="stil-copy"><button class="stil-btn" data-stil-copy="text">
+     <span class="stil-copy-label"><span>Copy</span><span class="stil-copy-done">Copied</span></span></button>
+     <span class="stil-visually-hidden" role="status" data-stil-text="Copied"></span></span>
+   Both texts take up room, so the button keeps its width when stil.js sets data-stil-copied. */
+.stil-copy {
+    display: inline-flex;
+    position: relative;
+    vertical-align: middle;
+    border-radius: var(--stil-radius-md);
+}
+
+.stil-copy > .stil-btn { border-radius: inherit; }
+.stil-copy-label { display: inline-grid; }
+
+.stil-copy-label > * {
+    display: inline-flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    justify-content: center;
+    gap: var(--stil-space-2);
+}
+
+.stil-copy:not([data-stil-copied]) .stil-copy-done,
+.stil-copy[data-stil-copied] .stil-copy-label > :first-child { visibility: hidden; }
+
 .stil-btn-group {
     display: inline-flex;
     vertical-align: middle;

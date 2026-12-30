@@ -11,6 +11,7 @@
   "chevrons-left": "<path d='M11 6l-6 6 6 6M18 6l-6 6 6 6'/>",
   "chevrons-right": "<path d='M13 6l6 6-6 6M6 6l6 6-6 6'/>",
   "close": "<path d='M6 6l12 12M18 6L6 18'/>",
+  "copy": "<rect x='9' y='9' width='11' height='11' rx='2'/><path d='M5 15H4V6a2 2 0 0 1 2-2h9v1'/>",
   "danger": "<circle cx='12' cy='12' r='9'/><path d='M9 9l6 6M15 9l-6 6'/>",
   "download": "<path d='M12 4v11M7 10l5 5 5-5M5 20h14'/>",
   "external": "<path d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/>",

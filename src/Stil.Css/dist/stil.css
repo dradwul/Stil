@@ -706,6 +706,33 @@
     border-right-color: #0000;
   }
 
+  .stil-copy {
+    vertical-align: middle;
+    border-radius: var(--stil-radius-md);
+    display: inline-flex;
+    position: relative;
+  }
+
+  .stil-copy > .stil-btn {
+    border-radius: inherit;
+  }
+
+  .stil-copy-label {
+    display: inline-grid;
+  }
+
+  .stil-copy-label > * {
+    justify-content: center;
+    align-items: center;
+    gap: var(--stil-space-2);
+    grid-area: 1 / 1;
+    display: inline-flex;
+  }
+
+  .stil-copy:not([data-stil-copied]) .stil-copy-done, .stil-copy[data-stil-copied] .stil-copy-label > :first-child {
+    visibility: hidden;
+  }
+
   .stil-btn-group {
     vertical-align: middle;
     display: inline-flex;
@@ -6428,6 +6455,10 @@
 
   .stil-icon-close {
     --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+  }
+
+  .stil-icon-copy {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15H4V6a2 2 0 0 1 2-2h9v1'/%3E%3C/svg%3E");
   }
 
   .stil-icon-danger {

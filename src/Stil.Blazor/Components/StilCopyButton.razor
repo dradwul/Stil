@@ -1,0 +1,67 @@
+@inherits StilComponentBase
+
+@* A button that copies a text. stil.js (loaded automatically) copies it in the click itself, never by
+   way of .NET: Safari, among others, refuses a copy that comes later. So it works in static SSR too. *@
+<span class="stil-copy">
+    <button type="button" disabled="@Disabled" aria-label="@AccessibleName" @attributes="AdditionalAttributes" class="@CssClass" data-stil-copy="@Value">
+        <span class="stil-copy-label">
+            <span><StilIcon Name="@StilIcons.Copy" />@(IconOnly ? null : ButtonText)</span>
+            <span class="stil-copy-done"><StilIcon Name="@StilIcons.Check" />@(IconOnly ? null : Copied)</span>
+        </span>
+    </button>
+    <span class="stil-visually-hidden" role="status" data-stil-text="@Copied"></span>
+    @* Shown when the browser refuses, with the text selected. Only spans, so the button can be in a paragraph. *@
+    <span class="stil-popover" id="@_id" popover="auto">
+        <label class="stil-label" for="@FieldId">@Localize(null, "Copy.ByHand")</label>
+        <textarea class="stil-input" id="@FieldId" rows="3" cols="40" readonly spellcheck="false"></textarea>
+    </span>
+</span>
+
+@code {
+    private readonly string _id = StilIds.Next("copy");
+
+    /// <summary>The text that is copied, such as a link, a code or an order number.</summary>
+    [Parameter, EditorRequired]
+    public string? Value { get; set; }
+
+    /// <summary>The button's text. The default is the localized "Copy".</summary>
+    [Parameter]
+    public string? Text { get; set; }
+
+    /// <summary>
+    /// The button's accessible name, when its text does not say what it copies, for example "Copy the
+    /// order number". With IconOnly the default is the button's text.
+    /// </summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    /// <summary>Shows only the icon, in a square button.</summary>
+    [Parameter]
+    public bool IconOnly { get; set; }
+
+    /// <summary>The button's color. The default is Secondary.</summary>
+    [Parameter]
+    public StilVariant Variant { get; set; } = StilVariant.Secondary;
+
+    /// <summary>The button's look. The default is Outline.</summary>
+    [Parameter]
+    public StilButtonAppearance Appearance { get; set; } = StilButtonAppearance.Outline;
+
+    /// <summary>The button's size.</summary>
+    [Parameter]
+    public StilSize Size { get; set; }
+
+    /// <summary>The button cannot be used.</summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    private string FieldId => $"{_id}-text";
+
+    private string ButtonText => Localize(Text, "Copy.Copy");
+
+    private string Copied => Localize(null, "Copy.Copied");
+
+    private string? AccessibleName => Label ?? (IconOnly ? ButtonText : null);
+
+    private string CssClass => Classes(StilCssClasses.Button(Variant, Appearance, Size, IconOnly));
+}

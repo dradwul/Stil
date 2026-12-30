@@ -220,6 +220,11 @@
     "Searching": "Søger…",
     "RemoveFormat": "Fjern {0}"
   },
+  "Copy": {
+    "Copy": "Kopiér",
+    "Copied": "Kopieret",
+    "ByHand": "Browseren kopierede ikke teksten. Den er markeret her, så du kan kopiere den selv."
+  },
   "DataGrid": {
     "Empty": "Ingen rækker",
     "Filter": "Filtrer",

@@ -21,6 +21,7 @@ public static class StilIcons
     public const string ChevronsLeft = "chevrons-left";
     public const string ChevronsRight = "chevrons-right";
     public const string Close = "close";
+    public const string Copy = "copy";
     public const string Danger = "danger";
     public const string Download = "download";
     public const string External = "external";
