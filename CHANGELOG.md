@@ -30,6 +30,10 @@ version could contain breaking changes; they are marked **Breaking**.
   refuses, it shows the text, selected, to copy by hand. In plain HTML it is
   `data-stil-copy` with `stil.js`, and the `stil-copy` classes. A `copy` icon
   comes with it.
+- **Stil CSS** and **Stil for Blazor**: a share button, `StilShare`. On a phone
+  or a tablet it opens the device's own menu; on a computer a small menu with
+  copy link, e-mail, a QR code and the app's own links. In plain HTML it is
+  `data-stil-share` with `stil.js`. A `share` icon comes with it.
 - **Stil for Blazor**: `StilWizard` has `FinishContent`, shown on the last
   step instead of the finish button.
 - **Docs site**: a "Copy and share" page. The code blocks, the theme builder

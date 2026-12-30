@@ -44,7 +44,7 @@ something usable.
 | 32 | A live demo: the demo app as WebAssembly on GitHub Pages | Planned |
 | 33 | More languages: Icelandic, German, French, Spanish, Dutch, Polish and Estonian | Planned |
 | 34 | E-mail templates: the e-mails an app sends as Razor components, with a text version | Built; the owner tries them in the e-mail apps before the release |
-| 35 | Copy and share: a copy button, and a share button with the device's own menu or Stil's | 35.1 done |
+| 35 | Copy and share: a copy button, and a share button with the device's own menu or Stil's | Built; the owner tries it on phones before the release |
 
 A phase is done when every item in it is checked. Items that need the
 repository owner, and polish with no date yet, are listed separately at the
@@ -3416,8 +3416,9 @@ The rules:
   another site.
 - The built-in texts are in the five languages. Both buttons can be only an
   icon, with a name for screen readers.
-- `stil.js` is at 23.6 of its 24 KiB and `stil.min.css` at 24.9 of 25, so both
-  parts stay small and reuse the button's and the popover's styles.
+- Both parts stay small and reuse the button's and the popover's styles. With
+  them, `stil.js` is at its 24 KiB and `stil.min.css` at its 25, so the next
+  phase that adds to either has to raise the budget or make room.
 
 **Done when (all parts):** both work in Blazor Server, WebAssembly, static SSR
 and plain HTML, with the keyboard and a screen reader; the four places above
@@ -3438,27 +3439,32 @@ phone; and bUnit and the docs cover it. Released as a minor version.
   the wizard's finish button, so `StilWizard` got `FinishContent`. The docs page
   of 35.3 was started, since every component needs its API table there.
 
-### Phase 35.2: The share button
+### Phase 35.2: The share button ✅ Done
 
-- [ ] `StilShare` with `Url`, `Title` and `Text`, and a share icon. On a phone or
+- [x] `StilShare` with `Url`, `Title` and `Text`, and a share icon. On a phone or
   a tablet it opens the device's own menu (`navigator.share`). To close that
-  menu is a choice, not an error, so nothing more happens.
-- [ ] On a computer it opens Stil's menu: copy link, e-mail and a QR code, and
+  menu is a choice, not an error, so nothing more happens. If it cannot open at
+  all, Stil's menu opens instead. The button's own text is `ButtonText`, since
+  `Text` is the message. Without `Url` it shares the page it is on.
+- [x] On a computer it opens Stil's menu: copy link, e-mail and a QR code, and
   "More ways to share…" where the browser has a menu of its own. Edge and Chrome
   on Windows and Safari on a Mac have one too, so without this rule few would
   see the QR code there.
-- [ ] The QR code can be turned off, since it is drawn in advance: in a list
+- [x] The QR code can be turned off, since it is drawn in advance: in a list
   with many share buttons it adds up.
-- [ ] A place in the menu for the app's own links. WhatsApp, LinkedIn and
+- [x] A place in the menu for the app's own links. WhatsApp, LinkedIn and
   Facebook are an example in the docs, as plain links, and not built in: their
   addresses can change, their logos are trademarks, and LinkedIn and Facebook
-  in practice use only the address.
+  in practice use only the address. The menu is made of the dropdown's items, so
+  it needed no CSS of its own.
 
 ### Phase 35.3: Docs and release
 
-- [ ] A docs page, also with the plain HTML, README, CHANGELOG, "Where we are"
-  and a release. It can be the same release as phase 34, if that one still
-  waits for the e-mail apps.
+- [x] A docs page, also with the plain HTML, README and CHANGELOG.
+- [ ] Owner: try both buttons on an iPhone and an Android phone, and with a
+  screen reader.
+- [ ] "Where we are" and a release. It can be the same release as phase 34, if
+  that one still waits for the e-mail apps.
 
 ---
 
@@ -3552,6 +3558,8 @@ These need the repository or package owner.
 - [x] Push the `v1.8.0` tag (2026-12-28).
 - [ ] Send the three e-mails of phase 34 to yourself, and look at them in
   Outlook (classic and new), Gmail and Apple Mail, also in dark mode.
+- [ ] Try the copy and share buttons of phase 35 on an iPhone and an Android
+  phone, and with a screen reader.
 - [x] Try the drawing pad and the image annotator on a phone (2026-12-28).
 - [ ] Try them with a real pen and with a screen reader.
 
