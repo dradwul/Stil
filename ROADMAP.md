@@ -36,7 +36,7 @@ something usable.
 | 24 | Maps without a map service: regions colored by data, points and bubbles, in a new package `Stil.Maps` | ✅ Done (released in `1.6.0`) |
 | 25 | Drawing and image annotation: a drawing pad, and arrows, boxes and text on a photo or screenshot | ✅ Done (released in `1.7.0`) |
 | 26 | Forms from JSON: forms as data, validated on both sides, with a generated editor | ✅ Done (released in `1.8.0`) |
-| 27 | Compare versions: what changed in a text, a JSON document or a record | Planned |
+| 27 | Compare versions: what changed in a text, a JSON document or a record | 27.1 done |
 | 28 | Guided tour: steps that show a new user around an app | Planned |
 | 29 | More charts: funnel, radar, treemap and sankey | Planned |
 | 30 | Org charts and flows: an org chart, and a flow editor with boxes and arrows | Planned |
@@ -67,7 +67,7 @@ migration guide. A "Why Stil?" page says what Stil does differently, with a
 link to check each point, and when it may not be the right choice.
 
 - **Stil CSS:** an npm package (`stil-css`). It is built with Lightning CSS
-  from partials into `dist/stil.css` and `stil.min.css` (about 25 kB
+  from partials into `dist/stil.css` and `stil.min.css` (about 26 kB
   gzipped), plus the optional `stil.js` (24 kB gzipped) and the opt-in
   `stil-blocks.css` for websites (4 kB gzipped) and `stil-weather.css` for
   the weather (1.3 kB gzipped). The default font is Geologica (free, from
@@ -3095,10 +3095,24 @@ inline, a screen reader hears what was added and removed, and the keyboard
 moves between changes; and bUnit and the docs cover it. Released as a minor
 version.
 
-### Phase 27.1: Text
+### Phase 27.1: Text ✅ Done
 
-- [ ] `StilDiff`: lines and words, side by side or inline, line numbers,
-  and unchanged lines folded ("Show 12 lines").
+- [x] `StilDiff`: lines and words, side by side or inline, line numbers,
+  and unchanged lines folded. The fold says "12 unchanged lines", which is
+  right both when it is closed and when it is open. It is a `<details>` and CSS
+  (`:has()`), so it needs no script.
+- [x] The comparison is Myers' algorithm with linear memory. A test holds it
+  against the longest common subsequence for 4,000 random pairs. After 1,000
+  steps a search settles for the best point so far, so two long texts with the
+  same lines in another order do not hang the server; 10,000 lines are tested.
+- [x] Changed lines are paired by how much they have in common, so a new line
+  above a changed one is not taken for the change. Under half in common, the
+  words are not marked.
+- [x] In a narrow place (a container query, 40rem) the side by side view puts the
+  two versions of a changed line above each other. The + and − signs of 27.3 are
+  already there; the words for screen readers and the keys are not.
+- [x] The size budget of `stil.min.css` was raised from 25 to 26 KiB; it is at
+  25.3. A docs page was started, since every component needs its API table there.
 
 ### Phase 27.2: Objects
 
@@ -3108,7 +3122,7 @@ version.
 
 ### Phase 27.3: Not color alone
 
-- [ ] Signs and words besides color (+ and −, "added" and "removed" for
+- [ ] Signs (done in 27.1) and words besides color (+ and −, "added" and "removed" for
   screen readers), and keys for the next and previous change.
 
 ### Phase 27.4: Docs and release
@@ -3417,8 +3431,8 @@ The rules:
 - The built-in texts are in the five languages. Both buttons can be only an
   icon, with a name for screen readers.
 - Both parts stay small and reuse the button's and the popover's styles. With
-  them, `stil.js` is at its 24 KiB and `stil.min.css` at its 25, so the next
-  phase that adds to either has to raise the budget or make room.
+  them, `stil.js` is at its 24 KiB and `stil.min.css` at its 25 (raised to 26 in phase 27.1), so the
+  next phase that adds to either has to raise the budget or make room.
 
 **Done when (all parts):** both work in Blazor Server, WebAssembly, static SSR
 and plain HTML, with the keyboard and a screen reader; the four places above

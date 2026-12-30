@@ -8,8 +8,8 @@ Stil is a themeable UI toolkit in two parts:
 
 | Part | What it is | Docs |
 | --- | --- | --- |
-| **Stil CSS** | A framework-independent CSS class library: layout, components and utilities, about 25 kB gzipped. Works with plain HTML or any framework. | [`src/Stil.Css`](src/Stil.Css/README.md) |
-| **Stil for Blazor** | A Blazor component library built on Stil CSS: forms with validation, also from JSON with an editor to build them, a data grid with a filter and sort builder, pickers, tree view, a file manager, weather, e-mail templates, tabs, dropdowns, dialogs and toasts. Shipped as the `Stil` NuGet package. | [`src/Stil.Blazor`](src/Stil.Blazor/README.md) |
+| **Stil CSS** | A framework-independent CSS class library: layout, components and utilities, about 26 kB gzipped. Works with plain HTML or any framework. | [`src/Stil.Css`](src/Stil.Css/README.md) |
+| **Stil for Blazor** | A Blazor component library built on Stil CSS: forms with validation, also from JSON with an editor to build them, a data grid with a filter and sort builder, pickers, tree view, a file manager, weather, a comparison of versions, e-mail templates, tabs, dropdowns, dialogs and toasts. Shipped as the `Stil` NuGet package. | [`src/Stil.Blazor`](src/Stil.Blazor/README.md) |
 
 Around them: `Stil.Charts`, themeable SVG charts for Blazor
 ([`src/Stil.Charts`](src/Stil.Charts/README.md)); `Stil.Maps`, maps of regions, countries and

@@ -36,6 +36,11 @@ version could contain breaking changes; they are marked **Breaking**.
   `data-stil-share` with `stil.js`. A `share` icon comes with it.
 - **Stil for Blazor**: `StilWizard` has `FinishContent`, shown on the last
   step instead of the finish button.
+- **Stil CSS** and **Stil for Blazor**: `StilDiff`, which shows what changed
+  between two versions of a text, line by line and word by word, side by side or
+  in one column, with line numbers. Unchanged lines are folded, without
+  JavaScript. The comparison is made in C#, without a new package.
+- **Docs site**: a "Compare versions" page.
 - **Docs site**: a "Copy and share" page. The code blocks, the theme builder
   and "New app" use the new button, so they copy before Blazor has started.
 - **Docs site**: an "E-mails" page, with a sign-in code, an invitation and a
